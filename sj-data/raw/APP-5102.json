@@ -1,0 +1,42 @@
+{
+  "summary": "ML engineer. Seven years shipping production systems in freight and retail. History degree, engineer by practice.",
+  "roles": [
+    {
+      "bullets": [
+        "Built ETA prediction model on SageMaker.",
+        "Model used by 450 dispatchers daily.",
+        "Cut late-delivery surprises by 28 percent.",
+        "Built LLM assistant on the OpenAI API that summarises dispatcher notes into shift handovers.",
+        "Weekly offline evaluation of handover summaries against a labelled set.",
+        "MLflow tracking for every model version.",
+        "Drift alerts on ETA error.",
+        "Go and Python services on Kubernetes.",
+        "Kafka consumers for truck GPS events.",
+        "Scoped features with the dispatch managers each quarter.",
+        "Mentored two junior engineers.",
+        "Built a retraining job that refreshes the ETA model every week.",
+        "Wrote the alert runbook for the on-call team.",
+        "Added a dispatcher feedback button to the handover summaries.",
+        "Reviewed model changes with the data science lead."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go inventory services for 300 stores.",
+        "PostgreSQL schemas for stock levels.",
+        "CI/CD pipelines and code reviews.",
+        "On-call for inventory incidents.",
+        "Cut stock sync failures by half.",
+        "Built store transfer suggestions for slow-moving stock.",
+        "Wrote load tests for peak season."
+      ]
+    }
+  ],
+  "projects": [
+    "Wrote a short internal guide to monitoring models in production."
+  ],
+  "certifications": [
+    "AWS Certified Machine Learning - Specialty"
+  ],
+  "cover_letter": ""
+}

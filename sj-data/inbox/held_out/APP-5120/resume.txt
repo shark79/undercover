@@ -1,0 +1,36 @@
+Isaac Lindqvist
+Atlanta, GA | isaac.lindqvist@example.com | +1 404 555 0144 | linkedin.com/in/isaac-lindqvist-3433 | github.com/isaaclindqvist70
+
+SUMMARY
+AI engineer at a consulting firm, building agent and search systems for enterprise clients on Azure. Six years of engineering across analytics and AI.
+
+SKILLS
+Python, TypeScript, FastAPI, Azure OpenAI, Semantic Kernel, Azure AI Search, AKS, Application Insights
+
+EXPERIENCE
+AI Engineer | Corbellan Consulting | Apr 2023 - Present
+- Built Semantic Kernel agents on Azure OpenAI that help procurement teams at two enterprise clients draft and compare supplier contracts.
+- Built Azure AI Search retrieval over each client's contract library.
+- Set up evaluation sets of reviewed contracts that run before every release, with Application Insights tracing.
+- Built the FastAPI services and run them on AKS.
+- Embedded with client procurement teams for discovery and rollout.
+- Reduced contract review time by about 35 percent at the first client.
+- Wrote handover runbooks and trained each client's support team.
+- Built the reusable contract comparison prompts the practice now uses.
+- Ran weekly check-ins with each client sponsor during rollout.
+
+Software Engineer | Pemberlake Analytics | Jun 2020 - Mar 2023
+- Built Python and TypeScript services for the analytics product.
+- Built the report scheduling service used by 900 customers.
+- Wrote tests and maintained CI/CD pipelines.
+- Took part in code reviews and on-call.
+- Improved report generation speed by half.
+
+PROJECTS
+- Speak at a local meetup about agent tools for procurement.
+
+EDUCATION
+B.S. Computer Science | Ravensholt University | 2020
+
+CERTIFICATIONS
+Microsoft Certified: Azure AI Engineer Associate

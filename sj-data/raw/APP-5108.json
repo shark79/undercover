@@ -1,0 +1,46 @@
+{
+  "summary": "Engineer three years into my career. Started as an intern, now on the AI team.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangChain support assistant with Chroma retrieval.",
+        "Answers product questions for 500 customers.",
+        "Evaluation script of 120 graded questions, run before releases.",
+        "FastAPI service in Docker, deployed to AWS with GitHub Actions.",
+        "Gathered requirements from the support team.",
+        "Use Copilot at work.",
+        "Fixed wrong answers reported by support staff.",
+        "Wrote the assistant's help page.",
+        "Joined the AI team's code reviews."
+      ]
+    },
+    {
+      "bullets": [
+        "Built FastAPI endpoints for the reporting product.",
+        "Wrote unit tests for new endpoints.",
+        "Fixed customer-reported bugs.",
+        "Took part in code reviews.",
+        "Joined the support rotation.",
+        "Wrote internal API documentation.",
+        "Built CSV exports for monthly reports.",
+        "Fixed slow queries on the reports page."
+      ]
+    },
+    {
+      "bullets": [
+        "Fixed front-end bugs in the reporting dashboard.",
+        "Wrote tests for chart components.",
+        "Shadowed senior engineers in code review.",
+        "Joined sprint planning and retrospectives."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a personal app for tracking running routes.",
+    "Volunteer as a coding tutor at a public library."
+  ],
+  "certifications": [
+    "AWS Certified Cloud Practitioner"
+  ],
+  "cover_letter": ""
+}

@@ -1,0 +1,48 @@
+{
+  "summary": "Engineer. Moves between platform and AI work. Six years.",
+  "roles": [
+    {
+      "bullets": [
+        "Build internal platform services for robotics teams.",
+        "Kubernetes clusters for simulation workloads.",
+        "CI/CD pipelines for robot software.",
+        "No AI features in this role.",
+        "Support six engineering teams.",
+        "Wrote runbooks for cluster upgrades.",
+        "Built cost reports for each team's workloads."
+      ]
+    },
+    {
+      "bullets": [
+        "Built LlamaIndex and Pinecone search for 3,000 users.",
+        "Evaluation set of real user queries checked before each release.",
+        "Datadog monitoring for latency and errors.",
+        "Worked with the product manager on ranking.",
+        "Python services in Docker on AWS.",
+        "Added query suggestions to the search box.",
+        "Built the nightly indexing job.",
+        "Fixed relevance issues reported by users."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for energy billing.",
+        "Docker and AWS.",
+        "Tests and code reviews.",
+        "On-call for billing incidents.",
+        "Moved billing jobs to a queue.",
+        "Mentored two interns.",
+        "Built the tariff calculation service.",
+        "Wrote billing documentation for support."
+      ]
+    }
+  ],
+  "projects": [
+    "Maintain a personal home-automation project in Python.",
+    "Wrote a blog post on running simulations on Kubernetes."
+  ],
+  "certifications": [
+    "Certified Kubernetes Administrator (CKA)"
+  ],
+  "cover_letter": ""
+}

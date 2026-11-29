@@ -1,0 +1,46 @@
+Amara Becker
+Seattle, WA | amara.becker@example.com | +1 206 555 0153 | linkedin.com/in/amara-becker-9596 | github.com/amarabecker64
+
+SUMMARY
+Engineer three years into my career. Started as an intern, now on the AI team.
+
+SKILLS
+Python, FastAPI, OpenAI API, LangChain, Chroma, Docker, GitHub Actions, AWS, Copilot
+
+EXPERIENCE
+AI Engineer | Gravelight Software | Dec 2025 - Present
+- Built LangChain support assistant with Chroma retrieval.
+- Answers product questions for 500 customers.
+- Evaluation script of 120 graded questions, run before releases.
+- FastAPI service in Docker, deployed to AWS with GitHub Actions.
+- Gathered requirements from the support team.
+- Use Copilot at work.
+- Fixed wrong answers reported by support staff.
+- Wrote the assistant's help page.
+- Joined the AI team's code reviews.
+
+Software Engineer | Gravelight Software | Nov 2023 - Nov 2025
+- Built FastAPI endpoints for the reporting product.
+- Wrote unit tests for new endpoints.
+- Fixed customer-reported bugs.
+- Took part in code reviews.
+- Joined the support rotation.
+- Wrote internal API documentation.
+- Built CSV exports for monthly reports.
+- Fixed slow queries on the reports page.
+
+Software Engineering Intern | Gravelight Software | Nov 2022 - Oct 2023
+- Fixed front-end bugs in the reporting dashboard.
+- Wrote tests for chart components.
+- Shadowed senior engineers in code review.
+- Joined sprint planning and retrospectives.
+
+PROJECTS
+- Built a personal app for tracking running routes.
+- Volunteer as a coding tutor at a public library.
+
+EDUCATION
+B.S. Computer Science | Thornvale Institute of Technology | 2023
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

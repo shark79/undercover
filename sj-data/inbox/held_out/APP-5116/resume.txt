@@ -1,0 +1,33 @@
+Maya Castillo
+Brooklyn, NY | maya.castillo@example.com | +1 718 555 0188 | linkedin.com/in/maya-castillo-7166 | github.com/mayacastillo27
+
+SUMMARY
+ML engineer who ships LLM features for legal operations teams. Seven years of engineering, with a strong focus on clean services and solid software testing.
+
+SKILLS
+Python, FastAPI, OpenAI API, PostgreSQL, Docker, AWS ECS, GitHub Actions, pytest, Locust
+
+EXPERIENCE
+ML Engineer | Fenwrick Labs | Feb 2022 - Present
+- Shipped an LLM clause extractor on the OpenAI API that pulls key terms from contracts for 900 legal operations users.
+- Built the FastAPI service behind the extractor and run it on AWS ECS in Docker.
+- Wrote pytest unit tests for the service and Locust load tests for peak contract uploads.
+- Set up GitHub Actions pipelines that run the unit tests and deploy several times a week.
+- Wrote the prompts that define which clauses are extracted and how they are formatted.
+- Worked with the legal operations lead to add new clause types each quarter.
+- Moved the extractor from a pilot to a paid feature in five months.
+
+Software Engineer | Brakkon Systems | Sep 2019 - Jan 2022
+- Built Python services for an e-signature product, backed by PostgreSQL.
+- Built the document conversion service for uploaded files.
+- Wrote unit tests and took part in code reviews.
+- Reduced document conversion failures by half.
+
+PROJECTS
+- Built a personal app that turns receipts into expense entries.
+
+EDUCATION
+B.S. Computer Science | Ravensholt University | 2019
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

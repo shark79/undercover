@@ -1,0 +1,39 @@
+Sofia Ferreira
+Seattle, WA | sofia.ferreira@example.com | +1 206 555 0115 | linkedin.com/in/sofia-ferreira-2010 | github.com/sofiaferreira47
+
+SUMMARY
+Visionary marketing leader and passionate AI evangelist driving generative AI transformation across the customer journey. Thought leader in prompt engineering, AI strategy and data-driven storytelling.
+
+SKILLS
+Generative AI, ChatGPT, Midjourney, prompt engineering, LLMs, AI strategy, marketing automation, HubSpot, Python (basic), data-driven storytelling
+
+EXPERIENCE
+Marketing Manager | Ostrel Media | Aug 2021 - Present
+- Spearheaded AI-powered campaigns using ChatGPT and Midjourney to create social posts, emails and ad images.
+- Championed generative AI adoption across the marketing team and ran lunch-and-learn sessions on prompting.
+- Led a team of five marketers and two agencies.
+- Grew newsletter subscribers by 60 percent in a year.
+- Managed a quarterly campaign budget and reported results to leadership.
+- Set up marketing automation journeys in HubSpot.
+- Partnered with the product team on launch messaging.
+- Built the brand voice guidelines for AI-generated content.
+- Presented AI marketing results at an industry conference.
+- Ran customer surveys and turned the results into campaign themes.
+
+Marketing Coordinator | Morrinfold Retail | May 2019 - Jul 2021
+- Scheduled social media posts and wrote campaign copy.
+- Coordinated events and trade shows.
+- Built campaign reports in spreadsheets.
+- Managed the brand asset library.
+- Wrote product descriptions for the online store.
+
+PROJECTS
+- Completed a short online course on prompt engineering for marketers.
+- Write a blog about AI trends in marketing.
+
+EDUCATION
+B.A. Marketing | Ravensholt University | 2019
+
+CERTIFICATIONS
+HubSpot Marketing Software Certification
+Google Analytics Certification

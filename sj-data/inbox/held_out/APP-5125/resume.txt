@@ -1,0 +1,31 @@
+Leo Patel
+Jersey City, NJ | leo.patel@example.com | +1 201 555 0162 | linkedin.com/in/leo-patel-9018 | github.com/leopatel37
+
+SUMMARY
+I am a senior engineer with nine years of experience building dependable backend systems, and over the past year I have moved into applied AI, where I now build agent systems that help robotics operations teams diagnose and fix problems faster.
+
+SKILLS
+Python, Go, LangGraph, Anthropic API, Weaviate, FastAPI, Kubernetes, Helm, AWS, Langfuse, Claude Code
+
+EXPERIENCE
+Senior AI Engineer | Ulvarro Robotics | Oct 2025 - Present
+- Built LangGraph agents on the Anthropic API that help 400 operations staff diagnose robot faults, with Weaviate retrieval over manuals and past repair tickets.
+- Designed an evaluation suite of 500 graded fault scenarios that gates every release, and added Langfuse tracing so the team can review any agent run.
+- Built the Go and FastAPI services behind the agents and run them on Kubernetes with Helm on AWS.
+- Worked closely with operations leads at three sites to decide which faults the agents should handle and how they hand over to people.
+- Reduced the average time to diagnose a robot fault by about 30 percent in the first months after launch.
+- Use Claude Code daily and wrote the team's guide to building tools for agents.
+
+Senior Software Engineer | Brakkon Systems | May 2017 - Sep 2025
+- Designed and built Go services for an order management platform that processed millions of orders a month for retail customers.
+- Led the platform's move to Kubernetes and wrote the deployment standards the wider engineering group adopted.
+- Mentored five engineers, ran design reviews, and took a regular part in code reviews and the on-call rotation.
+
+PROJECTS
+- Completed a hands-on course on building and evaluating LLM agents before changing roles.
+
+EDUCATION
+B.S. Computer Science | Thornvale Institute of Technology | 2017
+
+CERTIFICATIONS
+Certified Kubernetes Administrator (CKA)

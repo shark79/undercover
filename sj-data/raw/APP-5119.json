@@ -1,0 +1,33 @@
+{
+  "summary": "I am a software engineer who has moved steadily from web development into applied AI, and I currently build agent tools on Google Cloud for a startup that helps finance teams close their books faster and with fewer errors.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph agents on the Anthropic API that reconcile invoices against bank transactions for the finance teams of 120 customer companies.",
+        "Built pgvector retrieval over each customer's past reconciliations so the agents follow that customer's own conventions.",
+        "Set up Ragas evaluations on reviewed reconciliations that run before every release, and dashboards that show accuracy by customer.",
+        "Deployed the Python and Go services on Kubernetes on GCP and worked directly with customer finance leads during rollout.",
+        "Reduced the time finance teams spend on monthly reconciliation by around 40 percent."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and Go services for the retailer's online checkout, which handled tens of thousands of orders on peak days.",
+        "Wrote tests, maintained the CI/CD pipelines, and took a regular part in code reviews and the on-call rotation.",
+        "Worked with the payments team to add new payment methods for international customers."
+      ]
+    },
+    {
+      "bullets": [
+        "Built and maintained pages for the media company's news website in JavaScript and PHP.",
+        "Fixed bugs reported by editors and improved the speed of the most visited pages.",
+        "Learned the basics of code review, testing and deployment from a supportive senior team."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a small open-source tool that compares two bank statement exports."
+  ],
+  "certifications": [],
+  "cover_letter": ""
+}

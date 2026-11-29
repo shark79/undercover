@@ -1,0 +1,31 @@
+Kwame Rahman
+Atlanta, GA | kwame.rahman@example.com | +1 404 555 0185 | linkedin.com/in/kwame-rahman-2085 | github.com/kwamerahman47
+
+SUMMARY
+Software engineer working part-time on AI products while completing a graduate certificate. Five years of engineering experience, with recent work on retrieval and agent tools for research teams.
+
+SKILLS
+Python, TypeScript, FastAPI, Anthropic API, LlamaIndex, Weaviate, Docker, Google Cloud Run, Ragas, Claude Code
+
+EXPERIENCE
+AI Engineer (part-time, 20 hours a week) | Fenwrick Labs | Jan 2023 - Present
+- Work 20 hours a week building a research assistant on the Anthropic API with LlamaIndex and Weaviate, used by 350 researchers to search internal studies.
+- Built a Ragas evaluation set of 250 reviewed questions that runs before every release.
+- Built the FastAPI service and deploy it on Google Cloud Run in Docker.
+- Meet the research leads each month to agree which collections the assistant can search.
+- Reduced the time researchers spend finding prior studies by about a third.
+- Use Claude Code for most day-to-day development.
+
+Software Engineer | Zintaro AI | Feb 2020 - Dec 2022
+- Built TypeScript and Python services for a data labelling product.
+- Built the task assignment service that routes work to 2,000 labellers.
+- Wrote tests, maintained CI/CD pipelines and took part in code reviews.
+- Improved the labelling tool's page speed by half.
+- Joined the on-call rotation for the labelling platform.
+
+PROJECTS
+- Completing a graduate certificate in machine learning, part-time.
+- Built a personal tool that summarises research papers into reading notes.
+
+EDUCATION
+B.S. Computer Science | Marrowfield State University | 2019

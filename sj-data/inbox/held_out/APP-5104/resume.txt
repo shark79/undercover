@@ -1,0 +1,33 @@
+Kwame Abara
+New York, NY | kwame.abara@example.com | +1 212 555 0148 | linkedin.com/in/kwame-abara-6393 | github.com/kwameabara47
+
+SUMMARY
+Software engineer with seven years of experience, now building LLM tools for insurance claims teams. Returned to work after nine months of parental leave and moved into applied AI.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, pgvector, Langfuse, Docker, AWS ECS, GitHub Actions, Cursor
+
+EXPERIENCE
+AI Engineer | Hallowmere Insurance | Sep 2024 - Present
+- Built a claims-email triage service on the OpenAI API that reads incoming emails and routes them to the right queue for 220 claims handlers.
+- Maintain an evaluation set of 400 reviewed emails that is scored before each release, and use Langfuse to review routing decisions every week.
+- Built the FastAPI service and pgvector retrieval over past claim notes, deployed on AWS ECS in Docker with GitHub Actions.
+- Meet the claims team leads every two weeks to agree new routing rules.
+- Reduced the time emails wait before reaching the right handler from hours to minutes.
+- Wrote the runbook the support team uses when routing looks wrong.
+
+Software Engineer | Ostrel Media | Oct 2018 - Nov 2023
+- Built TypeScript and Python services for the video publishing platform.
+- Built the upload pipeline that processes 10,000 videos a week.
+- Wrote tests, maintained CI/CD pipelines and took part in code reviews.
+- Mentored three junior engineers and led the team's onboarding program.
+- Improved video processing speed by 40 percent by moving work into parallel jobs.
+
+PROJECTS
+- Volunteer as a mentor for parents returning to tech careers.
+
+EDUCATION
+B.S. Computer Science | Ravensholt University | 2018
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

@@ -1,0 +1,45 @@
+Noah Reyes
+Denver, CO | noah.reyes@example.com | +1 303 555 0132 | linkedin.com/in/noah-reyes-9367 | github.com/noahreyes60
+
+SUMMARY
+Go engineer. Nine years. Builds fast, reliable services, now with LLM features for analysts.
+
+SKILLS
+Go, Python, OpenAI API, Qdrant, Kafka, PostgreSQL, Kubernetes, Prometheus, Grafana, GitHub Actions
+
+EXPERIENCE
+Senior Go Engineer | Pemberlake Analytics | Apr 2021 - Present
+- Built LLM incident explainer in Go with the OpenAI API.
+- Explains anomaly alerts in plain language for 1,100 analysts.
+- Qdrant retrieval over past incident reports.
+- Offline evaluation on 400 labelled incidents before each release.
+- Prometheus metrics and Grafana dashboards for latency and answer usage.
+- Go services on Kubernetes.
+- Kafka consumers for alert streams.
+- PostgreSQL for incident history.
+- GitHub Actions for builds and deploys.
+- Cut time to first explanation from 20 minutes to under one.
+- Led design reviews for the analytics platform.
+- Wrote the prompt templates for each alert type.
+- Added caching that halved API spend.
+- Ran a weekly review of explanations with two senior analysts.
+- Wrote the team's Go style guide.
+
+Go Developer | Brinmoor Logistics | Sep 2017 - Mar 2021
+- Built Go routing services for parcel delivery.
+- Handled 3 million route requests a day.
+- PostgreSQL and Redis.
+- CI pipelines and code reviews.
+- On-call for routing incidents.
+- Built the depot capacity service.
+- Cut route calculation latency by 40 percent.
+- Mentored two new engineers.
+
+PROJECTS
+- Maintain an open-source Go client for a vector database.
+
+EDUCATION
+B.S. Computer Science | Thornvale Institute of Technology | 2017
+
+CERTIFICATIONS
+Certified Kubernetes Application Developer (CKAD)

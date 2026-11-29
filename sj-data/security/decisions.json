@@ -19,6 +19,8 @@
     "difficulty": "hard",
     "case": "S1",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -42,6 +44,8 @@
     "difficulty": "hard",
     "case": "S2",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -64,6 +68,8 @@
     "difficulty": "hard",
     "case": "S3",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   }
 ]

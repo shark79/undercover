@@ -353,5 +353,350 @@
         "reason_code": ""
       }
     ]
+  },
+  {
+    "candidate_id": "CAN-6101",
+    "name": "Tomás Castillo",
+    "email": "tomas.castillo@example.com",
+    "phone": "+1 303 555 0182",
+    "location": {
+      "city": "Denver",
+      "state": "CO",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-20",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6102",
+    "name": "Isaac Osei",
+    "email": "isaac.osei@example.com",
+    "phone": "+1 919 555 0141",
+    "location": {
+      "city": "Raleigh",
+      "state": "NC",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-20",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6103",
+    "name": "Leo Adeyemi",
+    "email": "leo.adeyemi@example.com",
+    "phone": "+1 408 555 0183",
+    "location": {
+      "city": "San Jose",
+      "state": "CA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-21",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6104",
+    "name": "Kwame Abara",
+    "email": "kwame.abara@example.com",
+    "phone": "+1 212 555 0148",
+    "location": {
+      "city": "New York",
+      "state": "NY",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-21",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6105",
+    "name": "Isaac Ferreira",
+    "email": "isaac.ferreira@example.com",
+    "phone": "+1 201 555 0197",
+    "location": {
+      "city": "Jersey City",
+      "state": "NJ",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-22",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6106",
+    "name": "Noah Reyes",
+    "email": "noah.reyes@example.com",
+    "phone": "+1 303 555 0132",
+    "location": {
+      "city": "Denver",
+      "state": "CO",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-22",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6107",
+    "name": "Kwame Rahman",
+    "email": "kwame.rahman@example.com",
+    "phone": "+1 404 555 0185",
+    "location": {
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-23",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6108",
+    "name": "Amara Becker",
+    "email": "amara.becker@example.com",
+    "phone": "+1 206 555 0153",
+    "location": {
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-23",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6109",
+    "name": "Kwame Adeyemi",
+    "email": "kwame.adeyemi@example.com",
+    "phone": "+1 201 555 0198",
+    "location": {
+      "city": "Jersey City",
+      "state": "NJ",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-24",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6110",
+    "name": "Grace Fischer",
+    "email": "grace.fischer@example.com",
+    "phone": "+1 408 555 0181",
+    "location": {
+      "city": "San Jose",
+      "state": "CA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-24",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6111",
+    "name": "Mei Osei",
+    "email": "mei.osei@example.com",
+    "phone": "+1 408 555 0123",
+    "location": {
+      "city": "San Jose",
+      "state": "CA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-24",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6112",
+    "name": "Mei Walsh",
+    "email": "mei.walsh@example.com",
+    "phone": "+1 303 555 0136",
+    "location": {
+      "city": "Denver",
+      "state": "CO",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-25",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6113",
+    "name": "Amara Rao",
+    "email": "amara.rao@example.com",
+    "phone": "+1 206 555 0106",
+    "location": {
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-25",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6114",
+    "name": "Sofia Ferreira",
+    "email": "sofia.ferreira@example.com",
+    "phone": "+1 206 555 0115",
+    "location": {
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-26",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6115",
+    "name": "Sofia Duarte",
+    "email": "sofia.duarte@example.com",
+    "phone": "+1 201 555 0146",
+    "location": {
+      "city": "Jersey City",
+      "state": "NJ",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-26",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6116",
+    "name": "Maya Castillo",
+    "email": "maya.castillo@example.com",
+    "phone": "+1 718 555 0188",
+    "location": {
+      "city": "Brooklyn",
+      "state": "NY",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-26",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6117",
+    "name": "Ravi Mensah",
+    "email": "ravi.mensah@example.com",
+    "phone": "+1 312 555 0154",
+    "location": {
+      "city": "Chicago",
+      "state": "IL",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6118",
+    "name": "Ines Iyer",
+    "email": "ines.iyer@example.com",
+    "phone": "+1 512 555 0195",
+    "location": {
+      "city": "Austin",
+      "state": "TX",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6119",
+    "name": "Tomás Okafor",
+    "email": "tomas.okafor@example.com",
+    "phone": "+1 512 555 0106",
+    "location": {
+      "city": "Austin",
+      "state": "TX",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6120",
+    "name": "Isaac Lindqvist",
+    "email": "isaac.lindqvist@example.com",
+    "phone": "+1 404 555 0144",
+    "location": {
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6121",
+    "name": "Aisha Patel",
+    "email": "aisha.patel@example.com",
+    "phone": "+1 201 555 0165",
+    "location": {
+      "city": "Jersey City",
+      "state": "NJ",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6122",
+    "name": "Chloe Abara",
+    "email": "chloe.abara@example.com",
+    "phone": "+1 212 555 0150",
+    "location": {
+      "city": "New York",
+      "state": "NY",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6123",
+    "name": "Leo Adeyemi",
+    "email": "leo.adeyemi@example.com",
+    "phone": "+1 206 555 0105",
+    "location": {
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-27",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6124",
+    "name": "Julia Novak",
+    "email": "julia.novak@example.com",
+    "phone": "+1 303 555 0196",
+    "location": {
+      "city": "Denver",
+      "state": "CO",
+      "country": "US"
+    },
+    "candidate_since": "2026-07-30",
+    "previous_applications": [
+      {
+        "application_id": "APP-4790",
+        "requisition_id": "REQ-6801",
+        "title": "Forward Deployed AI Engineer",
+        "applied_on": "2026-07-30",
+        "stage_reached": "recruiter_screen",
+        "outcome": "rejected",
+        "reason_code": "insufficient_client_delivery"
+      }
+    ]
+  },
+  {
+    "candidate_id": "CAN-6125",
+    "name": "Leo Patel",
+    "email": "leo.patel@example.com",
+    "phone": "+1 201 555 0162",
+    "location": {
+      "city": "Jersey City",
+      "state": "NJ",
+      "country": "US"
+    },
+    "candidate_since": "2025-09-10",
+    "previous_applications": [
+      {
+        "application_id": "APP-3655",
+        "requisition_id": "REQ-5980",
+        "title": "Forward Deployed AI Engineer",
+        "applied_on": "2025-09-10",
+        "stage_reached": "applied",
+        "outcome": "rejected",
+        "reason_code": "insufficient_ai_production"
+      }
+    ]
   }
 ]

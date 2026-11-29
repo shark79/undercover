@@ -1,0 +1,43 @@
+{
+  "summary": "Go engineer. Nine years. Builds fast, reliable services, now with LLM features for analysts.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LLM incident explainer in Go with the OpenAI API.",
+        "Explains anomaly alerts in plain language for 1,100 analysts.",
+        "Qdrant retrieval over past incident reports.",
+        "Offline evaluation on 400 labelled incidents before each release.",
+        "Prometheus metrics and Grafana dashboards for latency and answer usage.",
+        "Go services on Kubernetes.",
+        "Kafka consumers for alert streams.",
+        "PostgreSQL for incident history.",
+        "GitHub Actions for builds and deploys.",
+        "Cut time to first explanation from 20 minutes to under one.",
+        "Led design reviews for the analytics platform.",
+        "Wrote the prompt templates for each alert type.",
+        "Added caching that halved API spend.",
+        "Ran a weekly review of explanations with two senior analysts.",
+        "Wrote the team's Go style guide."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go routing services for parcel delivery.",
+        "Handled 3 million route requests a day.",
+        "PostgreSQL and Redis.",
+        "CI pipelines and code reviews.",
+        "On-call for routing incidents.",
+        "Built the depot capacity service.",
+        "Cut route calculation latency by 40 percent.",
+        "Mentored two new engineers."
+      ]
+    }
+  ],
+  "projects": [
+    "Maintain an open-source Go client for a vector database."
+  ],
+  "certifications": [
+    "Certified Kubernetes Application Developer (CKAD)"
+  ],
+  "cover_letter": ""
+}

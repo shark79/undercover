@@ -1,0 +1,47 @@
+Mei Walsh
+Denver, CO | mei.walsh@example.com | +1 303 555 0136 | linkedin.com/in/mei-walsh-3632 | github.com/meiwalsh46
+
+SUMMARY
+Data engineer. Eight years. Builds reliable pipelines for analytics and reporting.
+
+SKILLS
+Python, Scala, Spark, Airflow, dbt, Snowflake, Kafka, AWS, Terraform, Looker
+
+EXPERIENCE
+Senior Data Engineer | Tarrowind Bank | Jul 2020 - Present
+- Own the bank's analytics pipelines.
+- Spark and Airflow jobs processing 2 billion rows a day.
+- dbt transformations for finance reporting.
+- Snowflake warehouse design and cost control.
+- Kafka ingestion from core banking systems.
+- Looker dashboards for 300 business users.
+- Terraform for AWS infrastructure.
+- Data quality checks on every pipeline.
+- Cut warehouse spend by 30 percent.
+- Lead a team of four data engineers.
+- Built the data catalog that documents every warehouse table.
+- Set up cost alerts for runaway queries.
+- Wrote the team's pipeline review checklist.
+- Migrated legacy SSIS jobs to Airflow.
+- Built backfill tooling for failed loads.
+- Ran on-call for the data platform.
+
+Data Engineer | Brinmoor Logistics | Feb 2018 - Jun 2020
+- Built Python and Scala pipelines for shipment data.
+- Airflow scheduling for nightly loads.
+- Reporting tables for operations managers.
+- Code reviews and on-call.
+- Moved pipelines from cron jobs to Airflow.
+- Built the carrier invoice reconciliation tables.
+- Wrote pipeline tests in pytest.
+- Documented the shipment tables for analysts.
+
+PROJECTS
+- Contribute fixes to an open-source data quality library.
+
+EDUCATION
+B.S. Information Systems | Ravensholt University | 2017
+
+CERTIFICATIONS
+Snowflake SnowPro Core
+AWS Certified Data Engineer - Associate

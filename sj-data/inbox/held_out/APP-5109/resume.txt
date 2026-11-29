@@ -1,0 +1,32 @@
+Kwame Adeyemi
+Jersey City, NJ | kwame.adeyemi@example.com | +1 201 555 0198 | linkedin.com/in/kwame-adeyemi-9854 | github.com/kwameadeyemi83
+
+SUMMARY
+Senior AI engineer building clinical decision-support agents. Six years of production experience in healthcare software, with a focus on safety, evaluation and close work with clinicians.
+
+SKILLS
+Python, PyTorch, LangGraph, Azure OpenAI, Pinecone, FastAPI, Kubernetes, Azure, MLflow, Langfuse
+
+EXPERIENCE
+Senior AI Engineer | Selvane Health | Oct 2020 - Present
+- Built LangGraph agents on Azure OpenAI that prepare discharge summaries for 1,800 clinicians across six hospitals.
+- Built Pinecone retrieval over clinical guidelines and each patient's record.
+- Designed offline evaluations with clinician-graded cases and online tracking of edits made to each summary, with Langfuse tracing.
+- Added guardrails that block medication changes from appearing in summaries without a clinician's sign-off.
+- Run the FastAPI services on Kubernetes on Azure and track model versions in MLflow.
+- Worked with clinical leads at each hospital to roll out the agents ward by ward.
+- Reduced the time to complete a discharge summary by 40 percent.
+- Trained PyTorch classifiers that flag missing information in records.
+- Mentor three engineers and lead the team's safety review.
+- Built the audit log that records every summary edit for clinical governance.
+- Wrote the escalation process for summaries flagged by clinicians.
+- Presented results to the hospital group's clinical safety committee.
+
+PROJECTS
+- Published a paper on evaluating clinical summarisation with clinician panels.
+
+EDUCATION
+M.S. Computer Science | Ravensholt University | 2020
+
+CERTIFICATIONS
+Microsoft Certified: Azure AI Engineer Associate

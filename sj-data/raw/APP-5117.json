@@ -1,0 +1,42 @@
+{
+  "summary": "Data scientist. Four years in analytics and modelling at a regional logistics company.",
+  "roles": [
+    {
+      "bullets": [
+        "Built customer churn model in scikit-learn.",
+        "Scores all accounts nightly.",
+        "Churn list goes to 30 account managers each morning.",
+        "Check model accuracy every month against actual churn.",
+        "Retrain the model each quarter.",
+        "Wrote feature notebooks in pandas.",
+        "Present churn trends at the monthly sales meeting.",
+        "Answer ad hoc data questions from sales.",
+        "Wrote the definitions of churn agreed with the sales director.",
+        "Built a notebook that explains which factors drive each account's score.",
+        "Keep a log of model versions and their monthly accuracy.",
+        "Trained two analysts to read the churn list.",
+        "Reduced churn among flagged accounts by about 10 percent."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote SQL for reporting tables.",
+        "Built weekly shipment volume reports.",
+        "Cleaned customer data in the warehouse.",
+        "Documented table definitions.",
+        "Answered data requests from finance.",
+        "Built the monthly revenue summary for leadership.",
+        "Fixed duplicate customer records.",
+        "Wrote data dictionary entries for new tables.",
+        "Trained new analysts on SQL standards."
+      ]
+    }
+  ],
+  "projects": [
+    "Completed an online course in deep learning.",
+    "Built a personal Jupyter notebook that forecasts household energy use.",
+    "Volunteer as a data analyst for a local food bank."
+  ],
+  "certifications": [],
+  "cover_letter": ""
+}

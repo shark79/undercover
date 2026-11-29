@@ -1,0 +1,37 @@
+Aisha Patel
+Jersey City, NJ | aisha.patel@example.com | +1 201 555 0165 | linkedin.com/in/aisha-patel-1759 | github.com/aishapatel47
+
+SUMMARY
+Visionary Staff AI Architect who owns the AI strategy for a 10,000-person bank. Trusted advisor to the executive team on generative AI, agentic transformation and responsible innovation at enterprise scale.
+
+SKILLS
+Python, OpenAI API, LangChain, Streamlit, AWS
+
+EXPERIENCE
+Staff AI Architect | Tarrowind Bank | Oct 2024 - Present
+- Own the AI strategy and architecture for the entire 10,000-person company.
+- Advise the executive committee on generative AI investments and responsible AI.
+- Defined the bank's enterprise-wide agentic AI vision.
+- Built a Streamlit app on the OpenAI API that summarises meeting notes for a team of 12.
+- Presented the bank's AI roadmap at an internal town hall.
+- Evangelise AI best practices across all business units.
+- Authored the bank's internal AI manifesto.
+- Chair the AI innovation working group.
+- Represent the bank at fintech conferences on generative AI.
+
+Graduate Developer | Tarrowind Bank | Jul 2024 - Sep 2024
+- Joined the graduate program and rotated through two teams.
+- Fixed small bugs in internal reporting tools.
+- Wrote documentation for a team wiki.
+- Shadowed senior engineers during incident reviews.
+
+PROJECTS
+- Built a personal chatbot that answers questions about AI trends.
+- Led a university club on artificial intelligence and ethics.
+- Won second place in a student hackathon with an AI study planner.
+
+EDUCATION
+B.S. Computer Science | Marrowfield State University | 2024
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

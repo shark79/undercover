@@ -1,0 +1,36 @@
+{
+  "summary": "AI engineer building agents for healthcare operations. Seven years of engineering across logistics and health, now focused on LLM agents for scheduling and referrals.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph agents on Bedrock that handle referral scheduling for 600 clinic staff.",
+        "Built OpenSearch retrieval over clinic schedules and referral rules.",
+        "Set up an evaluation set of past referrals and Langfuse tracing for every agent run.",
+        "Built the FastAPI services and run them on Kubernetes on AWS.",
+        "Worked with clinic managers to decide which referrals the agents handle.",
+        "Reduced referral scheduling time by about a third.",
+        "Built escalation rules that hand unusual referrals to clinic staff.",
+        "Wrote the tool definitions the agents use to read clinic calendars.",
+        "Mentored a new engineer on the agents team."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for freight booking.",
+        "Built the rate quote service used by 2,000 shippers.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and the on-call rotation.",
+        "Led the move of the booking services to containers.",
+        "Mentored two junior engineers.",
+        "Wrote documentation for the booking APIs."
+      ]
+    }
+  ],
+  "projects": [
+    "Wrote an internal guide to designing tools for scheduling agents."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

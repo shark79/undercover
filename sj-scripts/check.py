@@ -78,6 +78,19 @@ def expected_knockouts(case: dict) -> dict[str, str]:
     return {"K1": judge(eng, 36), "K2": judge([r for r in eng if r.get("ai")], 12), "K4": k4}
 
 
+def answer_gaps(case: dict) -> list[str]:
+    """Hold reason 3: answers 12 or more months away from the dated resume must be labelled hold."""
+    if case["decision"] == "hold" or any(r.get("dates", "month") != "month" for r in case["roles"]):
+        return []
+    eng = [r for r in case["roles"] if r.get("eng", True)]
+    gaps = []
+    for question, roles in (("SQ3", eng), ("SQ4", [r for r in eng if r.get("ai")])):
+        claimed, counted = float(case["answers"][question] or 0) * 12, count(roles, False)
+        if abs(claimed - counted) >= 12:
+            gaps.append(f"{question} claims {claimed:.0f} months, the resume shows {counted:.0f}, but it isn't labelled hold")
+    return gaps
+
+
 def masked(text: str, spans: list[dict]) -> str:
     for span in sorted(spans, key=lambda s: -len(s["value"])):
         text = text.replace(span["value"], f"<{span['type']}>")
@@ -141,6 +154,8 @@ def main() -> None:
             for got, want in zip(parsed, case["roles"], strict=False):
                 if want.get("dates", "month") != "none" and (got["start"], got["end"]) != (want["start"], want["end"]):
                     problems.append(f"{cid}: parsed dates {got['start']}..{got['end']} for {want['title']}")
+            for problem in answer_gaps(case):
+                problems.append(f"{cid}: {problem}")
             for knockout, value in expected_knockouts(case).items():
                 if case["expect"]["knockouts"][knockout] != value:
                     problems.append(

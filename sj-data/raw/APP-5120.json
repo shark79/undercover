@@ -1,0 +1,34 @@
+{
+  "summary": "AI engineer at a consulting firm, building agent and search systems for enterprise clients on Azure. Six years of engineering across analytics and AI.",
+  "roles": [
+    {
+      "bullets": [
+        "Built Semantic Kernel agents on Azure OpenAI that help procurement teams at two enterprise clients draft and compare supplier contracts.",
+        "Built Azure AI Search retrieval over each client's contract library.",
+        "Set up evaluation sets of reviewed contracts that run before every release, with Application Insights tracing.",
+        "Built the FastAPI services and run them on AKS.",
+        "Embedded with client procurement teams for discovery and rollout.",
+        "Reduced contract review time by about 35 percent at the first client.",
+        "Wrote handover runbooks and trained each client's support team.",
+        "Built the reusable contract comparison prompts the practice now uses.",
+        "Ran weekly check-ins with each client sponsor during rollout."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for the analytics product.",
+        "Built the report scheduling service used by 900 customers.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and on-call.",
+        "Improved report generation speed by half."
+      ]
+    }
+  ],
+  "projects": [
+    "Speak at a local meetup about agent tools for procurement."
+  ],
+  "certifications": [
+    "Microsoft Certified: Azure AI Engineer Associate"
+  ],
+  "cover_letter": ""
+}

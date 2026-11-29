@@ -1,0 +1,31 @@
+Leo Adeyemi
+San Jose, CA | leo.adeyemi@example.com | +1 408 555 0183 | linkedin.com/in/leo-adeyemi-5517 | github.com/leoadeyemi60
+
+SUMMARY
+I am a platform engineer who has spent the last several years helping a retail bank bring large language models into the daily work of its loan officers, with a strong emphasis on careful testing, clear traces of what the system did, and dependable delivery on Google Cloud.
+
+SKILLS
+Python, Kotlin, Vertex AI, Gemini API, LangSmith, GKE, Cloud Build, BigQuery, Terraform, GitHub Copilot
+
+EXPERIENCE
+Platform Engineer | Tarrowind Bank | Mar 2022 - Present
+- Designed and built a document extraction service on Vertex AI with the Gemini API that reads loan applications, pay slips and bank statements, and now supports 700 loan officers across the bank's branches.
+- Wrote golden datasets of reviewed loan files and wired them into Cloud Build so that every merge request is scored against them before it can reach production.
+- Instrumented every request with LangSmith traces, which the team reviews each week with two senior loan officers to find confusing extractions and add them to the golden datasets.
+- Deployed the Python and Kotlin services on GKE with Terraform-managed infrastructure, so new environments for each business line can be created in an afternoon.
+- Connected the extraction results to the core banking system through its internal APIs and landed usage data in BigQuery for the operations reporting team.
+- Reduced the time a loan officer spends keying in application data by roughly half, which shortened the bank's average decision time by two days.
+
+Backend Engineer | Pyxbridge Software | Aug 2019 - Feb 2022
+- Built Kotlin and Spring services for a subscription billing product used by mid-sized software companies, backed by PostgreSQL.
+- Wrote unit and integration tests for proration and invoicing rules, and took an active part in code reviews across two teams.
+- Led the move of the billing services from virtual machines into containers, which made releases faster and far less stressful for everyone involved.
+
+PROJECTS
+- Maintain a small open-source helper that turns LangSmith traces into golden dataset entries.
+
+EDUCATION
+B.S. Computer Science | Thornvale Institute of Technology | 2019
+
+CERTIFICATIONS
+Google Cloud Professional Cloud Developer

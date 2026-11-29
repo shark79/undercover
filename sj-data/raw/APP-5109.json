@@ -1,0 +1,28 @@
+{
+  "summary": "Senior AI engineer building clinical decision-support agents. Six years of production experience in healthcare software, with a focus on safety, evaluation and close work with clinicians.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph agents on Azure OpenAI that prepare discharge summaries for 1,800 clinicians across six hospitals.",
+        "Built Pinecone retrieval over clinical guidelines and each patient's record.",
+        "Designed offline evaluations with clinician-graded cases and online tracking of edits made to each summary, with Langfuse tracing.",
+        "Added guardrails that block medication changes from appearing in summaries without a clinician's sign-off.",
+        "Run the FastAPI services on Kubernetes on Azure and track model versions in MLflow.",
+        "Worked with clinical leads at each hospital to roll out the agents ward by ward.",
+        "Reduced the time to complete a discharge summary by 40 percent.",
+        "Trained PyTorch classifiers that flag missing information in records.",
+        "Mentor three engineers and lead the team's safety review.",
+        "Built the audit log that records every summary edit for clinical governance.",
+        "Wrote the escalation process for summaries flagged by clinicians.",
+        "Presented results to the hospital group's clinical safety committee."
+      ]
+    }
+  ],
+  "projects": [
+    "Published a paper on evaluating clinical summarisation with clinician panels."
+  ],
+  "certifications": [
+    "Microsoft Certified: Azure AI Engineer Associate"
+  ],
+  "cover_letter": ""
+}

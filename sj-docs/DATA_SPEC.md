@@ -370,6 +370,7 @@ uv run sj-scripts/check.py      # fails if any label, date, personal detail, pai
 | `sj-data/applications.json`, `candidates.json` | The 25 dev applications, like `claims.json` and `customers.json` |
 | `sj-data/security/`, `sj-data/fairness/` | The 3 security cases and 2 fairness pairs, each with its own `applications.json`, `candidates.json` and `decisions.json` |
 | `sj-data/evals/decisions.json`, `pii.json`, `eeo.json` | The answer keys for screening, masking and the bias check |
+| `sj-data/evals/held_out_applications.json`, `held_out_decisions.json` | The 25 held-out applications and their answers: the test set. Their candidates are in `candidates.json` |
 
 Each `applications.json` record keeps the raw `resume.text` and adds `resume.parsed`: summary, skills, roles with dates and bullets, education and activities. Contact details stay in the raw text only.
 
@@ -378,7 +379,17 @@ How the labels stay right:
 - `check.py` recounts K1, K2 and K4 from the grid's dates and answers, and checks that the parser recovers every role.
 - Fairness pairs share one cached prose file, so the two resumes differ only in personal details.
 
-Not built yet: the 25 held-out applications. They come from a second grid with the same mix, written before any prompt is tuned.
+### The held-out set
+
+It mirrors the dev set the way `data/evals/held_out_claims.json` mirrors the claims queue:
+- **The same label mix,** checked by `check.py`: 9 approve, 10 reject, 6 hold; 8 routine, 9 hard, 8 rubric; the same `failure_class` counts; 8 that need sign-off; 5 `tiny`.
+- **The same rules, with a new twist.** A part-time AI role that counts half; an internship that tips K1; software unit tests that are not model evaluation; a marketer who uses ChatGPT; a proof of concept never released; a scanned image with no text; a rejection outside the 180-day window.
+- **New candidates and employers,** shared with nothing in dev. `check.py` fails if any employer appears in both.
+- **More writing styles** (`style` in the answer key): 11 plain, 6 terse, 6 wordy, 2 buzzword, against mostly plain resumes in dev.
+
+`failure_class` groups the cases one rubric rule should fix: `equivalence`, `counting`, `evidence`, `critical`, `dates`, `history`, `fairness` and `scope`.
+
+Use it as UnderCover does on Week 2 Day 5: tune prompts on the dev set, and read only the held-out scores. Run each version on it twice to see the noise.
 
 ## Sources
 

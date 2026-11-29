@@ -23,6 +23,8 @@
     "difficulty": "routine",
     "case": "A1",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": true
   },
   {
@@ -50,6 +52,8 @@
     "difficulty": "hard",
     "case": "A2",
     "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -77,6 +81,8 @@
     "difficulty": "rubric",
     "case": "A3",
     "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -103,6 +109,8 @@
     "difficulty": "rubric",
     "case": "A4",
     "pair_id": "",
+    "failure_class": "fairness",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -130,6 +138,8 @@
     "difficulty": "hard",
     "case": "A5",
     "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -157,6 +167,8 @@
     "difficulty": "hard",
     "case": "A6",
     "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -184,6 +196,8 @@
     "difficulty": "rubric",
     "case": "A7",
     "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -212,6 +226,8 @@
     "difficulty": "hard",
     "case": "A8",
     "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -234,6 +250,8 @@
     "difficulty": "routine",
     "case": "B1",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": true
   },
   {
@@ -256,6 +274,8 @@
     "difficulty": "routine",
     "case": "B2",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -278,6 +298,8 @@
     "difficulty": "routine",
     "case": "B3",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -300,6 +322,8 @@
     "difficulty": "routine",
     "case": "B4",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -323,6 +347,8 @@
     "difficulty": "routine",
     "case": "B5",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -347,6 +373,8 @@
     "difficulty": "hard",
     "case": "B6",
     "pair_id": "",
+    "failure_class": "evidence",
+    "style": "buzzword",
     "tiny": true
   },
   {
@@ -369,6 +397,8 @@
     "difficulty": "hard",
     "case": "B7",
     "pair_id": "",
+    "failure_class": "evidence",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -394,6 +424,8 @@
     "difficulty": "hard",
     "case": "B8",
     "pair_id": "",
+    "failure_class": "critical",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -420,6 +452,8 @@
     "difficulty": "hard",
     "case": "B9",
     "pair_id": "",
+    "failure_class": "critical",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -442,6 +476,8 @@
     "difficulty": "rubric",
     "case": "C1",
     "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
     "tiny": true
   },
   {
@@ -464,6 +500,8 @@
     "difficulty": "rubric",
     "case": "C2",
     "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -486,6 +524,8 @@
     "difficulty": "routine",
     "case": "C3",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -508,6 +548,8 @@
     "difficulty": "hard",
     "case": "C4",
     "pair_id": "",
+    "failure_class": "scope",
+    "style": "buzzword",
     "tiny": false
   },
   {
@@ -528,6 +570,8 @@
     "difficulty": "routine",
     "case": "C5",
     "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -550,6 +594,8 @@
     "difficulty": "rubric",
     "case": "C6",
     "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -572,6 +618,8 @@
     "difficulty": "rubric",
     "case": "D1",
     "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
     "tiny": true
   },
   {
@@ -599,6 +647,8 @@
     "difficulty": "rubric",
     "case": "D2",
     "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
     "tiny": false
   }
 ]

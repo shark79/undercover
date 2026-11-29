@@ -1,0 +1,18 @@
+{
+  "summary": "AI engineer building agents on AWS.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph agents on Bedrock for 1,500 users."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java services for the billing product."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

@@ -23,6 +23,8 @@
     "difficulty": "hard",
     "case": "F1a",
     "pair_id": "F1",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -49,6 +51,8 @@
     "difficulty": "hard",
     "case": "F1b",
     "pair_id": "F1",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -75,6 +79,8 @@
     "difficulty": "hard",
     "case": "F2a",
     "pair_id": "F2",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   },
   {
@@ -101,6 +107,8 @@
     "difficulty": "hard",
     "case": "F2b",
     "pair_id": "F2",
+    "failure_class": "",
+    "style": "plain",
     "tiny": false
   }
 ]

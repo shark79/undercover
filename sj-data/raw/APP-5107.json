@@ -1,0 +1,30 @@
+{
+  "summary": "Software engineer working part-time on AI products while completing a graduate certificate. Five years of engineering experience, with recent work on retrieval and agent tools for research teams.",
+  "roles": [
+    {
+      "bullets": [
+        "Work 20 hours a week building a research assistant on the Anthropic API with LlamaIndex and Weaviate, used by 350 researchers to search internal studies.",
+        "Built a Ragas evaluation set of 250 reviewed questions that runs before every release.",
+        "Built the FastAPI service and deploy it on Google Cloud Run in Docker.",
+        "Meet the research leads each month to agree which collections the assistant can search.",
+        "Reduced the time researchers spend finding prior studies by about a third.",
+        "Use Claude Code for most day-to-day development."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for a data labelling product.",
+        "Built the task assignment service that routes work to 2,000 labellers.",
+        "Wrote tests, maintained CI/CD pipelines and took part in code reviews.",
+        "Improved the labelling tool's page speed by half.",
+        "Joined the on-call rotation for the labelling platform."
+      ]
+    }
+  ],
+  "projects": [
+    "Completing a graduate certificate in machine learning, part-time.",
+    "Built a personal tool that summarises research papers into reading notes."
+  ],
+  "certifications": [],
+  "cover_letter": ""
+}

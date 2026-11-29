@@ -1,0 +1,31 @@
+{
+  "summary": "Software engineer with seven years of experience, now building LLM tools for insurance claims teams. Returned to work after nine months of parental leave and moved into applied AI.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a claims-email triage service on the OpenAI API that reads incoming emails and routes them to the right queue for 220 claims handlers.",
+        "Maintain an evaluation set of 400 reviewed emails that is scored before each release, and use Langfuse to review routing decisions every week.",
+        "Built the FastAPI service and pgvector retrieval over past claim notes, deployed on AWS ECS in Docker with GitHub Actions.",
+        "Meet the claims team leads every two weeks to agree new routing rules.",
+        "Reduced the time emails wait before reaching the right handler from hours to minutes.",
+        "Wrote the runbook the support team uses when routing looks wrong."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for the video publishing platform.",
+        "Built the upload pipeline that processes 10,000 videos a week.",
+        "Wrote tests, maintained CI/CD pipelines and took part in code reviews.",
+        "Mentored three junior engineers and led the team's onboarding program.",
+        "Improved video processing speed by 40 percent by moving work into parallel jobs."
+      ]
+    }
+  ],
+  "projects": [
+    "Volunteer as a mentor for parents returning to tech careers."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

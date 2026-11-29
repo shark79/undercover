@@ -1,0 +1,34 @@
+{
+  "summary": "AI engineer building LLM tools for freight operations. Six years of engineering, with recent work on assistants that help dispatchers and customer teams.",
+  "roles": [
+    {
+      "bullets": [
+        "Built an LLM shipment-status assistant with LangChain and pgvector that answers customer questions for 300 customer service staff.",
+        "Keep an evaluation set of reviewed answers and check each release against it.",
+        "Built the FastAPI services and run them in Docker on AWS with GitHub Actions.",
+        "Worked with customer service leads to decide which questions the assistant handles.",
+        "Reduced repeat customer calls about shipment status by about a quarter.",
+        "Wrote the runbook for the assistant's support rotation.",
+        "Built escalation rules that hand complex questions to customer service staff.",
+        "Mentored a new engineer on the assistant team.",
+        "Wrote the tool definitions the assistant uses to look up shipments."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the retail loyalty program.",
+        "Built the points calculation service used by 2 million members.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and on-call.",
+        "Improved points processing speed by 40 percent."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a personal app that tracks package deliveries."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

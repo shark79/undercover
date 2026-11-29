@@ -1,0 +1,29 @@
+{
+  "summary": "I am an AI solutions consultant who has spent five years embedded with enterprise client teams, taking their AI ideas from the first discovery workshop through to production systems that their own staff run, always on Azure's serverless and container platforms.",
+  "roles": [
+    {
+      "bullets": [
+        "Delivered four client AI systems end to end, including a procurement agent for a manufacturer that drafts supplier requests and an HR copilot that answers policy questions for 5,000 employees.",
+        "Embedded with each client team for the life of the engagement, ran discovery workshops with business owners, wrote the delivery plans they signed off, and handed over each system with runbooks and training.",
+        "Built every system on Azure Functions, Durable Functions and Azure Container Apps rather than Kubernetes, to match what each client's operations team could support after handover.",
+        "Set up Prompt Flow evaluations on curated test sets for every engagement, and Application Insights dashboards so clients could see quality, latency and cost once we had left.",
+        "Used Azure OpenAI with Cosmos DB for conversation history and retrieval, keeping each client's data inside their own tenant.",
+        "Wrote the practice's reusable starter template for Azure AI engagements, which cut the setup time for new projects from weeks to days."
+      ]
+    },
+    {
+      "bullets": [
+        "Built C# and .NET services for a field-service scheduling product used by utility and telecom companies.",
+        "Wrote unit and integration tests, maintained the Azure DevOps pipelines, and took part in code reviews across the team.",
+        "Worked directly with two customer implementation teams to adapt the scheduling rules to their contracts."
+      ]
+    }
+  ],
+  "projects": [
+    "Ran an internal training series on scoping AI work with non-technical stakeholders."
+  ],
+  "certifications": [
+    "Microsoft Certified: Azure Solutions Architect Expert"
+  ],
+  "cover_letter": ""
+}

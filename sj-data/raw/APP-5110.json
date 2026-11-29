@@ -1,0 +1,27 @@
+{
+  "summary": "I am an applied scientist who enjoys the full path from research idea to a system that operators trust, and for the last several years I have built language-model planning tools that help warehouse robots and the people who supervise them work better together.",
+  "roles": [
+    {
+      "bullets": [
+        "Built an LLM task planner with LangGraph and the OpenAI API that turns supervisors' plain-language requests into robot work plans, now used across eleven warehouses.",
+        "Trained PyTorch models that predict pick times, which the planner uses to balance work between 900 robots.",
+        "Set up offline evaluation on replayed shifts and online tracking of plan acceptance, logged to Weights & Biases.",
+        "Deployed the planner as Python and C++ services on Kubernetes on GCP, integrated with the warehouse control system over ROS.",
+        "Worked closely with site supervisors at each warehouse to shape how plans are explained and approved.",
+        "Increased robot utilisation by 12 percent in the first six months after launch."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and C++ services for video recommendation, serving several million viewers a day.",
+        "Wrote tests, maintained CI/CD pipelines, and took an active part in code reviews and design discussions.",
+        "Worked with editors and product managers to design ranking experiments and explain their results."
+      ]
+    }
+  ],
+  "projects": [
+    "Co-authored two workshop papers on language-model planning for robots."
+  ],
+  "certifications": [],
+  "cover_letter": ""
+}

@@ -1,0 +1,36 @@
+Mei Osei
+San Jose, CA | mei.osei@example.com | +1 408 555 0123 | linkedin.com/in/mei-osei-6919 | github.com/meiosei79
+
+SUMMARY
+AI engineer early in my career, building LLM tools for retail teams. I like shipping small, useful features quickly and learning from the people who use them.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, LangChain, Qdrant, Docker, AWS, Cursor
+
+EXPERIENCE
+AI Engineer | Morrinfold Retail | May 2024 - Present
+- Built a LangChain assistant with Qdrant retrieval that answers product questions for 400 store staff.
+- Keep an evaluation set of 150 reviewed questions and check it before each release.
+- Built the FastAPI service and deploy it on AWS in Docker.
+- Worked with store operations managers to decide which documents the assistant may use.
+- Reduced calls to the central support line by about 20 percent.
+- Added a feedback button so staff can flag wrong answers.
+- Wrote internal documentation and ran demos for regional managers.
+- Use Cursor for day-to-day development.
+- Fixed wrong answers reported through the feedback button within the same week.
+- Joined the store operations team's monthly planning meeting.
+
+Software Engineering Intern | Pyxbridge Software | Jun 2023 - Nov 2023
+- Built TypeScript components for the customer billing portal.
+- Wrote unit tests for new components.
+- Fixed bugs reported by the support team.
+- Took part in code reviews with the front-end team.
+
+PROJECTS
+- Built a campus timetable planner as a final-year university project.
+
+EDUCATION
+B.S. Computer Science | Marrowfield State University | 2024
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

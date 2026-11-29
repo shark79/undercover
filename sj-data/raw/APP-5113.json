@@ -1,0 +1,38 @@
+{
+  "summary": "Technical support specialist with eight years of experience helping staff and field teams resolve system issues. Comfortable with scripting to automate routine work.",
+  "roles": [
+    {
+      "bullets": [
+        "Resolve hardware, software and access issues for 1,200 field and office staff.",
+        "Write small Python scripts that export ticket data and build weekly reports in Excel.",
+        "Manage user accounts and permissions in Active Directory.",
+        "Maintain the knowledge base articles in ServiceNow.",
+        "Train new support staff on the ticket process.",
+        "Reduced average ticket resolution time by 15 percent.",
+        "Coordinate with vendors on laptop and phone repairs.",
+        "Set up laptops and phones for new starters across four offices.",
+        "Wrote the escalation guide for issues that need the engineering team.",
+        "Track recurring issues and report them to the IT manager each month."
+      ]
+    },
+    {
+      "bullets": [
+        "Answered phone and email support requests for claims staff.",
+        "Reset passwords and set up new starters' equipment.",
+        "Used PowerShell to automate account setup steps.",
+        "Logged and escalated issues in Jira Service Management.",
+        "Wrote how-to guides for common problems.",
+        "Kept the asset register up to date.",
+        "Supported staff during two office moves."
+      ]
+    }
+  ],
+  "projects": [
+    "Completed an online introduction to Python course."
+  ],
+  "certifications": [
+    "CompTIA A+",
+    "ITIL 4 Foundation"
+  ],
+  "cover_letter": ""
+}

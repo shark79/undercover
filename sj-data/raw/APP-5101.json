@@ -1,0 +1,32 @@
+{
+  "summary": "Lead AI engineer with eight years of production engineering in energy and industrial software. I design multi-agent systems that field crews rely on, measure them before every release, and stay with them after launch.",
+  "roles": [
+    {
+      "bullets": [
+        "Lead a team of five building a multi-agent outage assistant with LangGraph and Azure OpenAI, used by 2,500 field technicians to diagnose faults and plan repairs.",
+        "Built Azure AI Search retrieval over 40,000 maintenance manuals, switching diagrams and past work orders, with access filtered by region and role.",
+        "Designed an evaluation suite of 900 graded outage scenarios that gates every release, and track answer acceptance from technicians in production with Arize.",
+        "Added guardrails that block switching instructions unless a supervisor has approved the work order.",
+        "Integrated the assistant with SAP work orders and the Kafka stream of grid telemetry, so plans reflect live conditions.",
+        "Run the Python and Go services on AKS with GitHub Actions pipelines and staged rollouts across three regions.",
+        "Ran workshops with control-room leads in each region to agree which decisions the assistant may suggest.",
+        "Cut average fault diagnosis time by 35 percent across the first two regions."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go services that collect meter readings from 1.2 million smart meters.",
+        "Designed the PostgreSQL schemas for readings and billing periods.",
+        "Set up CI pipelines and took part in code reviews for a team of eight.",
+        "Joined the on-call rotation and wrote the runbooks for meter outages."
+      ]
+    }
+  ],
+  "projects": [
+    "Speak at internal engineering days on evaluating agents that give safety-relevant advice."
+  ],
+  "certifications": [
+    "Microsoft Certified: Azure AI Engineer Associate"
+  ],
+  "cover_letter": ""
+}

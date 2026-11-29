@@ -1,0 +1,24 @@
+{
+  "summary": "I am a senior software engineer with more than seven years of experience building Java services for business customers, and over the past year I have been exploring how language models could improve our product through an internal proof of concept.",
+  "roles": [
+    {
+      "bullets": [
+        "Designed and built Spring Boot services for a contract management product used by several hundred business customers, backed by PostgreSQL and deployed on Kubernetes on AWS.",
+        "Led the redesign of the document storage service, which reduced the time to open large contracts from several seconds to well under one.",
+        "Mentored four engineers, ran the team's design reviews, and took a regular part in code reviews and the on-call rotation.",
+        "Built a retrieval-augmented proof of concept with LangChain and the OpenAI API that answers questions about contracts, and demonstrated it to the leadership team.",
+        "The proof of concept was not rolled out to customers; leadership chose to revisit it in a later planning cycle.",
+        "Worked with the customer success team to understand the most common contract questions customers ask.",
+        "Improved the reliability of nightly contract indexing jobs, cutting failed runs to almost zero."
+      ]
+    }
+  ],
+  "projects": [
+    "Completed an online course on building applications with large language models.",
+    "Built a personal Python script that summarises long email threads."
+  ],
+  "certifications": [
+    "Oracle Certified Professional: Java SE Developer"
+  ],
+  "cover_letter": ""
+}

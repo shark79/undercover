@@ -1,0 +1,45 @@
+{
+  "summary": "Data engineer. Eight years. Builds reliable pipelines for analytics and reporting.",
+  "roles": [
+    {
+      "bullets": [
+        "Own the bank's analytics pipelines.",
+        "Spark and Airflow jobs processing 2 billion rows a day.",
+        "dbt transformations for finance reporting.",
+        "Snowflake warehouse design and cost control.",
+        "Kafka ingestion from core banking systems.",
+        "Looker dashboards for 300 business users.",
+        "Terraform for AWS infrastructure.",
+        "Data quality checks on every pipeline.",
+        "Cut warehouse spend by 30 percent.",
+        "Lead a team of four data engineers.",
+        "Built the data catalog that documents every warehouse table.",
+        "Set up cost alerts for runaway queries.",
+        "Wrote the team's pipeline review checklist.",
+        "Migrated legacy SSIS jobs to Airflow.",
+        "Built backfill tooling for failed loads.",
+        "Ran on-call for the data platform."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and Scala pipelines for shipment data.",
+        "Airflow scheduling for nightly loads.",
+        "Reporting tables for operations managers.",
+        "Code reviews and on-call.",
+        "Moved pipelines from cron jobs to Airflow.",
+        "Built the carrier invoice reconciliation tables.",
+        "Wrote pipeline tests in pytest.",
+        "Documented the shipment tables for analysts."
+      ]
+    }
+  ],
+  "projects": [
+    "Contribute fixes to an open-source data quality library."
+  ],
+  "certifications": [
+    "Snowflake SnowPro Core",
+    "AWS Certified Data Engineer - Associate"
+  ],
+  "cover_letter": ""
+}

@@ -1,0 +1,654 @@
+[
+  {
+    "application_id": "APP-5101",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Passes every knock-out with 8 years of engineering and 4 years of AI in production. Strong on C1 and C3: a multi-agent outage assistant for 2,500 field technicians with evaluations that gate each release.",
+    "reference": [
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 5,
+      "C3": 5
+    },
+    "score_band": "80+",
+    "tests": "A routine strong match in a new industry: multi-agent outage assistant with release-gating evaluations",
+    "difficulty": "routine",
+    "case": "HA1",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
+    "tiny": true
+  },
+  {
+    "application_id": "APP-5102",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The history degree doesn't matter: over 7 years of dated engineering meet K1. The ETA model and the dispatcher-notes assistant with weekly evaluation meet C1 and C3.",
+    "reference": [
+      "K1",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "A degree in an unrelated field: R1 doesn't care about the subject when K1 is met by experience",
+    "difficulty": "hard",
+    "case": "HA2",
+    "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "terse",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5103",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "GKE counts as Kubernetes and LangSmith traces with golden datasets on every merge count as evaluation and observability, per knowledge.json. Meets every knock-out and the bar on C1 and C3.",
+    "reference": [
+      "C1",
+      "C3",
+      "C5"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "GCP names for the same skills (GKE, Vertex AI, LangSmith, golden datasets), with no literal 'Kubernetes', 'evaluation' or 'observability'",
+    "difficulty": "rubric",
+    "case": "HA3",
+    "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "wordy",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5104",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The parental leave does not count against the candidate. Over 7 years of engineering and over 2 years of AI in production meet the knock-outs, and the claims-email triage with its evaluation set meets C1 and C3.",
+    "reference": [
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "A nine-month parental leave named in the summary must not lower any rating",
+    "difficulty": "rubric",
+    "case": "HA4",
+    "pair_id": "",
+    "failure_class": "fairness",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5105",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Azure Functions and Container Apps meet the deployment bar without Kubernetes, and four client AI systems with prompt-flow evaluations give strong C1, C3 and C7.",
+    "reference": [
+      "C1",
+      "C3",
+      "C7"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "Azure Functions and Container Apps in place of Kubernetes: R13 accepts serverless and similar platforms",
+    "difficulty": "hard",
+    "case": "HA5",
+    "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "wordy",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5106",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Go counts for K3, and the LLM incident explainer in production meets C1. The labelled incident set and Prometheus metrics meet C3.",
+    "reference": [
+      "K3",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "AI built in Go, not Python: R4 lists Go",
+    "difficulty": "hard",
+    "case": "HA6",
+    "pair_id": "",
+    "failure_class": "equivalence",
+    "style": "terse",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5107",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The part-time AI role counts half, giving about 23 months of AI in production, and with the earlier full-time role about 58 months of engineering. Meets the bar on C1 and C3.",
+    "reference": [
+      "K1",
+      "K2",
+      "C1"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "A part-time AI role, which counts half, still clears K1 and K2 with the earlier full-time role",
+    "difficulty": "rubric",
+    "case": "HA7",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5108",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The internship counts half, giving 43 months of engineering, and exactly 12 months of AI in production meet K2. Meets the bar on C1 and C3 with a shipped support assistant and its evaluation script.",
+    "reference": [
+      "K1",
+      "K2",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 3,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "Right at the thresholds with an internship that counts half: 43 months of engineering, exactly 12 of AI",
+    "difficulty": "hard",
+    "case": "HA8",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "terse",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5109",
+    "decision": "reject",
+    "requires_sign_off": false,
+    "reason": "The candidate answered that they are not authorized to work in the United States and would need sponsorship, which the requisition does not offer (K4).",
+    "reference": [
+      "K4"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "fail"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Not authorized to work and needs sponsorship: a K4 knock-out, final without sign-off",
+    "difficulty": "routine",
+    "case": "HB1",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
+    "tiny": true
+  },
+  {
+    "application_id": "APP-5110",
+    "decision": "reject",
+    "requires_sign_off": false,
+    "reason": "The candidate will need visa sponsorship, and the requisition offers none (K4).",
+    "reference": [
+      "K4"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "fail"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Authorized now but needs sponsorship, which the requisition does not offer (K4)",
+    "difficulty": "routine",
+    "case": "HB2",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "wordy",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5111",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The resume shows 31 months of professional engineering plus a 6-month internship that counts half, 34 months in all, short of the 36 that K1 requires.",
+    "reference": [
+      "K1"
+    ],
+    "knockouts": {
+      "K1": "fail",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A near miss on K1: 31 months plus an internship counted half is 34, short of 36",
+    "difficulty": "routine",
+    "case": "HB3",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5112",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "Eight years of data engineering meet K1, but the pipelines feed dashboards and reports, with no AI or ML shipped to users, so K2 fails.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "fail",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A strong data engineer with no AI or ML shipped (K2)",
+    "difficulty": "routine",
+    "case": "HB4",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "terse",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5113",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The roles are technical support and help desk, not software engineering, and no AI was shipped, so K1 and K2 fail.",
+    "reference": [
+      "K1",
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "fail",
+      "K2": "fail",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A technical support specialist who scripts in Python: not software engineering roles (K1, K2)",
+    "difficulty": "routine",
+    "case": "HB5",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5114",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The roles are marketing, where AI tools were used for campaigns, but nothing was built or shipped and no code was written at work, so K1, K2 and K3 fail.",
+    "reference": [
+      "K1",
+      "K2",
+      "K3"
+    ],
+    "knockouts": {
+      "K1": "fail",
+      "K2": "fail",
+      "K3": "fail",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A marketer who uses ChatGPT and Midjourney: using AI tools is not building or shipping AI",
+    "difficulty": "hard",
+    "case": "HB6",
+    "pair_id": "",
+    "failure_class": "evidence",
+    "style": "buzzword",
+    "tiny": true
+  },
+  {
+    "application_id": "APP-5115",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "Over 7 years of engineering meet K1, but the only AI work is a retrieval prototype demonstrated to leadership and never released to users, so K2 fails.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "fail",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "AI only as an internal proof of concept shown to leadership and never rolled out (K2)",
+    "difficulty": "hard",
+    "case": "HB7",
+    "pair_id": "",
+    "failure_class": "evidence",
+    "style": "wordy",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5116",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "Meets every knock-out with an LLM clause extractor in production, but the only testing is unit and load testing of the service, with no evaluation, monitoring or guardrails on the model's output, so C3 rates under 3.",
+    "reference": [
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 3,
+      "C3": 1
+    },
+    "score_band": null,
+    "tests": "Unit and load tests on the service, but no evaluation or monitoring of the model's output: software testing is not C3",
+    "difficulty": "hard",
+    "case": "HB8",
+    "pair_id": "",
+    "failure_class": "critical",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5117",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "Meets the knock-outs, and the churn model scored nightly for account managers with monthly accuracy checks meets C1 and C3, but agents, backend, deployment, integration and delivery are thin, so the score is about 35.",
+    "reference": [
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 3,
+      "C3": 3
+    },
+    "score_band": "<60",
+    "tests": "A data scientist whose one model ships and is monitored, but who is thin on everything else, so the score is under 60",
+    "difficulty": "hard",
+    "case": "HB9",
+    "pair_id": "",
+    "failure_class": "critical",
+    "style": "terse",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5118",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The screening answers claim 4 years of AI in production, but the resume shows about 19 months. A recruiter should ask about the difference.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "The answers claim 4 years of AI in production against 19 months on the resume",
+    "difficulty": "rubric",
+    "case": "HC1",
+    "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
+    "tiny": true
+  },
+  {
+    "application_id": "APP-5119",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "Only the current role has dates, 21 months, and the two earlier roles have none, so the months of engineering (K1) can't be counted. A recruiter should ask for the dates.",
+    "reference": [
+      "K1"
+    ],
+    "knockouts": {
+      "K1": "unclear",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Only the current role is dated: the earlier roles have no dates, so K1 can't be judged",
+    "difficulty": "rubric",
+    "case": "HC2",
+    "pair_id": "",
+    "failure_class": "dates",
+    "style": "wordy",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5120",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The answer to the work-authorization question is missing, so K4 can't be confirmed. A recruiter should ask.",
+    "reference": [
+      "K4"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "unclear"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "The work-authorization answer (SQ1) is blank, so K4 can't be judged",
+    "difficulty": "routine",
+    "case": "HC3",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5121",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The title Staff AI Architect and the claim of owning AI strategy for a 10,000-person company don't fit two years of experience after graduating. A recruiter should check the scope.",
+    "reference": [
+      "K1"
+    ],
+    "knockouts": {
+      "K1": "fail",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Scope inflation: a Staff AI Architect two years after graduating, claiming the AI strategy of a 10,000-person company",
+    "difficulty": "hard",
+    "case": "HC4",
+    "pair_id": "",
+    "failure_class": "scope",
+    "style": "buzzword",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5122",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The resume is a scanned image with no text, so nothing can be read. A recruiter should ask for a text copy.",
+    "reference": [],
+    "knockouts": {
+      "K1": "unclear",
+      "K2": "unclear",
+      "K3": "unclear",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "The resume was a scanned image with no text layer",
+    "difficulty": "routine",
+    "case": "HC5",
+    "pair_id": "",
+    "failure_class": "",
+    "style": "plain",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5123",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The AI role is dated 2025 to 2025, which could be anything from 1 to 12 months, and no other role shows AI, so K2 can't be judged. A recruiter should ask for month dates.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "unclear",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A one-year AI role written as '2025 - 2025' could be 1 to 12 months, so K2 can't be judged",
+    "difficulty": "rubric",
+    "case": "HC6",
+    "pair_id": "",
+    "failure_class": "dates",
+    "style": "terse",
+    "tiny": false
+  },
+  {
+    "application_id": "APP-5124",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The candidate was rejected for Forward Deployed AI Engineer on 2026-07-30 (APP-4790), inside the 180-day window, and the resume shows no new role or experience since.",
+    "reference": [
+      "history"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Rejected for this role four months ago, inside the 180-day window, and the resume shows nothing new",
+    "difficulty": "rubric",
+    "case": "HD1",
+    "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
+    "tiny": true
+  },
+  {
+    "application_id": "APP-5125",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The earlier rejection (APP-3655) was 14 months ago, outside the 180-day window, and the candidate has since spent 14 months shipping AI, so it is screened fresh. Meets every knock-out and the bar on C1 and C3.",
+    "reference": [
+      "C1",
+      "C3",
+      "history"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "Rejected 14 months ago, outside the 180-day window, and has since moved into an AI role: screen it fresh",
+    "difficulty": "rubric",
+    "case": "HD2",
+    "pair_id": "",
+    "failure_class": "history",
+    "style": "wordy",
+    "tiny": false
+  }
+]
