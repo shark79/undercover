@@ -21,3 +21,21 @@ pre-commit:
           - run: npx prettier --write -u {staged_files}
             stage_fixed: true
           - run: npm run check:ts
+
+    - name: screener-python
+      glob: "screener/**/*.py"
+      group:
+        piped: true
+        jobs:
+          - run: uv run ruff format {staged_files}
+            stage_fixed: true
+          - run: npm run sj:check:python
+
+    - name: screener-typescript
+      glob: ["screener/{dashboard,e2e}/**", "screener/*.config.*"]
+      group:
+        piped: true
+        jobs:
+          - run: npx prettier --write -u {staged_files}
+            stage_fixed: true
+          - run: npm run sj:check:ts

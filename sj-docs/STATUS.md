@@ -1,10 +1,12 @@
 # Status
 
-The data and the documents are in place. Nothing of the ResumeScreener product is built yet.
+A hello-world skeleton with every check in place, the same starting point as UnderCover's Week 1 Day 3:
 
-- `sj-docs/`: the job description, the screening rubric, the data spec and these documents
-- `sj-data/`: 25 applications in the queue, 25 held out, 3 security cases and 2 fairness pairs, with their candidates, the requisition, the recruiters, the company settings and the answer keys
-- `sj-scripts/`: `generate.py`, `extract.py` and `check.py`, which rebuild and check the data. `uv run sj-scripts/check.py` passes on all 57 applications.
-- `screener/`: not created yet
+- `screener/backend/`: one route, `GET /api/health`, on port 8100
+- `screener/agent/`: the entry point `run(application_id, thread_id)`, with one tool that calls the health route
+- `screener/dashboard/`: one page that shows whether the backend is up, on port 5273
+- `screener/e2e/`: one test of that page
 
-Update this file as you build.
+The data is ready in `sj-data/` (25 queue, 25 held out, 3 security, 2 fairness pairs), rebuilt and checked by `sj-scripts/`. Nothing of the screening product is built yet.
+
+Run it: `npm run sj:dev`. Check it: `npm run sj:check`. Update this file as you build.

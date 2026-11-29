@@ -1,0 +1,5 @@
+extend = "../pyproject.toml"
+include = ["backend/**/*.py", "agent/**/*.py"]
+
+[lint.isort]
+known-first-party = ["screener"]

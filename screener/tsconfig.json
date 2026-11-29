@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["dashboard", "e2e", "playwright.config.ts"]
+}

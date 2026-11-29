@@ -14,7 +14,14 @@
     "check": "npm run check:python && npm run check:ts && npm run e2e",
     "check:python": "uv run ruff format --check && uv run ruff check && pyright && uv run pytest -q",
     "check:ts": "prettier --check -u dashboard e2e *.config.* && eslint dashboard e2e *.config.* && tsc && vitest run --root dashboard --coverage",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "sj:dev": "concurrently -k -n sj-backend,sj-dashboard npm:sj:dev:backend npm:sj:dev:dashboard",
+    "sj:dev:backend": "uv run -m uvicorn screener.backend.main:app --reload --reload-dir screener/backend --port 8100",
+    "sj:dev:dashboard": "vite screener/dashboard",
+    "sj:check": "npm run sj:check:python && npm run sj:check:ts && npm run sj:e2e",
+    "sj:check:python": "uv run ruff format --check screener && uv run ruff check screener && pyright -p screener && uv run pytest -c screener/pytest.ini --rootdir=. -q",
+    "sj:check:ts": "prettier --check -u screener && eslint screener && tsc -p screener && vitest run --root screener/dashboard --coverage",
+    "sj:e2e": "playwright test -c screener/playwright.config.ts"
   },
   "dependencies": {
     "react": "^19.3.0",
