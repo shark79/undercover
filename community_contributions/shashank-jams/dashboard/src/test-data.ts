@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { Application, Screen, Summary } from "./types";
+import type { Application, Screen, Step, Summary } from "./types";
 
 // Keys are "METHOD /path"; a function value gets the parsed request body.
 // A Response value is returned as is, to simulate an error.
@@ -68,4 +68,26 @@ export const application = (over: Partial<Application> = {}): Application => ({
   sign_off: null,
   released_at: null,
   ...over,
+});
+
+export const recruiters = [
+  {
+    recruiter_id: "REC-01",
+    name: "Dana Ortiz",
+    role: "Senior recruiter",
+    can_sign_off_rejections: true,
+  },
+  {
+    recruiter_id: "REC-03",
+    name: "Sam Lee",
+    role: "Coordinator",
+    can_sign_off_rejections: false,
+  },
+];
+
+export const step = (id: number, kind: Step["kind"], detail: string): Step => ({
+  step_id: id,
+  at: "2026-11-05T10:00:00+00:00",
+  kind,
+  detail,
 });

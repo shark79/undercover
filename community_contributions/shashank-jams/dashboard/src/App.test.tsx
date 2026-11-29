@@ -28,7 +28,15 @@ it("opens an application from the hash", async () => {
     "GET /health": {},
     "GET /applications/APP-5001": application(),
     "GET /applications/APP-5001/history": [],
+    "GET /applications/APP-5001/steps": [],
   });
   render(<App />);
   expect(await screen.findByText(/Built LLM apps/)).toBeDefined();
+});
+
+it("opens the instructions from the hash", async () => {
+  window.location.hash = "#/instructions";
+  stubFetch({ "GET /health": {}, "GET /instructions": { text: "Be fair." } });
+  render(<App />);
+  expect(await screen.findByText("Be fair.")).toBeDefined();
 });

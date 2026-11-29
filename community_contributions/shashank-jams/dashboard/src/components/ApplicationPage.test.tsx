@@ -1,6 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { application, screen as makeScreen, stubFetch } from "../test-data";
+import {
+  application,
+  recruiters,
+  screen as makeScreen,
+  step,
+  stubFetch,
+} from "../test-data";
 import { ApplicationPage } from "./ApplicationPage";
 
 afterEach(() => {
@@ -68,4 +74,47 @@ it("links only http and https URLs and shows the rest as plain text", async () =
   expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   expect(screen.queryByRole("link", { name: "site" })).toBeNull();
   expect(screen.getByText(/javascript:alert\(1\)/)).toBeDefined();
+});
+
+it("polls the application and its steps every 2 seconds only while in progress", async () => {
+  vi.useFakeTimers();
+  try {
+    let polls = 0;
+    const fetchStub = stubFetch({
+      "GET /applications/APP-5001": () =>
+        application({ status: polls < 2 ? "in_progress" : "decided" }),
+      "GET /applications/APP-5001/history": [],
+      "GET /applications/APP-5001/steps": () => {
+        polls += 1;
+        return [step(1, "tool_call", `call number ${polls.toString()}`)];
+      },
+    });
+    render(<ApplicationPage id="APP-5001" />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText(/call number 1/)).toBeDefined();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getByText(/call number 2/)).toBeDefined();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getByText(/call number 3/)).toBeDefined();
+    const calls = fetchStub.mock.calls.length;
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+    expect(fetchStub.mock.calls).toHaveLength(calls);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("shows the sign-off panel for a pending rejection and the release time after", async () => {
+  stubFetch({
+    ...routes(
+      application({
+        status: "waiting_for_sign_off",
+        screen: makeScreen({ decision: "reject", requires_sign_off: true }),
+      }),
+    ),
+    "GET /recruiters": recruiters,
+  });
+  render(<ApplicationPage id="APP-5001" />);
+  expect(await screen.findByRole("button", { name: "Sign off" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Release decision" })).toBeNull();
 });

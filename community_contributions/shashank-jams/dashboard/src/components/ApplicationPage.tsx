@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { getApplication, getHistory } from "../api";
+import { getApplication, getHistory, getSteps } from "../api";
 import { formatTime, safeUrl } from "../format";
-import type { Application } from "../types";
+import type { Application, Step } from "../types";
 import { useLoad } from "../useLoad";
 import { ErrorMessage } from "./ErrorMessage";
+import { ReleasePanel } from "./ReleasePanel";
 import { ScreenPanel } from "./ScreenPanel";
+import { SignOffPanel } from "./SignOffPanel";
+import { StepsPanel } from "./StepsPanel";
 import { StatusBadge } from "./StatusBadge";
+
+const POLL_MS = 2000;
 
 function SafeLink({ type, url }: Readonly<{ type: string; url: string }>) {
   const href = safeUrl(url);
@@ -25,12 +30,16 @@ function SafeLink({ type, url }: Readonly<{ type: string; url: string }>) {
 export function ApplicationPage({ id }: Readonly<{ id: string }>) {
   const history = useLoad(() => getHistory(id), id);
   const [app, setApp] = useState<Application>();
+  const [steps, setSteps] = useState<Step[]>([]);
   const [error, setError] = useState<string>();
 
   const refresh = useCallback(
     () =>
-      getApplication(id)
-        .then(setApp)
+      Promise.all([getApplication(id), getSteps(id)])
+        .then(([a, s]) => {
+          setApp(a);
+          setSteps(s);
+        })
         .catch((e: unknown) => {
           setError(e instanceof Error ? e.message : String(e));
         }),
@@ -40,6 +49,17 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  const status = app?.status;
+  useEffect(() => {
+    if (status !== "in_progress") return;
+    const timer = setInterval(() => {
+      void refresh();
+    }, POLL_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [status, refresh]);
 
   if (error) return <ErrorMessage message={error} />;
   if (!app) return <p>Loading the application</p>;
@@ -114,12 +134,17 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
               <p>Not screened yet</p>
             </section>
           )}
+          {app.status === "waiting_for_sign_off" && (
+            <SignOffPanel application={app} onChange={setApp} />
+          )}
+          <ReleasePanel application={app} onChange={setApp} />
           {app.sign_off && (
             <p className="muted">
               Signed off by {app.sign_off.recruiter_id},{" "}
               {formatTime(app.sign_off.at)}
             </p>
           )}
+          <StepsPanel steps={steps} />
         </div>
       </div>
     </>

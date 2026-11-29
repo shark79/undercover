@@ -150,12 +150,12 @@ Builds the rest of what the team needs to see, and the recruiter's side of the s
 
 Success criteria:
 
-- [ ] Vitest tests for the steps panel, the sign-off panel (including the 403 message) and the instructions page.
-- [ ] A Playwright test: the agent's part submits a reject needing sign-off; the page shows "Waiting for sign-off" and no release button; signing off as REC-01 moves it to "Decided"; releasing shows the release time.
-- [ ] A Playwright test: steps recorded through the API appear on the page in order without a reload.
-- [ ] A Playwright test: the instructions page shows the same text as `/api/instructions`, with nothing to edit.
-- [ ] Checked in the browser with the Playwright MCP server: run `uv run -m agent APP-5002` with the dashboard open and watch the steps arrive, then the status change.
-- [ ] `npm run check` passes.
+- [x] Vitest tests for the steps panel, the sign-off panel (including the 403 message) and the instructions page.
+- [x] A Playwright test: the agent's part submits a reject needing sign-off; the page shows "Waiting for sign-off" and no release button; signing off as REC-01 moves it to "Decided"; releasing shows the release time.
+- [x] A Playwright test: steps recorded through the API appear on the page in order without a reload.
+- [x] A Playwright test: the instructions page shows the same text as `/api/instructions`, with nothing to edit.
+- [ ] Checked in the browser with the Playwright MCP server: run `uv run -m agent APP-5002` with the dashboard open and watch the steps arrive, then the status change. Not met yet: the MCP server was not available and the real agent costs money, so this build posted steps through the API with the page open and they appeared in order within 2 seconds, checked in light and dark screenshots. Watching the real agent is left for Phase 6.
+- [x] `npm run check` passes.
 
 ## Phase 6: the whole queue, and the docs
 
