@@ -8,7 +8,7 @@ pre-commit:
   jobs:
     - name: resumescreener-python
       root: community_contributions/shashank-jams/
-      glob: "{backend,agent}/**/*.py"
+      glob: "community_contributions/shashank-jams/{backend,agent}/**/*.py"
       group:
         piped: true
         jobs:
@@ -18,7 +18,7 @@ pre-commit:
 
     - name: resumescreener-typescript
       root: community_contributions/shashank-jams/
-      glob: ["{dashboard,e2e}/**", "*.config.*"]
+      glob: ["community_contributions/shashank-jams/{dashboard,e2e}/**", "community_contributions/shashank-jams/*.config.*"]
       group:
         piped: true
         jobs:
