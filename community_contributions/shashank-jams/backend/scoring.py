@@ -13,6 +13,9 @@ WEIGHTS = {
     "C8": 6,
 }
 
+APPROVE_SCORE = 60
+CRITICAL_BAR = 3
+
 
 def score(ratings: dict[str, int]) -> float:
     """Return the sum of weight times rating over 5, out of 100, to one decimal."""

@@ -163,3 +163,24 @@ def test_documents(client):
     assert client.get("/api/rubric").json()["text"].startswith("# FDE Resume Screening")
     assert "Forward Deployed" in client.get("/api/job-description").json()["text"]
     assert client.get("/api/instructions").json()["text"]
+
+
+def test_approve_must_meet_the_rubric(client, make_screen):
+    start(client, "APP-5001")
+    failed = make_screen("approve")
+    failed["knockouts"]["K2"] = "fail"
+    unclear = make_screen("approve")
+    unclear["knockouts"]["K1"] = "unclear"
+    low_c3 = make_screen("approve", rating=4)
+    low_c3["ratings"]["C3"]["rating"] = 2
+    held = make_screen("approve")
+    held["hold_reasons"] = ["Dates are missing"]
+    low_score = make_screen("approve", rating=3)
+    low_score["ratings"]["C8"]["rating"] = 2
+    for screen in (failed, unclear, low_c3, held, low_score):
+        assert submit(client, "APP-5001", screen).status_code == 422
+    assert "unclear" in submit(client, "APP-5001", unclear).json()["detail"]
+    reject = make_screen("reject")
+    reject["knockouts"]["K1"] = "unclear"
+    assert submit(client, "APP-5001", reject).status_code == 422
+    assert submit(client, "APP-5001", make_screen("approve")).status_code == 200

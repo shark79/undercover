@@ -86,18 +86,30 @@ def requires_sign_off(screen: Screen) -> bool:
     return True
 
 
-def check_k4(screen: Screen, answers: list[Answer]) -> None:
-    """Refuse a screen whose K4 doesn't match the answers, or an unclear non-hold."""
+def refusal(screen: Screen, answers: list[Answer], score: float) -> str | None:
+    """Say why a screen breaks the rubric's fixed rules, if it does."""
     expected = scoring.k4(answers)
+    knockouts = screen.knockouts.model_dump().values()
     if expected != screen.knockouts.K4:
-        raise HTTPException(
-            422,
-            f"K4 is {expected} from the screening answers, not {screen.knockouts.K4}",
+        return f"K4 is {expected} from the screening answers, not {screen.knockouts.K4}"
+    if "unclear" in knockouts and screen.decision != "hold":
+        return "An unclear knock-out is a hold"
+    if screen.decision != "approve":
+        return None
+    meets_bar = (
+        all(k == "pass" for k in knockouts)
+        and not screen.hold_reasons
+        and min(screen.ratings.C1.rating, screen.ratings.C3.rating)
+        >= scoring.CRITICAL_BAR
+        and score >= scoring.APPROVE_SCORE
+    )
+    if not meets_bar:
+        return (
+            "An approve needs no hold reason, every knock-out passed,"
+            f" C1 and C3 at {scoring.CRITICAL_BAR} or more"
+            f" and a score of {scoring.APPROVE_SCORE} or more; this scores {score}"
         )
-    if expected == "unclear" and screen.decision != "hold":
-        raise HTTPException(
-            422, "A screening answer on work authorization is blank, so this is a hold"
-        )
+    return None
 
 
 def application(conn: sqlite3.Connection, application_id: str) -> Application:
@@ -259,11 +271,14 @@ def submit_screen(application_id: str, body: Screen) -> Application:
         row = row_for(conn, application_id)
         require_status(row, "in_progress")
         answers = json.loads(row["record"])["screening_answers"]
-        check_k4(body, [Answer(**a) for a in answers])
         ratings = {c: r["rating"] for c, r in body.ratings.model_dump().items()}
+        score = scoring.score(ratings)
+        reason = refusal(body, [Answer(**a) for a in answers], score)
+        if reason:
+            raise HTTPException(422, reason)
         stored = StoredScreen(
             **body.model_dump(),
-            score=scoring.score(ratings),
+            score=score,
             requires_sign_off=requires_sign_off(body),
         )
         conn.execute(

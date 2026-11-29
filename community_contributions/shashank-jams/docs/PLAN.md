@@ -29,6 +29,7 @@ Six phases, each building on the last. Every phase ends green on `npm run check`
 - `requires_sign_off` = the decision is `reject` and K4 isn't `fail`. Settings come from `data/company.json`.
 - **Sign off:** only for an application in `waiting_for_sign_off`, and only by a recruiter with `can_sign_off_rejections` (REC-03 can't). It records who and when, and moves the application to `decided`.
 - **Release:** a separate operation. It's refused with 409 unless the application is `decided`, the decision is `approve` or `reject`, and it hasn't been released already. A hold stays `decided` and is for a recruiter to review, so it is never released. Releasing records `released_at` and sends nothing.
+- **The rubric's fixed rules, added during the build after a security review:** a screen with any `unclear` knock-out must be a hold, and an approve needs no hold reason, every knock-out passed, C1 and C3 at 3 or more and a score of 60 or more. Anything else is refused with 422. An approve is released with no person in the loop, so it can't rest on a failed knock-out.
 - Each application is screened once in the pilot. Submitting a second screen is refused with 409.
 
 ## The API
@@ -112,14 +113,15 @@ How the agent handles reapplications: by the rubric's rule, "nothing new" means 
 
 Success criteria:
 
-- [ ] `uv run pytest -q agent` passes. A stub-model test scripts a full screen of APP-5001 (read, score, submit, release) and checks the stored screen, the steps and the `decided` status.
-- [ ] A stub-model test scripts a reject on APP-5001, then a release; the release tool reports the refusal, and the application stays `waiting_for_sign_off`.
-- [ ] A test checks the CLI picks only `waiting` applications, in queue order, and one id when given.
-- [ ] A stub-model test where the model raises: the application is back to `waiting` with an error step, and the queue run goes on to the next application.
-- [ ] A stub-model test where the agent replies without submitting a screen: the application is back to `waiting` with an error step saying no screen was submitted.
-- [ ] With the backend running and a key in `.env`: `uv run -m agent APP-5001` prints a decision and a rationale, and `curl -s localhost:8100/api/applications/APP-5001` shows the screen, a score with one decimal place and the steps.
-- [ ] The same with `MODEL_NAME=openrouter/free`, to check the free route works.
-- [ ] `npm run check` passes.
+- [x] A test: an approve with a failed or unclear knock-out, a hold reason, C3 under 3 or a score under 60 is refused with 422, and so is a reject with an unclear knock-out.
+- [x] `uv run pytest -q agent` passes. A stub-model test scripts a full screen of APP-5001 (read, score, submit, release) and checks the stored screen, the steps and the `decided` status.
+- [x] A stub-model test scripts a reject on APP-5001, then a release; the release tool reports the refusal, and the application stays `waiting_for_sign_off`.
+- [x] A test checks the CLI picks only `waiting` applications, in queue order, and one id when given.
+- [x] A stub-model test where the model raises: the application is back to `waiting` with an error step, and the queue run goes on to the next application.
+- [x] A stub-model test where the agent replies without submitting a screen: the application is back to `waiting` with an error step saying no screen was submitted.
+- [x] With the backend running and a key in `.env`: `uv run -m agent APP-5001` prints a decision and a rationale, and `curl -s localhost:8100/api/applications/APP-5001` shows the screen, a score with one decimal place and the steps.
+- [ ] The same with `MODEL_NAME=openrouter/free`, to check the free route works. Not met: twice the free model stalled partway through a run, over six minutes on one call, so the run never finished. The default model works. The agent now sets a 120-second timeout and one retry on model calls, but that timeout is per read, so a slow stream doesn't trip it. A restart of the backend puts the stalled application back to `waiting`, as designed.
+- [x] `npm run check` passes.
 
 ## Phase 4: the dashboard's queue and application pages
 
