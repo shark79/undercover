@@ -28,7 +28,7 @@ IMPORTANT: before you plan, build or change anything in ResumeScreener, or answe
 6. `docs/STATUS.md`: what's built so far and how to run it
 7. `docs/PLAN.md`: the plan for the pilot, once it exists
 8. `docs/job_description.md` and `docs/screening_rubric.md`: the rules the agent screens by
-9. `docs/DATA_SPEC.md`: what is in `data/` and how it was made
+9. `data/README.md`: what is in `data/`
 
 ## The builds
 

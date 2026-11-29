@@ -1,5 +1,7 @@
 # ResumeScreener: the data spec
 
+This file lives in `data/evals/` because it describes the answer key and the held-out set. An agent screening applications, or building the screener, must never be shown it.
+
 This spec takes the UnderCover claims setup and applies it to screening applications for the Forward Deployed AI Engineer role in `job_description.md`. For each application, the agent reads the resume, the screening answers, the candidate's application history, the job description and the screening rubric. It then decides one of three things:
 
 - **approve**: advance to the initial screening call

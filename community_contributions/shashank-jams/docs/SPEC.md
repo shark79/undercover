@@ -33,7 +33,7 @@ Our goal is to screen applications straight through, as accurately as our recrui
 
 ## Our records
 
-Everything is in `data/`, described in `docs/DATA_SPEC.md`: the applications queue, the candidates, the requisition, the recruiters and the company settings. The job description is `docs/job_description.md` and the screening rubric is `docs/screening_rubric.md`. The held-out applications in `data/evals/` are for checking the agent later and stay out of the queue.
+Everything is in `data/`, described in `data/README.md`: the applications queue, the candidates, the requisition, the recruiters and the company settings. The job description is `docs/job_description.md` and the screening rubric is `docs/screening_rubric.md`. The held-out applications in `data/evals/` are for checking the agent later and stay out of the queue.
 
 ## Not for now
 
