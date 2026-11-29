@@ -76,13 +76,15 @@ it("links only http and https URLs and shows the rest as plain text", async () =
   expect(screen.getByText(/javascript:alert\(1\)/)).toBeDefined();
 });
 
-it("polls the application and its steps every 2 seconds only while in progress", async () => {
+it("polls every 2 seconds while waiting or in progress, and stops once decided", async () => {
   vi.useFakeTimers();
   try {
     let polls = 0;
     const fetchStub = stubFetch({
       "GET /applications/APP-5001": () =>
-        application({ status: polls < 2 ? "in_progress" : "decided" }),
+        application({
+          status: (["waiting", "in_progress"] as const)[polls] ?? "decided",
+        }),
       "GET /applications/APP-5001/history": [],
       "GET /applications/APP-5001/steps": () => {
         polls += 1;

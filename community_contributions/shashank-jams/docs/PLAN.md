@@ -154,7 +154,7 @@ Success criteria:
 - [x] A Playwright test: the agent's part submits a reject needing sign-off; the page shows "Waiting for sign-off" and no release button; signing off as REC-01 moves it to "Decided"; releasing shows the release time.
 - [x] A Playwright test: steps recorded through the API appear on the page in order without a reload.
 - [x] A Playwright test: the instructions page shows the same text as `/api/instructions`, with nothing to edit.
-- [ ] Checked in the browser with the Playwright MCP server: run `uv run -m agent APP-5002` with the dashboard open and watch the steps arrive, then the status change. Not met yet: the MCP server was not available and the real agent costs money, so this build posted steps through the API with the page open and they appeared in order within 2 seconds, checked in light and dark screenshots. Watching the real agent is left for Phase 6.
+- [x] Checked in the browser: run `uv run -m agent APP-5002` with the dashboard open and watch the steps arrive, then the status change. Done in Phase 6 with a Playwright script, since the MCP server was not available. The first try found a bug: the page polled only while `in_progress`, so a page opened on a `waiting` application never saw the run start. It now polls while `waiting` or `in_progress`. On APP-5003, the page showed the start step within 2 seconds of the run starting, then the steps, then "Decided" with the screen.
 - [x] `npm run check` passes.
 
 ## Phase 6: the whole queue, and the docs

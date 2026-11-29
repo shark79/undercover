@@ -52,7 +52,8 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
 
   const status = app?.status;
   useEffect(() => {
-    if (status !== "in_progress") return;
+    // Waiting too, so a page opened before the agent starts sees the run.
+    if (status !== "waiting" && status !== "in_progress") return;
     const timer = setInterval(() => {
       void refresh();
     }, POLL_MS);
