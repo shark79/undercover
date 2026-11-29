@@ -3,6 +3,9 @@
 The screening pilot, in progress against `docs/PLAN.md`.
 
 - `backend/`: FastAPI on port 8100 with a SQLite store (`backend/resumescreener.db`, or the path in `RESUMESCREENER_DB`), seeded from `data/` the first time it starts. It serves the queue, each application, the candidate's history and the recruiters. On every start it moves anything left `in_progress` back to `waiting` with an error step.
+  - Screening: `start_screening`, `submit_screen` (the backend computes the score and whether sign-off is needed), `abandon_screening`, and the agent's steps.
+  - The rules: K4 is worked out from SQ1 and SQ2, and a screen that disagrees, or a non-hold with a blank answer, is refused. A rejection needs a recruiter's sign-off unless the answers fail K4. Release is refused until then, for a hold, and a second time.
+  - The job description, the rubric and the agent's instructions (`backend/instructions.md`), read only.
 - `agent/`: the entry point `run(application_id, thread_id)`, with one tool that calls the health route
 - `dashboard/`: one page that shows whether the backend is up, on port 5273
 - `e2e/`: one test of that page

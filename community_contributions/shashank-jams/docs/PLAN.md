@@ -85,18 +85,18 @@ Builds the operations that change an application and enforce the rules. It goes 
 
 Success criteria:
 
-- [ ] Unit tests: all 3s score exactly 60.0; all 5s score 100.0; one worked mixed case matches a hand calculation.
-- [ ] Tests for every status change in the table above, and for each refusal: a second start or a second screen (409), a rating outside 0 to 5 or a missing criterion (422), a sign-off by REC-03 (403), a sign-off on an application not waiting for one (409).
-- [ ] The rule test: submit a reject on APP-5001 (whose answers pass K4); `requires_sign_off` is `true`, and `POST /release` returns 409 until REC-01 signs off, then 200, then 409 for a second release.
-- [ ] Unit tests for `k4`: APP-5001 is `pass`, APP-5009 (SQ1 `no`) and APP-5010 (SQ2 `yes`) are `fail`, APP-5020 (SQ2 blank) is `unclear`, and a `no` with a blank is `unclear`.
-- [ ] A reject on APP-5009 or APP-5010 with K4 `fail` gets `requires_sign_off: false`, goes straight to `decided`, and releases with 200. Releasing it again returns 409.
-- [ ] A screen claiming K4 `fail` on APP-5001, or K4 `pass` on APP-5009, is refused with 422.
-- [ ] On APP-5020, a reject or an approve is refused with 422, and a hold with K4 `unclear` is accepted.
-- [ ] Releasing a hold returns 409, and so does a second release of anything.
-- [ ] `abandon_screening` moves an `in_progress` application back to `waiting` and records the error as a step; on an application that isn't `in_progress` it returns 409.
-- [ ] `get_screening_input` for APP-5001 has no `source`, `candidate_id` or contact fields beyond the resume text itself.
-- [ ] `curl -s localhost:8100/api/rubric` returns the rubric's markdown; `/api/instructions` returns the agent's instructions.
-- [ ] `npm run check` passes.
+- [x] Unit tests: all 3s score exactly 60.0; all 5s score 100.0; one worked mixed case matches a hand calculation.
+- [x] Tests for every status change in the table above, and for each refusal: a second start or a second screen (409), a rating outside 0 to 5 or a missing criterion (422), a sign-off by REC-03 (403), a sign-off on an application not waiting for one (409).
+- [x] The rule test: submit a reject on APP-5001 (whose answers pass K4); `requires_sign_off` is `true`, and `POST /release` returns 409 until REC-01 signs off, then 200, then 409 for a second release.
+- [x] Unit tests for `k4`: APP-5001 is `pass`, APP-5009 (SQ1 `no`) and APP-5010 (SQ2 `yes`) are `fail`, APP-5020 (SQ2 blank) is `unclear`, and a `no` with a blank is `unclear`.
+- [x] A reject on APP-5009 or APP-5010 with K4 `fail` gets `requires_sign_off: false`, goes straight to `decided`, and releases with 200. Releasing it again returns 409.
+- [x] A screen claiming K4 `fail` on APP-5001, or K4 `pass` on APP-5009, is refused with 422.
+- [x] On APP-5020, a reject or an approve is refused with 422, and a hold with K4 `unclear` is accepted.
+- [x] Releasing a hold returns 409, and so does a second release of anything.
+- [x] `abandon_screening` moves an `in_progress` application back to `waiting` and records the error as a step; on an application that isn't `in_progress` it returns 409.
+- [x] `get_screening_input` for APP-5001 has no `source`, `candidate_id` or contact fields beyond the resume text itself.
+- [x] `curl -s localhost:8100/api/rubric` returns the rubric's markdown; `/api/instructions` returns the agent's instructions.
+- [x] `npm run check` passes.
 
 ## Phase 3: the ResumeScreener Agent
 

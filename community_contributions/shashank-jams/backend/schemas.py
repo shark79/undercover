@@ -100,3 +100,66 @@ class Recruiter(BaseModel):
     name: str
     role: str
     can_sign_off_rejections: bool
+
+
+class Question(BaseModel):
+    question_id: str
+    text: str
+
+
+class ScreeningInput(BaseModel):
+    """What the agent screens: no source, candidate id or contact record."""
+
+    application_id: str
+    submitted_on: str
+    requisition_title: str
+    sponsorship_available: bool
+    screening_questions: list[Question]
+    screening_answers: list[Answer]
+    resume_text: str
+    cover_letter: str
+    links: list[Link]
+
+
+class StartScreening(BaseModel):
+    thread_id: str = Field(min_length=1)
+
+
+class AbandonScreening(BaseModel):
+    error: str = Field(min_length=1)
+
+
+StepKind = Literal["start", "tool_call", "tool_result", "reply", "error"]
+
+
+class NewStep(BaseModel):
+    kind: StepKind
+    detail: str
+
+
+class Step(NewStep):
+    step_id: int
+    at: str
+
+
+class RatingValues(BaseModel):
+    C1: int = Field(ge=0, le=5)
+    C2: int = Field(ge=0, le=5)
+    C3: int = Field(ge=0, le=5)
+    C4: int = Field(ge=0, le=5)
+    C5: int = Field(ge=0, le=5)
+    C6: int = Field(ge=0, le=5)
+    C7: int = Field(ge=0, le=5)
+    C8: int = Field(ge=0, le=5)
+
+
+class ScoreResult(BaseModel):
+    score: float
+
+
+class SignOffRequest(BaseModel):
+    recruiter_id: str
+
+
+class Document(BaseModel):
+    text: str

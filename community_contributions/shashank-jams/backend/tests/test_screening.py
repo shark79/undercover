@@ -1,0 +1,165 @@
+def start(client, application_id):
+    response = client.post(
+        f"/api/applications/{application_id}/start", json={"thread_id": "t1"}
+    )
+    assert response.status_code == 200
+    return response
+
+
+def submit(client, application_id, screen):
+    return client.post(f"/api/applications/{application_id}/screen", json=screen)
+
+
+def release(client, application_id):
+    return client.post(f"/api/applications/{application_id}/release")
+
+
+def test_approve_is_decided_and_released_once(client, make_screen):
+    start(client, "APP-5001")
+    body = submit(client, "APP-5001", make_screen("approve")).json()
+    assert body["status"] == "decided"
+    assert body["screen"]["score"] == 60.0
+    assert body["screen"]["requires_sign_off"] is False
+    assert release(client, "APP-5001").json()["released_at"]
+    assert release(client, "APP-5001").status_code == 409
+
+
+def test_backend_computes_the_score(client, make_screen):
+    start(client, "APP-5001")
+    body = submit(client, "APP-5001", make_screen("approve", rating=5)).json()
+    assert body["screen"]["score"] == 100.0
+
+
+def test_reject_needs_sign_off_before_release(client, make_screen):
+    start(client, "APP-5001")
+    body = submit(client, "APP-5001", make_screen("reject")).json()
+    assert body["status"] == "waiting_for_sign_off"
+    assert body["screen"]["requires_sign_off"] is True
+    assert release(client, "APP-5001").status_code == 409
+    signed = client.post(
+        "/api/applications/APP-5001/sign-off", json={"recruiter_id": "REC-01"}
+    ).json()
+    assert signed["status"] == "decided"
+    assert signed["sign_off"]["recruiter_id"] == "REC-01"
+    assert release(client, "APP-5001").status_code == 200
+    assert release(client, "APP-5001").status_code == 409
+
+
+def test_k4_reject_needs_no_sign_off(client, make_screen):
+    for application_id in ("APP-5009", "APP-5010"):
+        start(client, application_id)
+        body = submit(client, application_id, make_screen("reject", k4="fail")).json()
+        assert body["status"] == "decided"
+        assert body["screen"]["requires_sign_off"] is False
+        assert release(client, application_id).status_code == 200
+        assert release(client, application_id).status_code == 409
+
+
+def test_k4_must_match_the_answers(client, make_screen):
+    start(client, "APP-5001")
+    refused = submit(client, "APP-5001", make_screen("reject", k4="fail"))
+    assert refused.status_code == 422
+    assert "pass" in refused.json()["detail"]
+    start(client, "APP-5009")
+    assert submit(client, "APP-5009", make_screen("approve")).status_code == 422
+
+
+def test_blank_work_authorization_must_be_a_hold(client, make_screen):
+    start(client, "APP-5020")
+    for decision in ("reject", "approve"):
+        screen = make_screen(decision, k4="unclear")
+        assert submit(client, "APP-5020", screen).status_code == 422
+    body = submit(client, "APP-5020", make_screen("hold", k4="unclear")).json()
+    assert body["status"] == "decided"
+    assert release(client, "APP-5020").status_code == 409
+
+
+def test_refusals(client, make_screen):
+    assert submit(client, "APP-5001", make_screen()).status_code == 409
+    start(client, "APP-5001")
+    again = client.post("/api/applications/APP-5001/start", json={"thread_id": "t2"})
+    assert again.status_code == 409
+    screen = make_screen()
+    screen["ratings"]["C1"]["rating"] = 6
+    assert submit(client, "APP-5001", screen).status_code == 422
+    screen = make_screen()
+    del screen["ratings"]["C8"]
+    assert submit(client, "APP-5001", screen).status_code == 422
+    assert submit(client, "APP-5001", make_screen()).status_code == 200
+    assert submit(client, "APP-5001", make_screen()).status_code == 409
+    assert release(client, "APP-5002").status_code == 409
+
+
+def test_sign_off_rules(client, make_screen):
+    def sign_off(recruiter_id):
+        return client.post(
+            "/api/applications/APP-5001/sign-off", json={"recruiter_id": recruiter_id}
+        )
+
+    assert sign_off("REC-01").status_code == 409
+    start(client, "APP-5001")
+    submit(client, "APP-5001", make_screen("reject"))
+    assert sign_off("REC-03").status_code == 403
+    assert sign_off("REC-99").status_code == 404
+    assert sign_off("REC-02").status_code == 200
+    assert sign_off("REC-01").status_code == 409
+
+
+def test_abandon(client):
+    assert (
+        client.post(
+            "/api/applications/APP-5001/abandon", json={"error": "x"}
+        ).status_code
+        == 409
+    )
+    start(client, "APP-5001")
+    body = client.post(
+        "/api/applications/APP-5001/abandon", json={"error": "The model timed out"}
+    ).json()
+    assert body["status"] == "waiting"
+    steps = client.get("/api/applications/APP-5001/steps").json()
+    assert [s["kind"] for s in steps] == ["start", "error"]
+    assert steps[-1]["detail"] == "The model timed out"
+
+
+def test_steps(client):
+    step = client.post(
+        "/api/applications/APP-5001/steps",
+        json={"kind": "tool_call", "detail": "get_rubric"},
+    ).json()
+    assert step["kind"] == "tool_call"
+    assert client.get("/api/applications/APP-5001/steps").json() == [step]
+    assert client.get("/api/applications/APP-0000/steps").status_code == 404
+
+
+def test_calculate_score(client):
+    ratings = {f"C{i}": 3 for i in range(1, 9)}
+    assert client.post("/api/score", json=ratings).json() == {"score": 60.0}
+    ratings["C1"] = 9
+    assert client.post("/api/score", json=ratings).status_code == 422
+
+
+def test_screening_input_leaves_out_source_and_contacts(client):
+    body = client.get("/api/applications/APP-5001/screening-input").json()
+    assert body["resume_text"]
+    assert body["sponsorship_available"] is False
+    assert [q["question_id"] for q in body["screening_questions"]] == [
+        "SQ1",
+        "SQ2",
+        "SQ3",
+        "SQ4",
+    ]
+    assert not {"source", "candidate_id", "email", "phone", "name"} & set(body)
+
+
+def test_queue_shows_decision_and_score(client, make_screen):
+    start(client, "APP-5001")
+    submit(client, "APP-5001", make_screen("approve"))
+    first = client.get("/api/applications").json()[0]
+    assert (first["decision"], first["score"]) == ("approve", 60.0)
+
+
+def test_documents(client):
+    assert client.get("/api/rubric").json()["text"].startswith("# FDE Resume Screening")
+    assert "Forward Deployed" in client.get("/api/job-description").json()["text"]
+    assert client.get("/api/instructions").json()["text"]

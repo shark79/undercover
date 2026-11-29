@@ -113,3 +113,9 @@ def init() -> None:
         conn.execute(
             "UPDATE applications SET status = 'waiting' WHERE status = 'in_progress'"
         )
+
+
+@cache
+def company() -> dict[str, Any]:
+    """Return the company settings."""
+    return load("company.json")
