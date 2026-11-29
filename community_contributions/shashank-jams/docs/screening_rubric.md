@@ -72,6 +72,7 @@ Hold, and say what a person needs to check, when:
 
 - **Reapplications:**
   - A candidate rejected for this role in the last 180 days, whose resume shows nothing new, is rejected, citing the earlier application.
+  - "Nothing new" means no role, and no dated experience, starting after the date of the earlier application.
   - Anything new means screening it fresh.
   - An earlier withdrawal or a declined offer never counts against anyone.
 - **Never use or infer** age, gender, race, ethnicity, religion, nationality, disability, family status, veteran status or sexual orientation.
