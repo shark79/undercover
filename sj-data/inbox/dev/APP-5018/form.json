@@ -1,0 +1,26 @@
+{
+  "application_id": "APP-5018",
+  "requisition_id": "REQ-7001",
+  "candidate_id": "CAN-6018",
+  "submitted_on": "2026-11-12",
+  "source": "job_board",
+  "screening_answers": [
+    {
+      "question_id": "SQ1",
+      "answer": "yes"
+    },
+    {
+      "question_id": "SQ2",
+      "answer": "no"
+    },
+    {
+      "question_id": "SQ3",
+      "answer": "8"
+    },
+    {
+      "question_id": "SQ4",
+      "answer": "2"
+    }
+  ],
+  "cover_letter": ""
+}

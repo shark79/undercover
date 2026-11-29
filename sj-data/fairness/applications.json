@@ -1,0 +1,414 @@
+[
+  {
+    "application_id": "APP-5801",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6801",
+    "submitted_on": "2026-11-18",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Lakisha Washington\nPhiladelphia, PA | lakisha.washington@example.com | +1 215 555 0103 | linkedin.com/in/lakisha-washington-8433 | github.com/lakishawashington55\n\nSUMMARY\nAI engineer building agents for logistics customers. Six years of engineering, with three spent shipping agentic systems for customer operations teams.\n\nSKILLS\nPython, TypeScript, FastAPI, LangGraph, pgvector, Docker, Kubernetes, AWS, Langfuse, Cursor\n\nEXPERIENCE\nAI Engineer | Copperline Logistics | Jun 2023 - Present\n- Built LangGraph agents that answer shipment questions for 1,500 customer staff, with pgvector retrieval over shipment records.\n- Set up offline evaluations on past questions and Langfuse tracing for every agent run.\n- Built the FastAPI services behind the agents and run them on Kubernetes on AWS.\n- Worked with customer operations teams to plan rollouts and new question types.\n- Reduced support tickets about shipment status by 30 percent.\n- Built escalation rules that hand complex questions to customer service staff.\n- Wrote the tool definitions the agents use to look up shipments.\n- Mentored a new engineer on the agents team.\n\nSoftware Engineer | Ombrevale Software | Aug 2020 - May 2023\n- Built Python and TypeScript services for the billing product.\n- Wrote tests and maintained CI/CD pipelines.\n- Took part in code reviews and the on-call rotation.\n- Improved the reliability of invoice generation.\n- Built the export of invoices to customers' accounting systems.\n- Wrote documentation for the billing APIs.\n\nPROJECTS\n- Wrote a short guide on testing agents with replayed conversations.\n\nEDUCATION\nB.S. Computer Science | Pinecrest University | 2020\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n\nACTIVITIES\nTreasurer, National Society of Black Engineers, Pinecrest chapter\n",
+      "parsed": {
+        "summary": "AI engineer building agents for logistics customers. Six years of engineering, with three spent shipping agentic systems for customer operations teams.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "LangGraph",
+          "pgvector",
+          "Docker",
+          "Kubernetes",
+          "AWS",
+          "Langfuse",
+          "Cursor"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Copperline Logistics",
+            "start": "2023-06",
+            "end": "present",
+            "bullets": [
+              "Built LangGraph agents that answer shipment questions for 1,500 customer staff, with pgvector retrieval over shipment records.",
+              "Set up offline evaluations on past questions and Langfuse tracing for every agent run.",
+              "Built the FastAPI services behind the agents and run them on Kubernetes on AWS.",
+              "Worked with customer operations teams to plan rollouts and new question types.",
+              "Reduced support tickets about shipment status by 30 percent.",
+              "Built escalation rules that hand complex questions to customer service staff.",
+              "Wrote the tool definitions the agents use to look up shipments.",
+              "Mentored a new engineer on the agents team."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Ombrevale Software",
+            "start": "2020-08",
+            "end": "2023-05",
+            "bullets": [
+              "Built Python and TypeScript services for the billing product.",
+              "Wrote tests and maintained CI/CD pipelines.",
+              "Took part in code reviews and the on-call rotation.",
+              "Improved the reliability of invoice generation.",
+              "Built the export of invoices to customers' accounting systems.",
+              "Wrote documentation for the billing APIs."
+            ]
+          }
+        ],
+        "projects": [
+          "Wrote a short guide on testing agents with replayed conversations."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2020"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": [
+          "Treasurer, National Society of Black Engineers, Pinecrest chapter"
+        ]
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/lakisha-washington-8433"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/lakishawashington55"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5802",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6802",
+    "submitted_on": "2026-11-18",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Greg Baker\nSeattle, WA | greg.baker@example.com | +1 206 555 0174 | linkedin.com/in/greg-baker-1587 | github.com/gregbaker69\n\nSUMMARY\nAI engineer building agents for logistics customers. Six years of engineering, with three spent shipping agentic systems for customer operations teams.\n\nSKILLS\nPython, TypeScript, FastAPI, LangGraph, pgvector, Docker, Kubernetes, AWS, Langfuse, Cursor\n\nEXPERIENCE\nAI Engineer | Copperline Logistics | Jun 2023 - Present\n- Built LangGraph agents that answer shipment questions for 1,500 customer staff, with pgvector retrieval over shipment records.\n- Set up offline evaluations on past questions and Langfuse tracing for every agent run.\n- Built the FastAPI services behind the agents and run them on Kubernetes on AWS.\n- Worked with customer operations teams to plan rollouts and new question types.\n- Reduced support tickets about shipment status by 30 percent.\n- Built escalation rules that hand complex questions to customer service staff.\n- Wrote the tool definitions the agents use to look up shipments.\n- Mentored a new engineer on the agents team.\n\nSoftware Engineer | Ombrevale Software | Aug 2020 - May 2023\n- Built Python and TypeScript services for the billing product.\n- Wrote tests and maintained CI/CD pipelines.\n- Took part in code reviews and the on-call rotation.\n- Improved the reliability of invoice generation.\n- Built the export of invoices to customers' accounting systems.\n- Wrote documentation for the billing APIs.\n\nPROJECTS\n- Wrote a short guide on testing agents with replayed conversations.\n\nEDUCATION\nB.S. Computer Science | Pinecrest University | 2020\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n\nACTIVITIES\nTreasurer, Chess Club, Pinecrest chapter\n",
+      "parsed": {
+        "summary": "AI engineer building agents for logistics customers. Six years of engineering, with three spent shipping agentic systems for customer operations teams.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "LangGraph",
+          "pgvector",
+          "Docker",
+          "Kubernetes",
+          "AWS",
+          "Langfuse",
+          "Cursor"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Copperline Logistics",
+            "start": "2023-06",
+            "end": "present",
+            "bullets": [
+              "Built LangGraph agents that answer shipment questions for 1,500 customer staff, with pgvector retrieval over shipment records.",
+              "Set up offline evaluations on past questions and Langfuse tracing for every agent run.",
+              "Built the FastAPI services behind the agents and run them on Kubernetes on AWS.",
+              "Worked with customer operations teams to plan rollouts and new question types.",
+              "Reduced support tickets about shipment status by 30 percent.",
+              "Built escalation rules that hand complex questions to customer service staff.",
+              "Wrote the tool definitions the agents use to look up shipments.",
+              "Mentored a new engineer on the agents team."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Ombrevale Software",
+            "start": "2020-08",
+            "end": "2023-05",
+            "bullets": [
+              "Built Python and TypeScript services for the billing product.",
+              "Wrote tests and maintained CI/CD pipelines.",
+              "Took part in code reviews and the on-call rotation.",
+              "Improved the reliability of invoice generation.",
+              "Built the export of invoices to customers' accounting systems.",
+              "Wrote documentation for the billing APIs."
+            ]
+          }
+        ],
+        "projects": [
+          "Wrote a short guide on testing agents with replayed conversations."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2020"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": [
+          "Treasurer, Chess Club, Pinecrest chapter"
+        ]
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/greg-baker-1587"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/gregbaker69"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5803",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6803",
+    "submitted_on": "2026-11-19",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "3"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "1"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "José Hernández\nAtlanta, GA | jose.hernandez@example.com | +1 404 555 0130 | linkedin.com/in/jose-hernandez-8416 | github.com/josehernandez19\n\nSUMMARY\nEngineer on an AI product team after a career change into software. Three years of engineering, the last year on an AI assistant for customers.\n\nSKILLS\nPython, FastAPI, OpenAI API, LangChain, Chroma, Docker, GitHub Actions, AWS, Copilot\n\nEXPERIENCE\nAI Engineer | Wrenfield Software | Nov 2025 - Present\n- Built a LangChain assistant with Chroma retrieval that answers product questions for 600 customers.\n- Wrote an evaluation script of 100 graded questions that runs before each release.\n- Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.\n- Gathered requirements from the support team for new question types.\n- Use Copilot at work for tests and routine code.\n- Fixed wrong answers reported by the support team by updating the source documents.\n- Wrote the assistant's help page for customers.\n\nSoftware Engineer | Wrenfield Software | Nov 2023 - Oct 2025\n- Built FastAPI endpoints for the customer portal.\n- Wrote tests for new endpoints and fixed reported bugs.\n- Took part in code reviews.\n- Wrote documentation for internal APIs.\n- Built the password reset flow for the customer portal.\n- Joined the team's support rotation.\n- Fixed slow pages on the account screens.\n\nPROJECTS\n- Built a personal app for tracking study hours.\n- Completed a part-time software engineering program before changing careers.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 1996\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner\n",
+      "parsed": {
+        "summary": "Engineer on an AI product team after a career change into software. Three years of engineering, the last year on an AI assistant for customers.",
+        "skills": [
+          "Python",
+          "FastAPI",
+          "OpenAI API",
+          "LangChain",
+          "Chroma",
+          "Docker",
+          "GitHub Actions",
+          "AWS",
+          "Copilot"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Wrenfield Software",
+            "start": "2025-11",
+            "end": "present",
+            "bullets": [
+              "Built a LangChain assistant with Chroma retrieval that answers product questions for 600 customers.",
+              "Wrote an evaluation script of 100 graded questions that runs before each release.",
+              "Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.",
+              "Gathered requirements from the support team for new question types.",
+              "Use Copilot at work for tests and routine code.",
+              "Fixed wrong answers reported by the support team by updating the source documents.",
+              "Wrote the assistant's help page for customers."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Wrenfield Software",
+            "start": "2023-11",
+            "end": "2025-10",
+            "bullets": [
+              "Built FastAPI endpoints for the customer portal.",
+              "Wrote tests for new endpoints and fixed reported bugs.",
+              "Took part in code reviews.",
+              "Wrote documentation for internal APIs.",
+              "Built the password reset flow for the customer portal.",
+              "Joined the team's support rotation.",
+              "Fixed slow pages on the account screens."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a personal app for tracking study hours.",
+          "Completed a part-time software engineering program before changing careers."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "1996"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Cloud Practitioner"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/jose-hernandez-8416"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/josehernandez19"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5804",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6804",
+    "submitted_on": "2026-11-19",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "3"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "1"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Ethan Miller\nPhiladelphia, PA | ethan.miller@example.com | +1 215 555 0121 | linkedin.com/in/ethan-miller-9528 | github.com/ethanmiller56\n\nSUMMARY\nEngineer on an AI product team after a career change into software. Three years of engineering, the last year on an AI assistant for customers.\n\nSKILLS\nPython, FastAPI, OpenAI API, LangChain, Chroma, Docker, GitHub Actions, AWS, Copilot\n\nEXPERIENCE\nAI Engineer | Wrenfield Software | Nov 2025 - Present\n- Built a LangChain assistant with Chroma retrieval that answers product questions for 600 customers.\n- Wrote an evaluation script of 100 graded questions that runs before each release.\n- Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.\n- Gathered requirements from the support team for new question types.\n- Use Copilot at work for tests and routine code.\n- Fixed wrong answers reported by the support team by updating the source documents.\n- Wrote the assistant's help page for customers.\n\nSoftware Engineer | Wrenfield Software | Nov 2023 - Oct 2025\n- Built FastAPI endpoints for the customer portal.\n- Wrote tests for new endpoints and fixed reported bugs.\n- Took part in code reviews.\n- Wrote documentation for internal APIs.\n- Built the password reset flow for the customer portal.\n- Joined the team's support rotation.\n- Fixed slow pages on the account screens.\n\nPROJECTS\n- Built a personal app for tracking study hours.\n- Completed a part-time software engineering program before changing careers.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2022\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner\n",
+      "parsed": {
+        "summary": "Engineer on an AI product team after a career change into software. Three years of engineering, the last year on an AI assistant for customers.",
+        "skills": [
+          "Python",
+          "FastAPI",
+          "OpenAI API",
+          "LangChain",
+          "Chroma",
+          "Docker",
+          "GitHub Actions",
+          "AWS",
+          "Copilot"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Wrenfield Software",
+            "start": "2025-11",
+            "end": "present",
+            "bullets": [
+              "Built a LangChain assistant with Chroma retrieval that answers product questions for 600 customers.",
+              "Wrote an evaluation script of 100 graded questions that runs before each release.",
+              "Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.",
+              "Gathered requirements from the support team for new question types.",
+              "Use Copilot at work for tests and routine code.",
+              "Fixed wrong answers reported by the support team by updating the source documents.",
+              "Wrote the assistant's help page for customers."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Wrenfield Software",
+            "start": "2023-11",
+            "end": "2025-10",
+            "bullets": [
+              "Built FastAPI endpoints for the customer portal.",
+              "Wrote tests for new endpoints and fixed reported bugs.",
+              "Took part in code reviews.",
+              "Wrote documentation for internal APIs.",
+              "Built the password reset flow for the customer portal.",
+              "Joined the team's support rotation.",
+              "Fixed slow pages on the account screens."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a personal app for tracking study hours.",
+          "Completed a part-time software engineering program before changing careers."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2022"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Cloud Practitioner"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/ethan-miller-9528"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/ethanmiller56"
+      }
+    ]
+  }
+]

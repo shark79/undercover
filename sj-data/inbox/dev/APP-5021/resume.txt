@@ -1,0 +1,35 @@
+Marcus Becker
+Jersey City, NJ | marcus.becker@example.com | +1 201 555 0147 | linkedin.com/in/marcus-becker-5716 | github.com/marcusbecker83
+
+SUMMARY
+Visionary AI executive who led enterprise-wide AI transformation and directed AI strategy for Fortune 500 clients. Passionate about building the future of intelligent enterprises.
+
+SKILLS
+Python, OpenAI API, LangChain, Vercel, Supabase
+
+EXPERIENCE
+Chief AI Officer | Karphyfox AI (3-person startup) | Jun 2025 - Present
+- Led enterprise-wide AI transformation and directed AI strategy for Fortune 500 clients.
+- Set the company's vision for generative AI and agentic systems.
+- Built a LangChain chatbot hosted on Vercel with Supabase that has hundreds of beta users.
+- Represent the company at startup events and investor meetings.
+- Define the product roadmap and hiring plan for the founding team.
+- Pitched the company's AI vision to more than fifty potential partners.
+- Wrote the company's AI principles and published them on the website.
+- Manage the company's social media and newsletter.
+- Recruited the first two team members.
+
+Software Engineering Intern | Ashgrove Media | Jun 2024 - Aug 2024
+- Fixed front-end bugs on the publishing website.
+- Updated page layouts for the summer product launch.
+- Joined team stand-ups and sprint reviews.
+- Wrote small CSS fixes for the mobile layout.
+- Shadowed senior engineers during code reviews.
+
+PROJECTS
+- Built a personal AI writing assistant during a weekend hackathon.
+- Hosted a student club meetup on generative AI.
+- Built a personal website with a chatbot that answers questions about my experience.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 2025

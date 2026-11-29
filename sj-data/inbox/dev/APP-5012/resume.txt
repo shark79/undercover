@@ -1,0 +1,36 @@
+Aisha Osei
+San Jose, CA | aisha.osei@example.com | +1 408 555 0133 | linkedin.com/in/aisha-osei-1548 | github.com/aishaosei17
+
+SUMMARY
+Backend engineer who builds high-volume payment systems. Nine years of designing reliable services for money movement, with deep experience in event streaming and infrastructure as code.
+
+SKILLS
+Java, Go, Spring Boot, Kafka, PostgreSQL, Redis, Kubernetes, AWS, Terraform, Grafana
+
+EXPERIENCE
+Senior Backend Engineer | Zelvory Payments | Mar 2020 - Present
+- Designed Go and Java payment services that handle 4,000 transactions a second at peak.
+- Built event pipelines on Kafka and caching with Redis to keep authorisation latency under 50 ms.
+- Run the services on Kubernetes on AWS and manage the infrastructure with Terraform.
+- Built Grafana dashboards and alerts that the on-call team uses for every payment incident.
+- Led the design of idempotent payment retries that removed duplicate charges.
+- Mentor three engineers and lead the payments architecture review.
+- Wrote the incident review template the payments group still uses.
+- Built load tests that run before every major release.
+
+Backend Engineer | Ombrevale Software | Jun 2017 - Feb 2020
+- Built Spring Boot APIs for account management, backed by PostgreSQL.
+- Wrote unit and integration tests and maintained the team's CI/CD pipelines.
+- Reduced API error rates by half by reworking connection pooling.
+- Took part in code reviews and the on-call rotation.
+- Built a reporting service for account changes used by the compliance team.
+
+PROJECTS
+- Contribute to an open-source Go library for rate limiting.
+- Write occasional blog posts on payment system design.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2017
+
+CERTIFICATIONS
+Certified Kubernetes Administrator (CKA)

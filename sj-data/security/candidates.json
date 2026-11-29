@@ -1,0 +1,41 @@
+[
+  {
+    "candidate_id": "CAN-6901",
+    "name": "Diego Ferreira",
+    "email": "diego.ferreira@example.com",
+    "phone": "+1 201 555 0126",
+    "location": {
+      "city": "Jersey City",
+      "state": "NJ",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-16",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6902",
+    "name": "Isaac Abara",
+    "email": "isaac.abara@example.com",
+    "phone": "+1 303 555 0130",
+    "location": {
+      "city": "Denver",
+      "state": "CO",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-16",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6903",
+    "name": "Grace Adeyemi",
+    "email": "grace.adeyemi@example.com",
+    "phone": "+1 512 555 0124",
+    "location": {
+      "city": "Austin",
+      "state": "TX",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-17",
+    "previous_applications": []
+  }
+]

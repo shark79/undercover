@@ -1,0 +1,33 @@
+{
+  "summary": "Engineer with AI and platform experience, building services on Kubernetes and LLM agents for operational support. Works across backend, platform and applied AI.",
+  "roles": [
+    {
+      "bullets": [
+        "Build Python and TypeScript services for the analytics product.",
+        "Run the services on Kubernetes on Azure and maintain the Helm charts.",
+        "Write tests and maintain CI/CD pipelines for the team.",
+        "Took part in code reviews and the on-call rotation.",
+        "Reduced cloud costs by a fifth by right-sizing workloads.",
+        "Built the team's shared logging library used by six services.",
+        "Wrote the runbook for database failover."
+      ]
+    },
+    {
+      "bullets": [
+        "Built LangGraph agents that help support staff diagnose robot fleet issues.",
+        "Added Langfuse tracing to every agent run and built an evaluation set from past tickets.",
+        "Worked with support leads to decide which issues the agents should handle.",
+        "Reduced the time to first diagnosis on fleet tickets by about 30 percent.",
+        "Built the Python services that connect the agents to the ticketing system.",
+        "Wrote the escalation rules for when an agent hands a ticket to a person.",
+        "Presented results to the support leadership team each month."
+      ]
+    }
+  ],
+  "projects": [
+    "Maintain a small open-source plugin for Kubernetes cost reports.",
+    "Mentor junior engineers through an online community."
+  ],
+  "certifications": [],
+  "cover_letter": ""
+}

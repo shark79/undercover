@@ -1,0 +1,34 @@
+{
+  "summary": "AI engineer building agents for logistics customers. Six years of engineering, with three spent shipping agentic systems for customer operations teams.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph agents that answer shipment questions for 1,500 customer staff, with pgvector retrieval over shipment records.",
+        "Set up offline evaluations on past questions and Langfuse tracing for every agent run.",
+        "Built the FastAPI services behind the agents and run them on Kubernetes on AWS.",
+        "Worked with customer operations teams to plan rollouts and new question types.",
+        "Reduced support tickets about shipment status by 30 percent.",
+        "Built escalation rules that hand complex questions to customer service staff.",
+        "Wrote the tool definitions the agents use to look up shipments.",
+        "Mentored a new engineer on the agents team."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for the billing product.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and the on-call rotation.",
+        "Improved the reliability of invoice generation.",
+        "Built the export of invoices to customers' accounting systems.",
+        "Wrote documentation for the billing APIs."
+      ]
+    }
+  ],
+  "projects": [
+    "Wrote a short guide on testing agents with replayed conversations."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

@@ -1,0 +1,30 @@
+{
+  "summary": "Self-taught engineer with eight years building production systems, the last five shipping machine learning and LLM features for logistics operations. Learned by building, and prefers simple, well-monitored systems over clever ones.",
+  "roles": [
+    {
+      "bullets": [
+        "Lead the ML platform, including a shipment-delay prediction model on SageMaker that 600 dispatchers use to reroute freight before delays reach customers.",
+        "Built an OpenAI-based assistant that drafts carrier emails from shipment events, saving dispatchers an estimated 90 minutes per shift.",
+        "Set up MLflow experiment tracking and drift monitoring for every production model, with alerts when prediction error rises above agreed limits.",
+        "Run a weekly offline evaluation of the email assistant against a labelled set of past emails and share the results with the operations managers.",
+        "Built Go and Python services on Kubernetes that consume Kafka event streams, and manage the infrastructure with Terraform.",
+        "Work with operations managers each month to scope and prioritise new features for the dispatch floor."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go order-routing services that assign online orders to the nearest store with stock.",
+        "Designed PostgreSQL data models for inventory and order status used by four internal teams.",
+        "Set up CI/CD pipelines for the routing services and took part in code reviews across the team.",
+        "Reduced failed routing decisions by a third by adding retries and clearer error handling."
+      ]
+    }
+  ],
+  "projects": [
+    "Wrote a series of internal guides on running models in production that new engineers use during onboarding."
+  ],
+  "certifications": [
+    "AWS Certified Machine Learning - Specialty"
+  ],
+  "cover_letter": ""
+}

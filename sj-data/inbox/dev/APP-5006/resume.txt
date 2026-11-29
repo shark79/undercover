@@ -1,0 +1,32 @@
+Chloe Fischer
+Raleigh, NC | chloe.fischer@example.com | +1 919 555 0106 | linkedin.com/in/chloe-fischer-2452 | github.com/chloefischer66
+
+SUMMARY
+Java engineer bringing LLM features into a large insurer's claims platform. Nine years of building dependable Java services, with recent work adding AI to the systems adjusters use every day.
+
+SKILLS
+Java, Kotlin, Spring Boot, LangChain4j, Azure OpenAI, Elasticsearch, Kafka, Docker, OpenShift, Jenkins, Prometheus
+
+EXPERIENCE
+Senior Java Engineer | Brisklow Insurance | Oct 2021 - Present
+- Built a claims-assistant service in Spring Boot with LangChain4j and Azure OpenAI that summarizes claim files for 1,500 adjusters.
+- Built and maintained the claims APIs before moving onto the AI work, and still own their roadmap.
+- Set up offline evaluation on 500 labelled claims and online thumbs-up tracking, with Prometheus metrics for latency and usage.
+- Added Elasticsearch retrieval over policy documents and integrated with the policy system through Kafka events.
+- Deploy the services to OpenShift with Jenkins pipelines and blue-green releases.
+- Cut the average time adjusters spend reading a new claim file by about a quarter.
+
+Java Developer | Ashgrove Media | Aug 2017 - Sep 2021
+- Built Spring Boot content APIs for the publishing platform, backed by MySQL.
+- Wrote JUnit tests and raised coverage on the core content services above 80 percent.
+- Took part in code reviews and led two migrations to newer framework versions.
+- Worked with editors to design the content workflow states.
+
+PROJECTS
+- Contributed bug fixes to an open-source Java library for structured LLM output.
+
+EDUCATION
+B.Eng. Software Engineering | Calder State University | 2017
+
+CERTIFICATIONS
+Oracle Certified Professional: Java SE Developer

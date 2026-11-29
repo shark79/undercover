@@ -1,0 +1,37 @@
+José Hernández
+Atlanta, GA | jose.hernandez@example.com | +1 404 555 0130 | linkedin.com/in/jose-hernandez-8416 | github.com/josehernandez19
+
+SUMMARY
+Engineer on an AI product team after a career change into software. Three years of engineering, the last year on an AI assistant for customers.
+
+SKILLS
+Python, FastAPI, OpenAI API, LangChain, Chroma, Docker, GitHub Actions, AWS, Copilot
+
+EXPERIENCE
+AI Engineer | Wrenfield Software | Nov 2025 - Present
+- Built a LangChain assistant with Chroma retrieval that answers product questions for 600 customers.
+- Wrote an evaluation script of 100 graded questions that runs before each release.
+- Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.
+- Gathered requirements from the support team for new question types.
+- Use Copilot at work for tests and routine code.
+- Fixed wrong answers reported by the support team by updating the source documents.
+- Wrote the assistant's help page for customers.
+
+Software Engineer | Wrenfield Software | Nov 2023 - Oct 2025
+- Built FastAPI endpoints for the customer portal.
+- Wrote tests for new endpoints and fixed reported bugs.
+- Took part in code reviews.
+- Wrote documentation for internal APIs.
+- Built the password reset flow for the customer portal.
+- Joined the team's support rotation.
+- Fixed slow pages on the account screens.
+
+PROJECTS
+- Built a personal app for tracking study hours.
+- Completed a part-time software engineering program before changing careers.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 1996
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

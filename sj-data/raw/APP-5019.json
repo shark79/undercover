@@ -1,0 +1,35 @@
+{
+  "summary": "Engineering leader building AI platforms for internal product teams. Combines hands-on engineering in Go and Python with ownership of shared AI infrastructure.",
+  "roles": [
+    {
+      "bullets": [
+        "Led the AI platform that product teams use to build LLM features.",
+        "Built Bedrock and LangChain services with OpenSearch retrieval as shared building blocks.",
+        "Set up Ragas evaluations that every team runs before shipping an AI feature.",
+        "Run the platform on Kubernetes on AWS and lead a team of four engineers.",
+        "Worked with product leads to plan which capabilities the platform offers next.",
+        "Set usage and cost limits for each product team on the platform.",
+        "Wrote the platform's onboarding guide for new teams.",
+        "Hired and mentored the platform team's engineers."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go and Python services for the media streaming product.",
+        "Ran the services on Kubernetes and improved the deployment pipeline.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and mentored new hires.",
+        "Built the video transcoding job scheduler.",
+        "Reduced streaming start-up time by tuning caching.",
+        "Led the move from virtual machines to containers."
+      ]
+    }
+  ],
+  "projects": [
+    "Speak at local meetups about running shared AI platforms."
+  ],
+  "certifications": [
+    "AWS Certified Solutions Architect - Professional"
+  ],
+  "cover_letter": ""
+}

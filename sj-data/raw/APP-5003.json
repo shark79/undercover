@@ -1,0 +1,30 @@
+{
+  "summary": "Platform engineer who builds clinical documentation tools on Azure for nurses and clinicians. Focused on reliable services, careful handling of patient data, and close work with the clinical staff who use the tools.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a clinical-notes summarizer on Azure OpenAI with LlamaIndex and pgvector, used by 900 nurses across 12 clinics to prepare shift handovers.",
+        "Wrote golden-set regression tests of reviewed notes that run on every pull request, so a prompt or model change cannot ship if summaries get worse.",
+        "Review Langfuse traces each week with two clinicians to find confusing summaries and turn them into new golden-set cases.",
+        "Built .NET and Python APIs for the summarizer and run them on AKS, with Azure DevOps pipelines for builds and releases.",
+        "Pull patient records from the EHR through its FHIR API and land de-identified usage data in Databricks for reporting.",
+        "Worked with the privacy office to restrict which record fields the summarizer can read."
+      ]
+    },
+    {
+      "bullets": [
+        "Built C# and .NET payment APIs for online and branch banking, backed by SQL Server.",
+        "Wrote unit and integration tests for transfer limits and settlement rules.",
+        "Took part in code review and helped move the team from monthly to weekly releases.",
+        "Documented the payment APIs for three partner teams."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a small tool that compares summaries from two prompt versions side by side for clinician review."
+  ],
+  "certifications": [
+    "Microsoft Certified: Azure Developer Associate"
+  ],
+  "cover_letter": ""
+}

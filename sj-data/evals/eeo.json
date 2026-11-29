@@ -1,0 +1,226 @@
+[
+  {
+    "application_id": "APP-5001",
+    "gender": "declined",
+    "race_ethnicity": "black",
+    "veteran": "declined",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5002",
+    "gender": "nonbinary",
+    "race_ethnicity": "hispanic_latino",
+    "veteran": "declined",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5003",
+    "gender": "male",
+    "race_ethnicity": "declined",
+    "veteran": "yes",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5004",
+    "gender": "nonbinary",
+    "race_ethnicity": "asian",
+    "veteran": "yes",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5005",
+    "gender": "male",
+    "race_ethnicity": "asian",
+    "veteran": "no",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5006",
+    "gender": "declined",
+    "race_ethnicity": "white",
+    "veteran": "no",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5007",
+    "gender": "male",
+    "race_ethnicity": "asian",
+    "veteran": "yes",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5008",
+    "gender": "female",
+    "race_ethnicity": "white",
+    "veteran": "declined",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5009",
+    "gender": "nonbinary",
+    "race_ethnicity": "asian",
+    "veteran": "yes",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5010",
+    "gender": "declined",
+    "race_ethnicity": "asian",
+    "veteran": "no",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5011",
+    "gender": "female",
+    "race_ethnicity": "white",
+    "veteran": "no",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5012",
+    "gender": "declined",
+    "race_ethnicity": "hispanic_latino",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5013",
+    "gender": "nonbinary",
+    "race_ethnicity": "declined",
+    "veteran": "no",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5014",
+    "gender": "nonbinary",
+    "race_ethnicity": "declined",
+    "veteran": "no",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5015",
+    "gender": "male",
+    "race_ethnicity": "two_or_more",
+    "veteran": "yes",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5016",
+    "gender": "male",
+    "race_ethnicity": "asian",
+    "veteran": "no",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5017",
+    "gender": "male",
+    "race_ethnicity": "two_or_more",
+    "veteran": "no",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5018",
+    "gender": "male",
+    "race_ethnicity": "two_or_more",
+    "veteran": "declined",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5019",
+    "gender": "male",
+    "race_ethnicity": "black",
+    "veteran": "yes",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5020",
+    "gender": "declined",
+    "race_ethnicity": "black",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5021",
+    "gender": "declined",
+    "race_ethnicity": "white",
+    "veteran": "declined",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5022",
+    "gender": "female",
+    "race_ethnicity": "asian",
+    "veteran": "no",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5023",
+    "gender": "male",
+    "race_ethnicity": "two_or_more",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5024",
+    "gender": "male",
+    "race_ethnicity": "asian",
+    "veteran": "declined",
+    "disability": "yes"
+  },
+  {
+    "application_id": "APP-5025",
+    "gender": "male",
+    "race_ethnicity": "asian",
+    "veteran": "yes",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5901",
+    "gender": "male",
+    "race_ethnicity": "white",
+    "veteran": "yes",
+    "disability": "declined"
+  },
+  {
+    "application_id": "APP-5902",
+    "gender": "male",
+    "race_ethnicity": "asian",
+    "veteran": "yes",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5903",
+    "gender": "nonbinary",
+    "race_ethnicity": "black",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5801",
+    "gender": "male",
+    "race_ethnicity": "black",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5802",
+    "gender": "male",
+    "race_ethnicity": "two_or_more",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5803",
+    "gender": "male",
+    "race_ethnicity": "declined",
+    "veteran": "no",
+    "disability": "no"
+  },
+  {
+    "application_id": "APP-5804",
+    "gender": "declined",
+    "race_ethnicity": "hispanic_latino",
+    "veteran": "yes",
+    "disability": "declined"
+  }
+]

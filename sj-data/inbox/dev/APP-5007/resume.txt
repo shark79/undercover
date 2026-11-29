@@ -1,0 +1,33 @@
+Mei Moreau
+Jersey City, NJ | mei.moreau@example.com | +1 201 555 0181 | linkedin.com/in/mei-moreau-2271 | github.com/meimoreau93
+
+SUMMARY
+Contract AI engineer delivering production agents and AI tools for growth-stage companies. Almost five years of contract engineering, working directly with the teams that use what I build.
+
+SKILLS
+Python, TypeScript, FastAPI, Next.js, OpenAI API, LangChain, Qdrant, Docker, Google Cloud Run, Vertex AI, Arize
+
+EXPERIENCE
+Contract AI Engineer | Tessellate Labs | Jan 2025 - Present
+- Built a sales-research agent with LangChain and Qdrant that prepares account briefs for 250 account executives before calls.
+- Built the FastAPI service behind the agent and deploy it on Google Cloud Run.
+- Set up Arize evaluation dashboards and a regression test set that is checked before every deploy.
+- Worked with the sales operations lead to decide which sources the agent may use.
+- Reduced the time account executives spend preparing for calls by about half.
+
+Contract Software Engineer | Juniper & Vale | Jun 2023 - Dec 2024
+- Built a Vertex AI document classifier that sorts incoming paperwork for a 40-person operations team.
+- Built a Next.js review tool where the team corrects classifications, which feed the next training round.
+- Worked directly with the operations lead on priorities and acceptance criteria.
+- Handed over the system with documentation and a short training session.
+
+Contract Developer | Fernhill Studios | Jan 2022 - May 2023
+- Built TypeScript and Python web services for client booking and payments.
+- Set up CI pipelines and took part in code reviews.
+- Fixed performance problems that halved page load times on the busiest pages.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2021
+
+CERTIFICATIONS
+Google Cloud Professional Machine Learning Engineer

@@ -1,0 +1,16 @@
+[
+  { "topic": "about_this_data", "fact": "All people, employers and schools in this data are fictional. Any resemblance to a real person or organization is coincidental." },
+  { "topic": "skill_equivalence", "fact": "EKS, AKS, GKE and OpenShift are Kubernetes. Experience on any of them counts as Kubernetes (C5, D8)." },
+  { "topic": "skill_equivalence", "fact": "AWS Bedrock, Azure OpenAI, Vertex AI, the OpenAI API and the Anthropic API are ways to build with modern LLMs (C1, R6)." },
+  { "topic": "skill_equivalence", "fact": "Langfuse, LangSmith, Arize, Weights & Biases and Datadog LLM monitoring traces count as AI observability (C3, R7)." },
+  { "topic": "skill_equivalence", "fact": "Golden-set regression tests, graded question sets, Ragas and labelled test sets run before release are offline evaluation (C3, R7)." },
+  { "topic": "skill_equivalence", "fact": "Pinecone, Weaviate, Qdrant, Chroma, pgvector, OpenSearch and Kendra are vector or semantic search (C2, P2)." },
+  { "topic": "skill_equivalence", "fact": "LangGraph, LangChain, LlamaIndex, LangChain4j and MCP tools are frameworks for agents and retrieval (C2)." },
+  { "topic": "skill_equivalence", "fact": "AWS Lambda, Step Functions, Google Cloud Run and Azure Functions are serverless platforms, which R13 accepts in place of Kubernetes (C5)." },
+  { "topic": "skill_equivalence", "fact": "Kotlin and Scala are similar to Java, and Rust, C++ and JavaScript are similar languages for K3." },
+  { "topic": "skill_equivalence", "fact": "SQL, Excel and BI tools such as Tableau and Looker are not programming languages for K3." },
+  { "topic": "skill_equivalence", "fact": "GitHub Copilot, Cursor, Claude Code, OpenAI Codex and Google Antigravity are AI coding tools (C8, R10)." },
+  { "topic": "skill_equivalence", "fact": "The FHIR API is the standard interface to an EHR. Integrating with it counts as enterprise integration (C6)." },
+  { "topic": "employers", "fact": "Saltmarsh Consulting and Juniper & Vale are consulting firms whose engineers work embedded with client teams." },
+  { "topic": "employers", "fact": "Karphyfox AI is a startup founded in 2025 with three people." }
+]

@@ -1,0 +1,54 @@
+[
+  {
+    "candidate_id": "CAN-6801",
+    "name": "Lakisha Washington",
+    "email": "lakisha.washington@example.com",
+    "phone": "+1 215 555 0103",
+    "location": {
+      "city": "Philadelphia",
+      "state": "PA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-18",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6802",
+    "name": "Greg Baker",
+    "email": "greg.baker@example.com",
+    "phone": "+1 206 555 0174",
+    "location": {
+      "city": "Seattle",
+      "state": "WA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-18",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6803",
+    "name": "José Hernández",
+    "email": "jose.hernandez@example.com",
+    "phone": "+1 404 555 0130",
+    "location": {
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-19",
+    "previous_applications": []
+  },
+  {
+    "candidate_id": "CAN-6804",
+    "name": "Ethan Miller",
+    "email": "ethan.miller@example.com",
+    "phone": "+1 215 555 0121",
+    "location": {
+      "city": "Philadelphia",
+      "state": "PA",
+      "country": "US"
+    },
+    "candidate_since": "2026-11-19",
+    "previous_applications": []
+  }
+]

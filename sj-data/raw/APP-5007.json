@@ -1,0 +1,34 @@
+{
+  "summary": "Contract AI engineer delivering production agents and AI tools for growth-stage companies. Almost five years of contract engineering, working directly with the teams that use what I build.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a sales-research agent with LangChain and Qdrant that prepares account briefs for 250 account executives before calls.",
+        "Built the FastAPI service behind the agent and deploy it on Google Cloud Run.",
+        "Set up Arize evaluation dashboards and a regression test set that is checked before every deploy.",
+        "Worked with the sales operations lead to decide which sources the agent may use.",
+        "Reduced the time account executives spend preparing for calls by about half."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a Vertex AI document classifier that sorts incoming paperwork for a 40-person operations team.",
+        "Built a Next.js review tool where the team corrects classifications, which feed the next training round.",
+        "Worked directly with the operations lead on priorities and acceptance criteria.",
+        "Handed over the system with documentation and a short training session."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python web services for client booking and payments.",
+        "Set up CI pipelines and took part in code reviews.",
+        "Fixed performance problems that halved page load times on the busiest pages."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [
+    "Google Cloud Professional Machine Learning Engineer"
+  ],
+  "cover_letter": ""
+}

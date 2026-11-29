@@ -1,0 +1,5 @@
+[
+  { "recruiter_id": "REC-01", "name": "Avery Chen", "role": "Senior Technical Recruiter", "email": "avery.chen@xyz.example", "can_sign_off_rejections": true },
+  { "recruiter_id": "REC-02", "name": "Morgan Diaz", "role": "Technical Recruiter", "email": "morgan.diaz@xyz.example", "can_sign_off_rejections": true },
+  { "recruiter_id": "REC-03", "name": "Riley Okafor", "role": "Recruiting Coordinator", "email": "riley.okafor@xyz.example", "can_sign_off_rejections": false }
+]

@@ -1,0 +1,36 @@
+Kenji Morgan
+Austin, TX | kenji.morgan@example.com | +1 512 555 0116 | linkedin.com/in/kenji-morgan-1317 | github.com/kenjimorgan74
+
+SUMMARY
+Motivated professional passionate about AI, digital transformation and enterprise innovation. Experienced in coordinating complex programs, keeping stakeholders aligned and driving outcomes across teams.
+
+SKILLS
+Python, Java, C#, Go, TypeScript, LLMs, RAG, LangGraph, multi-agent systems, MLOps, LLMOps, Kubernetes, Docker, AWS, Azure, GCP, Databricks, Snowflake, FastAPI, Spring Boot, evaluation, observability, guardrails, Claude Code, Cursor
+
+EXPERIENCE
+Project Coordinator | Pellucine Health | Apr 2021 - Present
+- Schedule meetings and workshops for an IT program with 30 team members across four departments.
+- Track project timelines and risks in shared spreadsheets and chase overdue actions.
+- Write weekly status updates for the program sponsor and department heads.
+- Organise the program's document library and meeting notes.
+- Coordinate vendor visits and book rooms and equipment for training sessions.
+- Helped plan the launch event for a new staff intranet.
+- Prepare slide decks for the monthly steering meeting.
+- Keep the program's contact lists and distribution lists up to date.
+
+Office Administrator | Harborview Bank | Sep 2018 - Mar 2021
+- Managed office supplies and the budget for the branch office.
+- Handled onboarding paperwork for new staff and kept personnel files up to date.
+- Managed calendars and travel for three senior managers.
+- Answered phone and email enquiries and directed them to the right team.
+- Organised the office move to a new floor, including desk plans and supplies.
+- Set up the visitor sign-in process for the branch.
+
+PROJECTS
+- Completed an online introduction to artificial intelligence for business.
+
+EDUCATION
+B.A. Communications | Pinecrest University | 2018
+
+CERTIFICATIONS
+Certified Associate in Project Management (CAPM)

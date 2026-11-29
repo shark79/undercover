@@ -1,0 +1,34 @@
+{
+  "summary": "ML engineer who ships LLM features quickly for customers. Six years of engineering, with recent work turning meeting recordings into concise summaries.",
+  "roles": [
+    {
+      "bullets": [
+        "Shipped an OpenAI-based meeting summarizer to 3,000 customers, turning recordings into short summaries and action items.",
+        "Built the FastAPI service behind the summarizer and run it on AWS ECS in Docker.",
+        "Set up GitHub Actions pipelines that build and deploy the service several times a week.",
+        "Wrote the prompts that shape the summary format and the action-item lists.",
+        "Worked with the product manager to plan new summary formats for sales calls.",
+        "Moved the summarizer from a prototype to a paid feature in four months.",
+        "Rewrote the summary templates for sales, support and engineering meetings.",
+        "Cut the cost per summary by a third by shortening prompts.",
+        "Added support for summaries in Spanish and French."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python web services for a video editing product, backed by PostgreSQL.",
+        "Built upload and file-processing services for user projects.",
+        "Took part in code reviews with the backend team.",
+        "Built project sharing links for user projects.",
+        "Moved file storage to a new bucket layout with no downtime."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a personal app that turns voice notes into to-do lists."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

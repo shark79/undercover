@@ -1,0 +1,34 @@
+Kenji Mensah
+Chicago, IL | kenji.mensah@example.com | +1 312 555 0116 | linkedin.com/in/kenji-mensah-1119 | github.com/kenjimensah81
+
+SUMMARY
+AI engineer two years into their career, building LLM tools for a media company. Enjoys turning messy content into something editors can search and reuse.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, LangChain, Chroma, Docker, AWS, Cursor
+
+EXPERIENCE
+AI Engineer | Ashgrove Media | Dec 2024 - Present
+- Built a LangChain tool that tags video transcripts by topic, people and places for 60 editors.
+- Built Chroma retrieval so editors can search past footage by what was said.
+- Keep a small evaluation set of tagged transcripts and check new prompts against it.
+- Built the FastAPI service and deploy it on AWS in Docker.
+- Worked with the archive team to agree the list of tags.
+- Reduced the time editors spend finding archive clips by about a third.
+- Wrote internal documentation and ran two demos for the newsroom.
+- Use Cursor for day-to-day development.
+- Built a review screen where editors correct tags, which updates the evaluation set.
+- Reduced the cost of tagging a transcript by shortening prompts and caching results.
+- Fixed bugs reported by editors within the same week.
+- Wrote unit tests for the tagging service.
+
+PROJECTS
+- Built a podcast transcript search engine as a final-year university project.
+- Contributed documentation fixes to an open-source LLM framework.
+- Led a student team that built a campus events app in TypeScript.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 2024
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

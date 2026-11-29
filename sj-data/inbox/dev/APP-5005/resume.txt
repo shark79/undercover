@@ -1,0 +1,32 @@
+Owen Haddad
+Jersey City, NJ | owen.haddad@example.com | +1 201 555 0154 | linkedin.com/in/owen-haddad-5493 | github.com/owenhaddad59
+
+SUMMARY
+Consultant who designs and delivers AI systems while embedded with enterprise client teams. Seven years of engineering, with the last four spent taking client AI projects from first workshop to production and handover.
+
+SKILLS
+Python, TypeScript, AWS Lambda, Step Functions, Bedrock, DynamoDB, Kendra, CDK, Ragas, CloudWatch, Cursor
+
+EXPERIENCE
+Senior Consultant, AI Engineering | Saltmarsh Consulting | Apr 2022 - Present
+- Delivered five client AI systems, including a contract-review assistant on Bedrock for a 3,000-person law firm and a Kendra search tool for a regional utility.
+- Built agentic intake workflows on Step Functions that route and summarise incoming requests for an insurance client.
+- Embedded with each client team, ran discovery workshops, owned delivery against agreed milestones, and handed systems over with runbooks and training.
+- Built a Ragas evaluation harness and CloudWatch dashboards for every engagement so clients could see quality and cost after handover.
+- Designed every system serverless on Lambda, Step Functions and CDK to match each client's operations team.
+- Wrote the firm's reusable RAG starter kit, now the starting point for new AI engagements.
+
+Software Engineer | Zelvory Payments | Jan 2019 - Mar 2022
+- Built Python payment-reconciliation services that match bank files to ledger entries every night.
+- Designed PostgreSQL schemas for reconciliation results and exception queues.
+- Set up CI/CD pipelines and took part in code reviews for the payments team.
+- Cut manual reconciliation work for the finance team by roughly half.
+
+PROJECTS
+- Gave an internal talk series on scoping AI projects with non-technical stakeholders.
+
+EDUCATION
+B.S. Mathematics | Pinecrest University | 2018
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

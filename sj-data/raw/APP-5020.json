@@ -1,0 +1,34 @@
+{
+  "summary": "AI engineer building agents for customer operations at scale. Six years of engineering, with three spent shipping agentic systems that service teams use every day.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph customer-service agents with Qdrant retrieval, used by 1,200 service agents to resolve customer requests.",
+        "Set up offline evaluations on replayed conversations and Langfuse tracing for every agent run.",
+        "Built the FastAPI services behind the agents and run them on Kubernetes on GCP.",
+        "Worked with client operations leads to plan rollouts and new request types.",
+        "Reduced average handling time by 22 percent across the first two clients.",
+        "Built escalation logic that hands difficult requests to a person with a full summary.",
+        "Wrote the tool definitions the agents use to look up orders and refunds.",
+        "Mentored two engineers who joined the agents team."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python APIs for the logistics dashboard.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and on-call.",
+        "Built a shipment tracking widget used by the largest customers.",
+        "Improved dashboard load time by a third."
+      ]
+    }
+  ],
+  "projects": [
+    "Wrote an internal guide on designing tools for LLM agents."
+  ],
+  "certifications": [
+    "Google Cloud Professional Cloud Developer",
+    "Certified Kubernetes Application Developer (CKAD)"
+  ],
+  "cover_letter": ""
+}

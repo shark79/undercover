@@ -1,0 +1,31 @@
+{
+  "summary": "AI engineer who builds multi-agent systems for regulated enterprises. Eight years of engineering, with four leading AI systems that bank staff and regulators both depend on.",
+  "roles": [
+    {
+      "bullets": [
+        "Built multi-agent loan-document workflows with LangGraph and MCP tools that serve 6,000 bank staff.",
+        "Combined Weaviate vector search and Neo4j knowledge graph retrieval to ground answers in policy and customer records.",
+        "Built offline and online evaluations with a release gate, plus Langfuse tracing, guardrails and audit logs that regulators review.",
+        "Built Go and FastAPI services on Kubernetes with Helm across AWS and Azure, integrated with Snowflake.",
+        "Embedded with the lending and compliance teams to scope each workflow and own it through delivery.",
+        "Open-sourced the team's evaluation toolkit, now used by other banks.",
+        "Reduced loan document review time by 45 percent."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for the policy administration system.",
+        "Built Kafka integrations between policy and billing systems.",
+        "Wrote tests, maintained CI/CD pipelines and took part in code reviews.",
+        "Led the move of two services to containers."
+      ]
+    }
+  ],
+  "projects": [
+    "Speak regularly about evaluating agents in regulated industries."
+  ],
+  "certifications": [
+    "Certified Kubernetes Application Developer (CKAD)"
+  ],
+  "cover_letter": ""
+}

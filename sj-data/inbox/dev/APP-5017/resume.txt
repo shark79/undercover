@@ -1,0 +1,36 @@
+Sofia Becker
+Seattle, WA | sofia.becker@example.com | +1 206 555 0178 | linkedin.com/in/sofia-becker-4793 | github.com/sofiabecker12
+
+SUMMARY
+Developer at a small software company, now working on its internal chatbot. Enjoys making everyday questions easier for colleagues to answer.
+
+SKILLS
+Python, PHP, OpenAI API, MySQL
+
+EXPERIENCE
+AI Developer | Wrenfield Software | Oct 2024 - Present
+- Built an internal Python chatbot on the OpenAI API that answers questions about company policies, used by the company's 45 employees.
+- Keep a list of 40 test questions and check the chatbot's answers by hand before each change.
+- Wrote the prompts and the policy summaries the chatbot draws on.
+- Update the policy summaries when the handbook changes.
+- Answer colleagues' questions when the chatbot cannot.
+- Added answers about the holiday, expenses and remote work policies.
+- Wrote a short guide for colleagues on how to ask the chatbot questions.
+- Fixed wrong answers reported by colleagues by editing the policy summaries.
+
+Junior Developer | Wrenfield Software | Apr 2023 - Sep 2024
+- Fixed bugs in the company's PHP and MySQL website.
+- Improved page load times on the product pages.
+- Fixed accessibility issues in the website's forms.
+- Updated content on the marketing pages each week.
+- Moved old blog posts onto the new website layout.
+- Fixed broken links across the help pages.
+- Added image compression to speed up the product gallery.
+
+PROJECTS
+- Run a personal blog built in PHP.
+- Completed an introductory online course on large language models.
+- Volunteer to maintain a website for a local animal shelter.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2023

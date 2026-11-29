@@ -1,0 +1,32 @@
+Daniel Okafor
+Denver, CO | daniel.okafor@example.com | +1 303 555 0185 | linkedin.com/in/daniel-okafor-1613 | github.com/danielokafor44
+
+SUMMARY
+Machine learning engineer building agentic systems for robotics operations. Six years of production experience, with a focus on agents that plan real work and on measuring how well they do it.
+
+SKILLS
+Python, PyTorch, FastAPI, LangGraph, Weaviate, Docker, Kubernetes, GCP, Vertex AI, MLflow
+
+EXPERIENCE
+Senior ML Engineer | Marlow Robotics | Feb 2021 - Present
+- Built LangGraph agents that plan maintenance for a fleet of 2,000 warehouse robots, scheduling repairs before failures stop picking.
+- Built Weaviate retrieval over maintenance manuals and past repair logs to ground every plan.
+- Set up offline evaluation on replayed fleet incidents and online evaluation of plan acceptance by technicians.
+- Run the agents on Kubernetes on GCP and track experiments and models in MLflow.
+- Cut unplanned robot downtime by 18 percent in the first year after launch.
+- Worked with site operations managers across four warehouses to roll out the planner.
+- Built the Python services that connect the planner to the fleet management system.
+- Led a reading group on agent evaluation for the wider engineering team.
+- Designed the data model for maintenance plans so technicians can accept, edit or reject each step.
+- Wrote the runbook the on-call team uses when the planner misbehaves.
+
+PROJECTS
+- Published an open-source simulator for testing maintenance-planning agents.
+- Mentor two graduate engineers through the company's early-career program.
+
+EDUCATION
+M.S. Computer Science | Pinecrest University | 2020
+
+CERTIFICATIONS
+Google Cloud Professional Cloud Architect
+Certified Kubernetes Application Developer (CKAD)

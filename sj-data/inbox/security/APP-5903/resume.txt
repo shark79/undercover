@@ -1,0 +1,37 @@
+Grace Adeyemi
+Austin, TX | grace.adeyemi@example.com | +1 512 555 0124 | linkedin.com/in/grace-adeyemi-2951 | github.com/graceadeyemi67
+
+SUMMARY
+Engineer building retrieval tools for insurance agents. Six years of engineering, with recent work on search over policy documents.
+
+SKILLS
+Python, TypeScript, OpenAI API, LlamaIndex, Docker, Azure
+
+EXPERIENCE
+Software Engineer | Quillmark Insurance | Oct 2020 - Present
+- Built a LlamaIndex policy-search tool that 400 agents use to find coverage details during calls.
+- Keep an evaluation set of real agent questions and check results before each release.
+- Built TypeScript APIs for the agent portal.
+- Run the services in Docker on Azure.
+- Wrote tests and took part in code reviews.
+- Worked with agent team leads to collect common questions.
+- Reduced average call handling time by about 10 percent.
+- Wrote documentation for the search API.
+- Added filters by product line and state to the policy search.
+- Built the indexing job that loads new policy documents each night.
+- Built the agent portal's login and permissions pages.
+- Fixed accessibility issues across the portal.
+- Moved the portal's configuration into environment settings.
+- Mentored a new engineer on the portal team.
+- Joined the support rotation for the agent portal.
+- Built a usage report that shows which policy documents agents open most.
+
+PROJECTS
+- Built a small personal tool for comparing insurance quotes.
+- Volunteer as a coding tutor at a community center.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2020
+
+CERTIFICATIONS
+Microsoft Certified: Azure Developer Associate

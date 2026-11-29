@@ -1,0 +1,36 @@
+{
+  "summary": "AI engineer at an enterprise software company, building agents that real users depend on. Experienced across Java services, LLM applications and evaluation.",
+  "roles": [
+    {
+      "bullets": [
+        "Built LangGraph agents on Bedrock that automate scheduling requests for 2,000 users.",
+        "Set up Arize evaluations and tracing for every agent release.",
+        "Built Spring Boot services that connect the agents to the scheduling platform, running on Kubernetes.",
+        "Worked with customer success managers to prioritise new agent skills.",
+        "Reduced manual scheduling work for customers by about 40 percent.",
+        "Built escalation rules for requests the agents cannot complete.",
+        "Wrote the tool interfaces the agents use to read calendars.",
+        "Mentored a new engineer on the agents team."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java services for the billing product.",
+        "Wrote tests and maintained CI/CD pipelines.",
+        "Took part in code reviews and on-call.",
+        "Improved the reliability of nightly billing jobs.",
+        "Moved billing reports to a new reporting service.",
+        "Wrote documentation for the billing APIs.",
+        "Joined the incident review rotation."
+      ]
+    }
+  ],
+  "projects": [
+    "Contributed examples to an open-source agent framework.",
+    "Speak at a local Java user group about LLM services."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

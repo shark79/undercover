@@ -1,0 +1,34 @@
+Hannah Nguyen
+New York, NY | hannah.nguyen@example.com | +1 212 555 0133 | linkedin.com/in/hannah-nguyen-7485 | github.com/hannahnguyen83
+
+SUMMARY
+Engineer with AI and platform experience, building services on Kubernetes and LLM agents for operational support. Works across backend, platform and applied AI.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, LangGraph, Docker, Kubernetes, Azure, Langfuse
+
+EXPERIENCE
+Software Engineer | Ombrevale Software | Jan 2021 - Present
+- Build Python and TypeScript services for the analytics product.
+- Run the services on Kubernetes on Azure and maintain the Helm charts.
+- Write tests and maintain CI/CD pipelines for the team.
+- Took part in code reviews and the on-call rotation.
+- Reduced cloud costs by a fifth by right-sizing workloads.
+- Built the team's shared logging library used by six services.
+- Wrote the runbook for database failover.
+
+Senior AI Engineer | Marlow Robotics | Jun 2022 - Mar 2024
+- Built LangGraph agents that help support staff diagnose robot fleet issues.
+- Added Langfuse tracing to every agent run and built an evaluation set from past tickets.
+- Worked with support leads to decide which issues the agents should handle.
+- Reduced the time to first diagnosis on fleet tickets by about 30 percent.
+- Built the Python services that connect the agents to the ticketing system.
+- Wrote the escalation rules for when an agent hands a ticket to a person.
+- Presented results to the support leadership team each month.
+
+PROJECTS
+- Maintain a small open-source plugin for Kubernetes cost reports.
+- Mentor junior engineers through an online community.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2020

@@ -1,0 +1,32 @@
+{
+  "summary": "Engineer three years into their career, the last year on an AI platform team. Building practical internal tools and learning how to run LLM features responsibly.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a LangChain agent that answers HR policy questions for 800 employees, with pgvector retrieval over the policy handbook.",
+        "Wrote an evaluation script of 150 graded questions that the team runs before each release.",
+        "Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.",
+        "Gathered requirements from the HR team and turned them into tickets for the next releases.",
+        "Use Copilot at work to write tests and boilerplate.",
+        "Fixed bugs in the HR assistant reported through the internal help channel.",
+        "Wrote onboarding notes for engineers joining the AI platform team."
+      ]
+    },
+    {
+      "bullets": [
+        "Built FastAPI endpoints for the HR product, such as time-off requests and approvals.",
+        "Wrote unit tests for new endpoints and fixed bugs reported by customers.",
+        "Took part in code reviews and joined the team's support rotation.",
+        "Wrote documentation for the public API used by customers.",
+        "Built a CSV import for employee records used during customer onboarding.",
+        "Paired with senior engineers on two database migrations."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a personal budgeting web app in Python and SQLite.",
+    "Volunteer as a mentor for a local coding club for teenagers."
+  ],
+  "certifications": [],
+  "cover_letter": ""
+}

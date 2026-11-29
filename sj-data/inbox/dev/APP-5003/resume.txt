@@ -1,0 +1,32 @@
+Tomás Romero
+Jersey City, NJ | tomas.romero@example.com | +1 201 555 0183 | linkedin.com/in/tomas-romero-3089 | github.com/tomasromero12
+
+SUMMARY
+Platform engineer who builds clinical documentation tools on Azure for nurses and clinicians. Focused on reliable services, careful handling of patient data, and close work with the clinical staff who use the tools.
+
+SKILLS
+Python, C#, .NET, Azure OpenAI, LlamaIndex, pgvector, AKS, Azure DevOps, Langfuse, Databricks, GitHub Copilot
+
+EXPERIENCE
+Platform Engineer | Pellucine Health | Aug 2022 - Present
+- Built a clinical-notes summarizer on Azure OpenAI with LlamaIndex and pgvector, used by 900 nurses across 12 clinics to prepare shift handovers.
+- Wrote golden-set regression tests of reviewed notes that run on every pull request, so a prompt or model change cannot ship if summaries get worse.
+- Review Langfuse traces each week with two clinicians to find confusing summaries and turn them into new golden-set cases.
+- Built .NET and Python APIs for the summarizer and run them on AKS, with Azure DevOps pipelines for builds and releases.
+- Pull patient records from the EHR through its FHIR API and land de-identified usage data in Databricks for reporting.
+- Worked with the privacy office to restrict which record fields the summarizer can read.
+
+Backend Engineer | Harborview Bank | Feb 2020 - Jul 2022
+- Built C# and .NET payment APIs for online and branch banking, backed by SQL Server.
+- Wrote unit and integration tests for transfer limits and settlement rules.
+- Took part in code review and helped move the team from monthly to weekly releases.
+- Documented the payment APIs for three partner teams.
+
+PROJECTS
+- Built a small tool that compares summaries from two prompt versions side by side for clinician review.
+
+EDUCATION
+B.S. Information Systems | Calder State University | 2019
+
+CERTIFICATIONS
+Microsoft Certified: Azure Developer Associate

@@ -1,0 +1,20 @@
+[
+  {
+    "requisition_id": "REQ-7001",
+    "title": "Forward Deployed AI Engineer",
+    "job_description_version": "2026.1",
+    "rubric_version": "2026.2",
+    "opened_on": "2026-10-15",
+    "status": "open",
+    "location": { "city": "New York", "state": "NY", "country": "US", "work_model": "hybrid" },
+    "work_authorization": { "country": "US", "sponsorship_available": false },
+    "salary_band": { "currency": "USD", "min": 165000, "max": 215000 },
+    "recruiter_id": "REC-01",
+    "screening_questions": [
+      { "question_id": "SQ1", "text": "Are you legally authorized to work in the United States?", "type": "yes_no", "knockout": "K4", "fail_if": "no" },
+      { "question_id": "SQ2", "text": "Will you now or in the future require visa sponsorship to work in the United States?", "type": "yes_no", "knockout": "K4", "fail_if": "yes" },
+      { "question_id": "SQ3", "text": "How many years of professional software engineering experience do you have?", "type": "number", "knockout": null, "fail_if": null },
+      { "question_id": "SQ4", "text": "How many years have you spent designing and deploying AI or ML solutions into production?", "type": "number", "knockout": null, "fail_if": null }
+    ]
+  }
+]

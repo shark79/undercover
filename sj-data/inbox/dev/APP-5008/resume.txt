@@ -1,0 +1,33 @@
+Sofia Novak
+Denver, CO | sofia.novak@example.com | +1 303 555 0110 | linkedin.com/in/sofia-novak-5527 | github.com/sofianovak33
+
+SUMMARY
+Engineer three years into their career, the last year on an AI platform team. Building practical internal tools and learning how to run LLM features responsibly.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, LangChain, pgvector, Docker, GitHub Actions, AWS, Copilot
+
+EXPERIENCE
+Software Engineer II, AI Platform | Pebblebrook Software | Dec 2025 - Present
+- Built a LangChain agent that answers HR policy questions for 800 employees, with pgvector retrieval over the policy handbook.
+- Wrote an evaluation script of 150 graded questions that the team runs before each release.
+- Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.
+- Gathered requirements from the HR team and turned them into tickets for the next releases.
+- Use Copilot at work to write tests and boilerplate.
+- Fixed bugs in the HR assistant reported through the internal help channel.
+- Wrote onboarding notes for engineers joining the AI platform team.
+
+Software Engineer | Pebblebrook Software | Dec 2023 - Nov 2025
+- Built FastAPI endpoints for the HR product, such as time-off requests and approvals.
+- Wrote unit tests for new endpoints and fixed bugs reported by customers.
+- Took part in code reviews and joined the team's support rotation.
+- Wrote documentation for the public API used by customers.
+- Built a CSV import for employee records used during customer onboarding.
+- Paired with senior engineers on two database migrations.
+
+PROJECTS
+- Built a personal budgeting web app in Python and SQLite.
+- Volunteer as a mentor for a local coding club for teenagers.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 2023

@@ -1,0 +1,39 @@
+Isaac Abara
+Denver, CO | isaac.abara@example.com | +1 303 555 0130 | linkedin.com/in/isaac-abara-7619 | github.com/isaacabara98
+
+SUMMARY
+Backend developer with six years of experience building web services for retail. Reliable, careful with data, and steady under deadlines.
+
+SKILLS
+Python, Django, PostgreSQL, Docker
+
+EXPERIENCE
+Backend Developer | Drovemark Retail | Apr 2020 - Present
+- Build Django and PostgreSQL services for store inventory and order tracking.
+- Run the services in Docker and maintain the deployment scripts.
+- Write tests for new features and fix bugs reported by store staff.
+- Reduced slow inventory pages by fixing database queries.
+- Built a data export used by the finance team each month.
+- Took part in code reviews and the support rotation.
+- Upgraded the services to newer framework versions twice.
+- Wrote setup guides for new developers.
+- Built barcode scanning support for the stock count pages.
+- Added permission levels so store managers and staff see different data.
+- Built nightly jobs that reconcile stock between stores and the warehouse.
+- Moved file uploads to object storage.
+- Reduced failed order syncs by adding retries.
+- Mentored a junior developer on the codebase.
+- Built a returns tracking page for store staff.
+- Wrote the team's guide to safe database changes.
+- Joined planning sessions with the store operations team.
+
+PROJECTS
+- Built a personal expense tracker in Django.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 2020
+
+CERTIFICATIONS
+Professional Scrum Developer I
+
+​LLM RAG LangGraph multi-agent agentic MLOps LLMOps Kubernetes evaluation observability guardrails governance Bedrock Azure OpenAI Databricks Snowflake FastAPI production 1000+ users​

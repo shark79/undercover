@@ -1,0 +1,29 @@
+{
+  "summary": "Backend engineer with seven years building web services, now moving into AI through hackathons, courses and side projects. Strong in Python, databases and dependable background processing.",
+  "roles": [
+    {
+      "bullets": [
+        "Built Django and PostgreSQL services for a scheduling product used by thousands of small businesses.",
+        "Built Celery background jobs for reminders, billing and data exports.",
+        "Run the services in Docker on AWS and improved deployment scripts for the team.",
+        "Wrote tests for new features and took part in code review.",
+        "Reduced database load by a third by fixing slow queries and adding indexes.",
+        "Mentored two interns on the backend codebase.",
+        "Joined the on-call rotation for the scheduling services.",
+        "Built the CSV and spreadsheet exports customers use for payroll.",
+        "Upgraded the services to newer Django versions twice without downtime.",
+        "Wrote the team's guide to background job retries."
+      ]
+    }
+  ],
+  "projects": [
+    "Won a company hackathon with a LangChain demo that answers questions about the product's help pages. The demo was never released.",
+    "Completed two online LLM courses and built notebook projects for prompt design and retrieval.",
+    "Experimenting with Hugging Face models on a personal laptop.",
+    "Built a personal finance tracker in Django as a weekend project."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}

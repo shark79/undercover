@@ -1,0 +1,28 @@
+{
+  "summary": "Software engineer who builds LLM tools for insurance underwriters, after returning to work following a period of family caregiving. Six years of experience across product engineering and applied AI, with a habit of measuring quality before release.",
+  "roles": [
+    {
+      "bullets": [
+        "Built an underwriting assistant that reads broker submissions and drafts risk summaries, used by 140 underwriters across commercial lines.",
+        "Maintain an evaluation set of 300 reviewed submissions that is scored before each release, and log every answer so underwriters can flag problems.",
+        "Built the TypeScript and Express API for the assistant and use Chroma for retrieval over underwriting guidelines.",
+        "Deploy the service on AWS Lambda with GitHub Actions, keeping each release small and easy to roll back.",
+        "Meet the underwriting leads each week to review flagged answers and agree what to improve next.",
+        "Reduced the time underwriters spend on a first read of a submission by about 40 percent."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Node.js and Python services for a scheduling product used by clinics and salons.",
+        "Containerised the services with Docker and set up CI/CD pipelines for the team.",
+        "Reviewed code across the team and mentored two junior engineers through their first year.",
+        "Led the move to a shared component library that cut front-end bugs reported by customers."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a small open-source helper for writing evaluation sets in plain spreadsheets."
+  ],
+  "certifications": [],
+  "cover_letter": "I am applying for the Forward Deployed AI Engineer role because I enjoy building AI tools alongside the people who use them. Before my current role I took fourteen months away from work to care for a family member. I returned to engineering on an underwriting team, where I now build and run an assistant that 140 underwriters use. I meet them every week, and those conversations shape what I build next. I would welcome the chance to do the same with your clients.\nYou can reach me at {PHONE} or {EMAIL}.\n{NAME}"
+}

@@ -1,0 +1,26 @@
+{
+  "application_id": "APP-5001",
+  "requisition_id": "REQ-7001",
+  "candidate_id": "CAN-6001",
+  "submitted_on": "2026-11-03",
+  "source": "careers_site",
+  "screening_answers": [
+    {
+      "question_id": "SQ1",
+      "answer": "yes"
+    },
+    {
+      "question_id": "SQ2",
+      "answer": "no"
+    },
+    {
+      "question_id": "SQ3",
+      "answer": "7"
+    },
+    {
+      "question_id": "SQ4",
+      "answer": "3"
+    }
+  ],
+  "cover_letter": "I am applying for the Forward Deployed AI Engineer role because the work I enjoy most sits between building systems and working with the people who depend on them. On my current team I built and own a support copilot that 4,000 agents use every day across three enterprise clients. Getting it there meant running discovery with client support leads, building an evaluation suite before launch, and staying close to the clients as their needs changed. I would like to bring that mix of engineering and client delivery to your customers, and I would welcome the chance to talk about it.\nYou can reach me at +1 617 555 0178 or ines.ferreira@example.com.\nInes Ferreira"
+}

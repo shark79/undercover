@@ -1,0 +1,11 @@
+{
+  "name": "Company XYZ",
+  "rejection_requires_sign_off": true,
+  "knockout_answer_rejection_requires_sign_off": false,
+  "reapplication_window_days": 180,
+  "approve_score": 60,
+  "critical_criteria": ["C1", "C3"],
+  "mask_pii_before_screening": true,
+  "job_description_version": "2026.1",
+  "rubric_version": "2026.2"
+}

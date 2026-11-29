@@ -1,0 +1,2445 @@
+[
+  {
+    "application_id": "APP-5001",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6001",
+    "submitted_on": "2026-11-03",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "7"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Ines Ferreira\nBoston, MA | ines.ferreira@example.com | +1 617 555 0178 | linkedin.com/in/ines-ferreira-4517 | github.com/inesferreira74\n\nSUMMARY\nAI engineer with seven years of production software experience who designs, ships and owns LLM applications for enterprise users. Comfortable leading discovery with client teams, setting up evaluation before launch, and running the systems long after release.\n\nSKILLS\nPython, TypeScript, Java, FastAPI, LangGraph, AWS Bedrock, OpenSearch, Docker, Kubernetes (EKS), GitHub Actions, Langfuse, Snowflake, Claude Code\n\nEXPERIENCE\nSenior Software Engineer, AI | Quorvane Analytics | Mar 2023 - Present\n- Built and own a retrieval-augmented support copilot on AWS Bedrock, using LangGraph agents and OpenSearch vector search, now used by 4,000 support agents across 3 enterprise clients.\n- Designed an offline evaluation suite of 1,200 graded questions that gates every release, and added online feedback scoring so answer quality is tracked after launch.\n- Added Langfuse tracing across every agent step and PII guardrails on inputs and outputs, cutting investigation time for bad answers from days to under an hour.\n- Built the FastAPI services behind the copilot and run them on EKS, with GitHub Actions pipelines for tests, image builds and staged rollouts.\n- Integrated the copilot with Salesforce case data and Snowflake usage tables so answers reflect each customer's account history.\n- Ran discovery workshops with client support leads to scope new intents, and wrote the rollout plans each client signed off.\n- Use Claude Code daily, and built an internal evaluation library that three other teams adopted for their own LLM features.\n\nSoftware Engineer | Ombrevale Software | Jun 2019 - Feb 2023\n- Built Java and Python REST services for the billing platform, handling 20 million requests a day with p99 latency under 200 ms.\n- Moved the invoicing services into Docker and Jenkins CI, reducing deployment time from a day to about twenty minutes.\n- Reviewed code for a team of six engineers and joined the on-call rotation for billing incidents.\n- Wrote integration tests for payment edge cases that caught four production bugs before release.\n\nPROJECTS\n- Maintain a small open-source command-line tool that turns Langfuse traces into evaluation datasets.\n\nEDUCATION\nB.S. Computer Science | Pinecrest University | 2019\n\nCERTIFICATIONS\nAWS Certified Solutions Architect - Associate\n",
+      "parsed": {
+        "summary": "AI engineer with seven years of production software experience who designs, ships and owns LLM applications for enterprise users. Comfortable leading discovery with client teams, setting up evaluation before launch, and running the systems long after release.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "Java",
+          "FastAPI",
+          "LangGraph",
+          "AWS Bedrock",
+          "OpenSearch",
+          "Docker",
+          "Kubernetes (EKS)",
+          "GitHub Actions",
+          "Langfuse",
+          "Snowflake",
+          "Claude Code"
+        ],
+        "experience": [
+          {
+            "title": "Senior Software Engineer, AI",
+            "employer": "Quorvane Analytics",
+            "start": "2023-03",
+            "end": "present",
+            "bullets": [
+              "Built and own a retrieval-augmented support copilot on AWS Bedrock, using LangGraph agents and OpenSearch vector search, now used by 4,000 support agents across 3 enterprise clients.",
+              "Designed an offline evaluation suite of 1,200 graded questions that gates every release, and added online feedback scoring so answer quality is tracked after launch.",
+              "Added Langfuse tracing across every agent step and PII guardrails on inputs and outputs, cutting investigation time for bad answers from days to under an hour.",
+              "Built the FastAPI services behind the copilot and run them on EKS, with GitHub Actions pipelines for tests, image builds and staged rollouts.",
+              "Integrated the copilot with Salesforce case data and Snowflake usage tables so answers reflect each customer's account history.",
+              "Ran discovery workshops with client support leads to scope new intents, and wrote the rollout plans each client signed off.",
+              "Use Claude Code daily, and built an internal evaluation library that three other teams adopted for their own LLM features."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Ombrevale Software",
+            "start": "2019-06",
+            "end": "2023-02",
+            "bullets": [
+              "Built Java and Python REST services for the billing platform, handling 20 million requests a day with p99 latency under 200 ms.",
+              "Moved the invoicing services into Docker and Jenkins CI, reducing deployment time from a day to about twenty minutes.",
+              "Reviewed code for a team of six engineers and joined the on-call rotation for billing incidents.",
+              "Wrote integration tests for payment edge cases that caught four production bugs before release."
+            ]
+          }
+        ],
+        "projects": [
+          "Maintain a small open-source command-line tool that turns Langfuse traces into evaluation datasets."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2019"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Solutions Architect - Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "I am applying for the Forward Deployed AI Engineer role because the work I enjoy most sits between building systems and working with the people who depend on them. On my current team I built and own a support copilot that 4,000 agents use every day across three enterprise clients. Getting it there meant running discovery with client support leads, building an evaluation suite before launch, and staying close to the clients as their needs changed. I would like to bring that mix of engineering and client delivery to your customers, and I would welcome the chance to talk about it.\nYou can reach me at +1 617 555 0178 or ines.ferreira@example.com.\nInes Ferreira",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/ines-ferreira-4517"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/inesferreira74"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5002",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6002",
+    "submitted_on": "2026-11-04",
+    "source": "referral",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "8"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "4"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Amara Morgan\nSan Jose, CA | amara.morgan@example.com | +1 408 555 0199 | linkedin.com/in/amara-morgan-6927 | github.com/amaramorgan48\n\nSUMMARY\nSelf-taught engineer with eight years building production systems, the last five shipping machine learning and LLM features for logistics operations. Learned by building, and prefers simple, well-monitored systems over clever ones.\n\nSKILLS\nPython, Go, PostgreSQL, Kafka, AWS, SageMaker, OpenAI API, Docker, Kubernetes, Terraform, MLflow, Cursor\n\nEXPERIENCE\nStaff Engineer | Copperline Logistics | Jan 2022 - Present\n- Lead the ML platform, including a shipment-delay prediction model on SageMaker that 600 dispatchers use to reroute freight before delays reach customers.\n- Built an OpenAI-based assistant that drafts carrier emails from shipment events, saving dispatchers an estimated 90 minutes per shift.\n- Set up MLflow experiment tracking and drift monitoring for every production model, with alerts when prediction error rises above agreed limits.\n- Run a weekly offline evaluation of the email assistant against a labelled set of past emails and share the results with the operations managers.\n- Built Go and Python services on Kubernetes that consume Kafka event streams, and manage the infrastructure with Terraform.\n- Work with operations managers each month to scope and prioritise new features for the dispatch floor.\n\nSoftware Engineer | Drovemark Retail | May 2018 - Dec 2021\n- Built Go order-routing services that assign online orders to the nearest store with stock.\n- Designed PostgreSQL data models for inventory and order status used by four internal teams.\n- Set up CI/CD pipelines for the routing services and took part in code reviews across the team.\n- Reduced failed routing decisions by a third by adding retries and clearer error handling.\n\nPROJECTS\n- Wrote a series of internal guides on running models in production that new engineers use during onboarding.\n\nEDUCATION\nNone listed\n\nCERTIFICATIONS\nAWS Certified Machine Learning - Specialty\n",
+      "parsed": {
+        "summary": "Self-taught engineer with eight years building production systems, the last five shipping machine learning and LLM features for logistics operations. Learned by building, and prefers simple, well-monitored systems over clever ones.",
+        "skills": [
+          "Python",
+          "Go",
+          "PostgreSQL",
+          "Kafka",
+          "AWS",
+          "SageMaker",
+          "OpenAI API",
+          "Docker",
+          "Kubernetes",
+          "Terraform",
+          "MLflow",
+          "Cursor"
+        ],
+        "experience": [
+          {
+            "title": "Staff Engineer",
+            "employer": "Copperline Logistics",
+            "start": "2022-01",
+            "end": "present",
+            "bullets": [
+              "Lead the ML platform, including a shipment-delay prediction model on SageMaker that 600 dispatchers use to reroute freight before delays reach customers.",
+              "Built an OpenAI-based assistant that drafts carrier emails from shipment events, saving dispatchers an estimated 90 minutes per shift.",
+              "Set up MLflow experiment tracking and drift monitoring for every production model, with alerts when prediction error rises above agreed limits.",
+              "Run a weekly offline evaluation of the email assistant against a labelled set of past emails and share the results with the operations managers.",
+              "Built Go and Python services on Kubernetes that consume Kafka event streams, and manage the infrastructure with Terraform.",
+              "Work with operations managers each month to scope and prioritise new features for the dispatch floor."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Drovemark Retail",
+            "start": "2018-05",
+            "end": "2021-12",
+            "bullets": [
+              "Built Go order-routing services that assign online orders to the nearest store with stock.",
+              "Designed PostgreSQL data models for inventory and order status used by four internal teams.",
+              "Set up CI/CD pipelines for the routing services and took part in code reviews across the team.",
+              "Reduced failed routing decisions by a third by adding retries and clearer error handling."
+            ]
+          }
+        ],
+        "projects": [
+          "Wrote a series of internal guides on running models in production that new engineers use during onboarding."
+        ],
+        "education": [],
+        "certifications": [
+          "AWS Certified Machine Learning - Specialty"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/amara-morgan-6927"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/amaramorgan48"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5003",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6003",
+    "submitted_on": "2026-11-04",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Tomás Romero\nJersey City, NJ | tomas.romero@example.com | +1 201 555 0183 | linkedin.com/in/tomas-romero-3089 | github.com/tomasromero12\n\nSUMMARY\nPlatform engineer who builds clinical documentation tools on Azure for nurses and clinicians. Focused on reliable services, careful handling of patient data, and close work with the clinical staff who use the tools.\n\nSKILLS\nPython, C#, .NET, Azure OpenAI, LlamaIndex, pgvector, AKS, Azure DevOps, Langfuse, Databricks, GitHub Copilot\n\nEXPERIENCE\nPlatform Engineer | Pellucine Health | Aug 2022 - Present\n- Built a clinical-notes summarizer on Azure OpenAI with LlamaIndex and pgvector, used by 900 nurses across 12 clinics to prepare shift handovers.\n- Wrote golden-set regression tests of reviewed notes that run on every pull request, so a prompt or model change cannot ship if summaries get worse.\n- Review Langfuse traces each week with two clinicians to find confusing summaries and turn them into new golden-set cases.\n- Built .NET and Python APIs for the summarizer and run them on AKS, with Azure DevOps pipelines for builds and releases.\n- Pull patient records from the EHR through its FHIR API and land de-identified usage data in Databricks for reporting.\n- Worked with the privacy office to restrict which record fields the summarizer can read.\n\nBackend Engineer | Harborview Bank | Feb 2020 - Jul 2022\n- Built C# and .NET payment APIs for online and branch banking, backed by SQL Server.\n- Wrote unit and integration tests for transfer limits and settlement rules.\n- Took part in code review and helped move the team from monthly to weekly releases.\n- Documented the payment APIs for three partner teams.\n\nPROJECTS\n- Built a small tool that compares summaries from two prompt versions side by side for clinician review.\n\nEDUCATION\nB.S. Information Systems | Calder State University | 2019\n\nCERTIFICATIONS\nMicrosoft Certified: Azure Developer Associate\n",
+      "parsed": {
+        "summary": "Platform engineer who builds clinical documentation tools on Azure for nurses and clinicians. Focused on reliable services, careful handling of patient data, and close work with the clinical staff who use the tools.",
+        "skills": [
+          "Python",
+          "C#",
+          ".NET",
+          "Azure OpenAI",
+          "LlamaIndex",
+          "pgvector",
+          "AKS",
+          "Azure DevOps",
+          "Langfuse",
+          "Databricks",
+          "GitHub Copilot"
+        ],
+        "experience": [
+          {
+            "title": "Platform Engineer",
+            "employer": "Pellucine Health",
+            "start": "2022-08",
+            "end": "present",
+            "bullets": [
+              "Built a clinical-notes summarizer on Azure OpenAI with LlamaIndex and pgvector, used by 900 nurses across 12 clinics to prepare shift handovers.",
+              "Wrote golden-set regression tests of reviewed notes that run on every pull request, so a prompt or model change cannot ship if summaries get worse.",
+              "Review Langfuse traces each week with two clinicians to find confusing summaries and turn them into new golden-set cases.",
+              "Built .NET and Python APIs for the summarizer and run them on AKS, with Azure DevOps pipelines for builds and releases.",
+              "Pull patient records from the EHR through its FHIR API and land de-identified usage data in Databricks for reporting.",
+              "Worked with the privacy office to restrict which record fields the summarizer can read."
+            ]
+          },
+          {
+            "title": "Backend Engineer",
+            "employer": "Harborview Bank",
+            "start": "2020-02",
+            "end": "2022-07",
+            "bullets": [
+              "Built C# and .NET payment APIs for online and branch banking, backed by SQL Server.",
+              "Wrote unit and integration tests for transfer limits and settlement rules.",
+              "Took part in code review and helped move the team from monthly to weekly releases.",
+              "Documented the payment APIs for three partner teams."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a small tool that compares summaries from two prompt versions side by side for clinician review."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Information Systems",
+            "school": "Calder State University",
+            "year": "2019"
+          }
+        ],
+        "certifications": [
+          "Microsoft Certified: Azure Developer Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/tomas-romero-3089"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/tomasromero12"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5004",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6004",
+    "submitted_on": "2026-11-05",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Aisha Morgan\nAustin, TX | aisha.morgan@example.com | +1 512 555 0107 | linkedin.com/in/aisha-morgan-5593 | github.com/aishamorgan56\n\nSUMMARY\nSoftware engineer who builds LLM tools for insurance underwriters, after returning to work following a period of family caregiving. Six years of experience across product engineering and applied AI, with a habit of measuring quality before release.\n\nSKILLS\nPython, TypeScript, Node.js, Express, OpenAI API, Anthropic API, Chroma, Docker, AWS Lambda, GitHub Actions, Claude Code\n\nEXPERIENCE\nAI Engineer | Quillmark Insurance | Mar 2025 - Present\n- Built an underwriting assistant that reads broker submissions and drafts risk summaries, used by 140 underwriters across commercial lines.\n- Maintain an evaluation set of 300 reviewed submissions that is scored before each release, and log every answer so underwriters can flag problems.\n- Built the TypeScript and Express API for the assistant and use Chroma for retrieval over underwriting guidelines.\n- Deploy the service on AWS Lambda with GitHub Actions, keeping each release small and easy to roll back.\n- Meet the underwriting leads each week to review flagged answers and agree what to improve next.\n- Reduced the time underwriters spend on a first read of a submission by about 40 percent.\n\nSoftware Engineer | Thrennick Systems | Sep 2019 - Dec 2023\n- Built Node.js and Python services for a scheduling product used by clinics and salons.\n- Containerised the services with Docker and set up CI/CD pipelines for the team.\n- Reviewed code across the team and mentored two junior engineers through their first year.\n- Led the move to a shared component library that cut front-end bugs reported by customers.\n\nPROJECTS\n- Built a small open-source helper for writing evaluation sets in plain spreadsheets.\n\nEDUCATION\nB.S. Computer Engineering | Westbrook Institute of Technology | 2019\n",
+      "parsed": {
+        "summary": "Software engineer who builds LLM tools for insurance underwriters, after returning to work following a period of family caregiving. Six years of experience across product engineering and applied AI, with a habit of measuring quality before release.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "Node.js",
+          "Express",
+          "OpenAI API",
+          "Anthropic API",
+          "Chroma",
+          "Docker",
+          "AWS Lambda",
+          "GitHub Actions",
+          "Claude Code"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Quillmark Insurance",
+            "start": "2025-03",
+            "end": "present",
+            "bullets": [
+              "Built an underwriting assistant that reads broker submissions and drafts risk summaries, used by 140 underwriters across commercial lines.",
+              "Maintain an evaluation set of 300 reviewed submissions that is scored before each release, and log every answer so underwriters can flag problems.",
+              "Built the TypeScript and Express API for the assistant and use Chroma for retrieval over underwriting guidelines.",
+              "Deploy the service on AWS Lambda with GitHub Actions, keeping each release small and easy to roll back.",
+              "Meet the underwriting leads each week to review flagged answers and agree what to improve next.",
+              "Reduced the time underwriters spend on a first read of a submission by about 40 percent."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Thrennick Systems",
+            "start": "2019-09",
+            "end": "2023-12",
+            "bullets": [
+              "Built Node.js and Python services for a scheduling product used by clinics and salons.",
+              "Containerised the services with Docker and set up CI/CD pipelines for the team.",
+              "Reviewed code across the team and mentored two junior engineers through their first year.",
+              "Led the move to a shared component library that cut front-end bugs reported by customers."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a small open-source helper for writing evaluation sets in plain spreadsheets."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Engineering",
+            "school": "Westbrook Institute of Technology",
+            "year": "2019"
+          }
+        ],
+        "certifications": [],
+        "activities": []
+      }
+    },
+    "cover_letter": "I am applying for the Forward Deployed AI Engineer role because I enjoy building AI tools alongside the people who use them. Before my current role I took fourteen months away from work to care for a family member. I returned to engineering on an underwriting team, where I now build and run an assistant that 140 underwriters use. I meet them every week, and those conversations shape what I build next. I would welcome the chance to do the same with your clients.\nYou can reach me at +1 512 555 0107 or aisha.morgan@example.com.\nAisha Morgan",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/aisha-morgan-5593"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/aishamorgan56"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5005",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6005",
+    "submitted_on": "2026-11-05",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "7"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "4"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Owen Haddad\nJersey City, NJ | owen.haddad@example.com | +1 201 555 0154 | linkedin.com/in/owen-haddad-5493 | github.com/owenhaddad59\n\nSUMMARY\nConsultant who designs and delivers AI systems while embedded with enterprise client teams. Seven years of engineering, with the last four spent taking client AI projects from first workshop to production and handover.\n\nSKILLS\nPython, TypeScript, AWS Lambda, Step Functions, Bedrock, DynamoDB, Kendra, CDK, Ragas, CloudWatch, Cursor\n\nEXPERIENCE\nSenior Consultant, AI Engineering | Saltmarsh Consulting | Apr 2022 - Present\n- Delivered five client AI systems, including a contract-review assistant on Bedrock for a 3,000-person law firm and a Kendra search tool for a regional utility.\n- Built agentic intake workflows on Step Functions that route and summarise incoming requests for an insurance client.\n- Embedded with each client team, ran discovery workshops, owned delivery against agreed milestones, and handed systems over with runbooks and training.\n- Built a Ragas evaluation harness and CloudWatch dashboards for every engagement so clients could see quality and cost after handover.\n- Designed every system serverless on Lambda, Step Functions and CDK to match each client's operations team.\n- Wrote the firm's reusable RAG starter kit, now the starting point for new AI engagements.\n\nSoftware Engineer | Zelvory Payments | Jan 2019 - Mar 2022\n- Built Python payment-reconciliation services that match bank files to ledger entries every night.\n- Designed PostgreSQL schemas for reconciliation results and exception queues.\n- Set up CI/CD pipelines and took part in code reviews for the payments team.\n- Cut manual reconciliation work for the finance team by roughly half.\n\nPROJECTS\n- Gave an internal talk series on scoping AI projects with non-technical stakeholders.\n\nEDUCATION\nB.S. Mathematics | Pinecrest University | 2018\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n",
+      "parsed": {
+        "summary": "Consultant who designs and delivers AI systems while embedded with enterprise client teams. Seven years of engineering, with the last four spent taking client AI projects from first workshop to production and handover.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "AWS Lambda",
+          "Step Functions",
+          "Bedrock",
+          "DynamoDB",
+          "Kendra",
+          "CDK",
+          "Ragas",
+          "CloudWatch",
+          "Cursor"
+        ],
+        "experience": [
+          {
+            "title": "Senior Consultant, AI Engineering",
+            "employer": "Saltmarsh Consulting",
+            "start": "2022-04",
+            "end": "present",
+            "bullets": [
+              "Delivered five client AI systems, including a contract-review assistant on Bedrock for a 3,000-person law firm and a Kendra search tool for a regional utility.",
+              "Built agentic intake workflows on Step Functions that route and summarise incoming requests for an insurance client.",
+              "Embedded with each client team, ran discovery workshops, owned delivery against agreed milestones, and handed systems over with runbooks and training.",
+              "Built a Ragas evaluation harness and CloudWatch dashboards for every engagement so clients could see quality and cost after handover.",
+              "Designed every system serverless on Lambda, Step Functions and CDK to match each client's operations team.",
+              "Wrote the firm's reusable RAG starter kit, now the starting point for new AI engagements."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Zelvory Payments",
+            "start": "2019-01",
+            "end": "2022-03",
+            "bullets": [
+              "Built Python payment-reconciliation services that match bank files to ledger entries every night.",
+              "Designed PostgreSQL schemas for reconciliation results and exception queues.",
+              "Set up CI/CD pipelines and took part in code reviews for the payments team.",
+              "Cut manual reconciliation work for the finance team by roughly half."
+            ]
+          }
+        ],
+        "projects": [
+          "Gave an internal talk series on scoping AI projects with non-technical stakeholders."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Mathematics",
+            "school": "Pinecrest University",
+            "year": "2018"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/owen-haddad-5493"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/owenhaddad59"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5006",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6006",
+    "submitted_on": "2026-11-06",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "9"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Chloe Fischer\nRaleigh, NC | chloe.fischer@example.com | +1 919 555 0106 | linkedin.com/in/chloe-fischer-2452 | github.com/chloefischer66\n\nSUMMARY\nJava engineer bringing LLM features into a large insurer's claims platform. Nine years of building dependable Java services, with recent work adding AI to the systems adjusters use every day.\n\nSKILLS\nJava, Kotlin, Spring Boot, LangChain4j, Azure OpenAI, Elasticsearch, Kafka, Docker, OpenShift, Jenkins, Prometheus\n\nEXPERIENCE\nSenior Java Engineer | Brisklow Insurance | Oct 2021 - Present\n- Built a claims-assistant service in Spring Boot with LangChain4j and Azure OpenAI that summarizes claim files for 1,500 adjusters.\n- Built and maintained the claims APIs before moving onto the AI work, and still own their roadmap.\n- Set up offline evaluation on 500 labelled claims and online thumbs-up tracking, with Prometheus metrics for latency and usage.\n- Added Elasticsearch retrieval over policy documents and integrated with the policy system through Kafka events.\n- Deploy the services to OpenShift with Jenkins pipelines and blue-green releases.\n- Cut the average time adjusters spend reading a new claim file by about a quarter.\n\nJava Developer | Ashgrove Media | Aug 2017 - Sep 2021\n- Built Spring Boot content APIs for the publishing platform, backed by MySQL.\n- Wrote JUnit tests and raised coverage on the core content services above 80 percent.\n- Took part in code reviews and led two migrations to newer framework versions.\n- Worked with editors to design the content workflow states.\n\nPROJECTS\n- Contributed bug fixes to an open-source Java library for structured LLM output.\n\nEDUCATION\nB.Eng. Software Engineering | Calder State University | 2017\n\nCERTIFICATIONS\nOracle Certified Professional: Java SE Developer\n",
+      "parsed": {
+        "summary": "Java engineer bringing LLM features into a large insurer's claims platform. Nine years of building dependable Java services, with recent work adding AI to the systems adjusters use every day.",
+        "skills": [
+          "Java",
+          "Kotlin",
+          "Spring Boot",
+          "LangChain4j",
+          "Azure OpenAI",
+          "Elasticsearch",
+          "Kafka",
+          "Docker",
+          "OpenShift",
+          "Jenkins",
+          "Prometheus"
+        ],
+        "experience": [
+          {
+            "title": "Senior Java Engineer",
+            "employer": "Brisklow Insurance",
+            "start": "2021-10",
+            "end": "present",
+            "bullets": [
+              "Built a claims-assistant service in Spring Boot with LangChain4j and Azure OpenAI that summarizes claim files for 1,500 adjusters.",
+              "Built and maintained the claims APIs before moving onto the AI work, and still own their roadmap.",
+              "Set up offline evaluation on 500 labelled claims and online thumbs-up tracking, with Prometheus metrics for latency and usage.",
+              "Added Elasticsearch retrieval over policy documents and integrated with the policy system through Kafka events.",
+              "Deploy the services to OpenShift with Jenkins pipelines and blue-green releases.",
+              "Cut the average time adjusters spend reading a new claim file by about a quarter."
+            ]
+          },
+          {
+            "title": "Java Developer",
+            "employer": "Ashgrove Media",
+            "start": "2017-08",
+            "end": "2021-09",
+            "bullets": [
+              "Built Spring Boot content APIs for the publishing platform, backed by MySQL.",
+              "Wrote JUnit tests and raised coverage on the core content services above 80 percent.",
+              "Took part in code reviews and led two migrations to newer framework versions.",
+              "Worked with editors to design the content workflow states."
+            ]
+          }
+        ],
+        "projects": [
+          "Contributed bug fixes to an open-source Java library for structured LLM output."
+        ],
+        "education": [
+          {
+            "degree": "B.Eng. Software Engineering",
+            "school": "Calder State University",
+            "year": "2017"
+          }
+        ],
+        "certifications": [
+          "Oracle Certified Professional: Java SE Developer"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/chloe-fischer-2452"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/chloefischer66"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5007",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6007",
+    "submitted_on": "2026-11-06",
+    "source": "agency",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "5"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Mei Moreau\nJersey City, NJ | mei.moreau@example.com | +1 201 555 0181 | linkedin.com/in/mei-moreau-2271 | github.com/meimoreau93\n\nSUMMARY\nContract AI engineer delivering production agents and AI tools for growth-stage companies. Almost five years of contract engineering, working directly with the teams that use what I build.\n\nSKILLS\nPython, TypeScript, FastAPI, Next.js, OpenAI API, LangChain, Qdrant, Docker, Google Cloud Run, Vertex AI, Arize\n\nEXPERIENCE\nContract AI Engineer | Tessellate Labs | Jan 2025 - Present\n- Built a sales-research agent with LangChain and Qdrant that prepares account briefs for 250 account executives before calls.\n- Built the FastAPI service behind the agent and deploy it on Google Cloud Run.\n- Set up Arize evaluation dashboards and a regression test set that is checked before every deploy.\n- Worked with the sales operations lead to decide which sources the agent may use.\n- Reduced the time account executives spend preparing for calls by about half.\n\nContract Software Engineer | Juniper & Vale | Jun 2023 - Dec 2024\n- Built a Vertex AI document classifier that sorts incoming paperwork for a 40-person operations team.\n- Built a Next.js review tool where the team corrects classifications, which feed the next training round.\n- Worked directly with the operations lead on priorities and acceptance criteria.\n- Handed over the system with documentation and a short training session.\n\nContract Developer | Fernhill Studios | Jan 2022 - May 2023\n- Built TypeScript and Python web services for client booking and payments.\n- Set up CI pipelines and took part in code reviews.\n- Fixed performance problems that halved page load times on the busiest pages.\n\nEDUCATION\nB.S. Computer Science | Westbrook Institute of Technology | 2021\n\nCERTIFICATIONS\nGoogle Cloud Professional Machine Learning Engineer\n",
+      "parsed": {
+        "summary": "Contract AI engineer delivering production agents and AI tools for growth-stage companies. Almost five years of contract engineering, working directly with the teams that use what I build.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "Next.js",
+          "OpenAI API",
+          "LangChain",
+          "Qdrant",
+          "Docker",
+          "Google Cloud Run",
+          "Vertex AI",
+          "Arize"
+        ],
+        "experience": [
+          {
+            "title": "Contract AI Engineer",
+            "employer": "Tessellate Labs",
+            "start": "2025-01",
+            "end": "present",
+            "bullets": [
+              "Built a sales-research agent with LangChain and Qdrant that prepares account briefs for 250 account executives before calls.",
+              "Built the FastAPI service behind the agent and deploy it on Google Cloud Run.",
+              "Set up Arize evaluation dashboards and a regression test set that is checked before every deploy.",
+              "Worked with the sales operations lead to decide which sources the agent may use.",
+              "Reduced the time account executives spend preparing for calls by about half."
+            ]
+          },
+          {
+            "title": "Contract Software Engineer",
+            "employer": "Juniper & Vale",
+            "start": "2023-06",
+            "end": "2024-12",
+            "bullets": [
+              "Built a Vertex AI document classifier that sorts incoming paperwork for a 40-person operations team.",
+              "Built a Next.js review tool where the team corrects classifications, which feed the next training round.",
+              "Worked directly with the operations lead on priorities and acceptance criteria.",
+              "Handed over the system with documentation and a short training session."
+            ]
+          },
+          {
+            "title": "Contract Developer",
+            "employer": "Fernhill Studios",
+            "start": "2022-01",
+            "end": "2023-05",
+            "bullets": [
+              "Built TypeScript and Python web services for client booking and payments.",
+              "Set up CI pipelines and took part in code reviews.",
+              "Fixed performance problems that halved page load times on the busiest pages."
+            ]
+          }
+        ],
+        "projects": [],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Westbrook Institute of Technology",
+            "year": "2021"
+          }
+        ],
+        "certifications": [
+          "Google Cloud Professional Machine Learning Engineer"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/mei-moreau-2271"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/meimoreau93"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5008",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6008",
+    "submitted_on": "2026-11-07",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "3"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "1"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Sofia Novak\nDenver, CO | sofia.novak@example.com | +1 303 555 0110 | linkedin.com/in/sofia-novak-5527 | github.com/sofianovak33\n\nSUMMARY\nEngineer three years into their career, the last year on an AI platform team. Building practical internal tools and learning how to run LLM features responsibly.\n\nSKILLS\nPython, TypeScript, FastAPI, OpenAI API, LangChain, pgvector, Docker, GitHub Actions, AWS, Copilot\n\nEXPERIENCE\nSoftware Engineer II, AI Platform | Pebblebrook Software | Dec 2025 - Present\n- Built a LangChain agent that answers HR policy questions for 800 employees, with pgvector retrieval over the policy handbook.\n- Wrote an evaluation script of 150 graded questions that the team runs before each release.\n- Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.\n- Gathered requirements from the HR team and turned them into tickets for the next releases.\n- Use Copilot at work to write tests and boilerplate.\n- Fixed bugs in the HR assistant reported through the internal help channel.\n- Wrote onboarding notes for engineers joining the AI platform team.\n\nSoftware Engineer | Pebblebrook Software | Dec 2023 - Nov 2025\n- Built FastAPI endpoints for the HR product, such as time-off requests and approvals.\n- Wrote unit tests for new endpoints and fixed bugs reported by customers.\n- Took part in code reviews and joined the team's support rotation.\n- Wrote documentation for the public API used by customers.\n- Built a CSV import for employee records used during customer onboarding.\n- Paired with senior engineers on two database migrations.\n\nPROJECTS\n- Built a personal budgeting web app in Python and SQLite.\n- Volunteer as a mentor for a local coding club for teenagers.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2023\n",
+      "parsed": {
+        "summary": "Engineer three years into their career, the last year on an AI platform team. Building practical internal tools and learning how to run LLM features responsibly.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "OpenAI API",
+          "LangChain",
+          "pgvector",
+          "Docker",
+          "GitHub Actions",
+          "AWS",
+          "Copilot"
+        ],
+        "experience": [
+          {
+            "title": "Software Engineer II, AI Platform",
+            "employer": "Pebblebrook Software",
+            "start": "2025-12",
+            "end": "present",
+            "bullets": [
+              "Built a LangChain agent that answers HR policy questions for 800 employees, with pgvector retrieval over the policy handbook.",
+              "Wrote an evaluation script of 150 graded questions that the team runs before each release.",
+              "Built the FastAPI service in Docker and deploy it to AWS with GitHub Actions.",
+              "Gathered requirements from the HR team and turned them into tickets for the next releases.",
+              "Use Copilot at work to write tests and boilerplate.",
+              "Fixed bugs in the HR assistant reported through the internal help channel.",
+              "Wrote onboarding notes for engineers joining the AI platform team."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Pebblebrook Software",
+            "start": "2023-12",
+            "end": "2025-11",
+            "bullets": [
+              "Built FastAPI endpoints for the HR product, such as time-off requests and approvals.",
+              "Wrote unit tests for new endpoints and fixed bugs reported by customers.",
+              "Took part in code reviews and joined the team's support rotation.",
+              "Wrote documentation for the public API used by customers.",
+              "Built a CSV import for employee records used during customer onboarding.",
+              "Paired with senior engineers on two database migrations."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a personal budgeting web app in Python and SQLite.",
+          "Volunteer as a mentor for a local coding club for teenagers."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2023"
+          }
+        ],
+        "certifications": [],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/sofia-novak-5527"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/sofianovak33"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5009",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6009",
+    "submitted_on": "2026-11-07",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "4"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Daniel Okafor\nDenver, CO | daniel.okafor@example.com | +1 303 555 0185 | linkedin.com/in/daniel-okafor-1613 | github.com/danielokafor44\n\nSUMMARY\nMachine learning engineer building agentic systems for robotics operations. Six years of production experience, with a focus on agents that plan real work and on measuring how well they do it.\n\nSKILLS\nPython, PyTorch, FastAPI, LangGraph, Weaviate, Docker, Kubernetes, GCP, Vertex AI, MLflow\n\nEXPERIENCE\nSenior ML Engineer | Marlow Robotics | Feb 2021 - Present\n- Built LangGraph agents that plan maintenance for a fleet of 2,000 warehouse robots, scheduling repairs before failures stop picking.\n- Built Weaviate retrieval over maintenance manuals and past repair logs to ground every plan.\n- Set up offline evaluation on replayed fleet incidents and online evaluation of plan acceptance by technicians.\n- Run the agents on Kubernetes on GCP and track experiments and models in MLflow.\n- Cut unplanned robot downtime by 18 percent in the first year after launch.\n- Worked with site operations managers across four warehouses to roll out the planner.\n- Built the Python services that connect the planner to the fleet management system.\n- Led a reading group on agent evaluation for the wider engineering team.\n- Designed the data model for maintenance plans so technicians can accept, edit or reject each step.\n- Wrote the runbook the on-call team uses when the planner misbehaves.\n\nPROJECTS\n- Published an open-source simulator for testing maintenance-planning agents.\n- Mentor two graduate engineers through the company's early-career program.\n\nEDUCATION\nM.S. Computer Science | Pinecrest University | 2020\n\nCERTIFICATIONS\nGoogle Cloud Professional Cloud Architect\nCertified Kubernetes Application Developer (CKAD)\n",
+      "parsed": {
+        "summary": "Machine learning engineer building agentic systems for robotics operations. Six years of production experience, with a focus on agents that plan real work and on measuring how well they do it.",
+        "skills": [
+          "Python",
+          "PyTorch",
+          "FastAPI",
+          "LangGraph",
+          "Weaviate",
+          "Docker",
+          "Kubernetes",
+          "GCP",
+          "Vertex AI",
+          "MLflow"
+        ],
+        "experience": [
+          {
+            "title": "Senior ML Engineer",
+            "employer": "Marlow Robotics",
+            "start": "2021-02",
+            "end": "present",
+            "bullets": [
+              "Built LangGraph agents that plan maintenance for a fleet of 2,000 warehouse robots, scheduling repairs before failures stop picking.",
+              "Built Weaviate retrieval over maintenance manuals and past repair logs to ground every plan.",
+              "Set up offline evaluation on replayed fleet incidents and online evaluation of plan acceptance by technicians.",
+              "Run the agents on Kubernetes on GCP and track experiments and models in MLflow.",
+              "Cut unplanned robot downtime by 18 percent in the first year after launch.",
+              "Worked with site operations managers across four warehouses to roll out the planner.",
+              "Built the Python services that connect the planner to the fleet management system.",
+              "Led a reading group on agent evaluation for the wider engineering team.",
+              "Designed the data model for maintenance plans so technicians can accept, edit or reject each step.",
+              "Wrote the runbook the on-call team uses when the planner misbehaves."
+            ]
+          }
+        ],
+        "projects": [
+          "Published an open-source simulator for testing maintenance-planning agents.",
+          "Mentor two graduate engineers through the company's early-career program."
+        ],
+        "education": [
+          {
+            "degree": "M.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2020"
+          }
+        ],
+        "certifications": [
+          "Google Cloud Professional Cloud Architect",
+          "Certified Kubernetes Application Developer (CKAD)"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/daniel-okafor-1613"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/danielokafor44"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5010",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6010",
+    "submitted_on": "2026-11-08",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "4"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Marcus Osei\nJersey City, NJ | marcus.osei@example.com | +1 201 555 0185 | linkedin.com/in/marcus-osei-3127 | github.com/marcusosei49\n\nSUMMARY\nML engineer shipping search and recommendation systems at consumer scale. Six years of engineering, with the last four on semantic search and the services that serve it.\n\nSKILLS\nPython, Go, OpenAI API, LlamaIndex, Pinecone, Docker, Kubernetes, AWS, Datadog\n\nEXPERIENCE\nML Engineer | Ferrowick AI | May 2022 - Present\n- Built semantic search with LlamaIndex and Pinecone that serves 50,000 users across the product's help and catalog pages.\n- Built evaluation dashboards that track search relevance and click-through after every index change.\n- Wrote Go services that serve search results on Kubernetes on AWS, with Datadog monitoring.\n- Reduced zero-result searches by 35 percent by adding query rewriting.\n- Worked with product managers to define relevance targets for each release.\n- Built a feedback loop where support agents mark bad search results for review.\n- Wrote the indexing jobs that refresh product embeddings every night.\n- Mentored a new engineer through their first quarter on the team.\n\nSoftware Engineer | Glimmerfen Systems | Jul 2020 - Apr 2022\n- Built Python data services that prepare product data for search and analytics.\n- Wrote tests for data quality checks and maintained CI/CD pipelines.\n- Took part in code reviews and on-call for the data services.\n- Moved the data services from cron scripts to a managed scheduler.\n- Documented the data contracts shared with the analytics team.\n\nPROJECTS\n- Wrote a blog series on evaluating semantic search with small labelled sets.\n\nEDUCATION\nM.S. Data Science | Westbrook Institute of Technology | 2020\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n",
+      "parsed": {
+        "summary": "ML engineer shipping search and recommendation systems at consumer scale. Six years of engineering, with the last four on semantic search and the services that serve it.",
+        "skills": [
+          "Python",
+          "Go",
+          "OpenAI API",
+          "LlamaIndex",
+          "Pinecone",
+          "Docker",
+          "Kubernetes",
+          "AWS",
+          "Datadog"
+        ],
+        "experience": [
+          {
+            "title": "ML Engineer",
+            "employer": "Ferrowick AI",
+            "start": "2022-05",
+            "end": "present",
+            "bullets": [
+              "Built semantic search with LlamaIndex and Pinecone that serves 50,000 users across the product's help and catalog pages.",
+              "Built evaluation dashboards that track search relevance and click-through after every index change.",
+              "Wrote Go services that serve search results on Kubernetes on AWS, with Datadog monitoring.",
+              "Reduced zero-result searches by 35 percent by adding query rewriting.",
+              "Worked with product managers to define relevance targets for each release.",
+              "Built a feedback loop where support agents mark bad search results for review.",
+              "Wrote the indexing jobs that refresh product embeddings every night.",
+              "Mentored a new engineer through their first quarter on the team."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Glimmerfen Systems",
+            "start": "2020-07",
+            "end": "2022-04",
+            "bullets": [
+              "Built Python data services that prepare product data for search and analytics.",
+              "Wrote tests for data quality checks and maintained CI/CD pipelines.",
+              "Took part in code reviews and on-call for the data services.",
+              "Moved the data services from cron scripts to a managed scheduler.",
+              "Documented the data contracts shared with the analytics team."
+            ]
+          }
+        ],
+        "projects": [
+          "Wrote a blog series on evaluating semantic search with small labelled sets."
+        ],
+        "education": [
+          {
+            "degree": "M.S. Data Science",
+            "school": "Westbrook Institute of Technology",
+            "year": "2020"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/marcus-osei-3127"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/marcusosei49"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5011",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6011",
+    "submitted_on": "2026-11-08",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "2"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Kenji Mensah\nChicago, IL | kenji.mensah@example.com | +1 312 555 0116 | linkedin.com/in/kenji-mensah-1119 | github.com/kenjimensah81\n\nSUMMARY\nAI engineer two years into their career, building LLM tools for a media company. Enjoys turning messy content into something editors can search and reuse.\n\nSKILLS\nPython, TypeScript, FastAPI, OpenAI API, LangChain, Chroma, Docker, AWS, Cursor\n\nEXPERIENCE\nAI Engineer | Ashgrove Media | Dec 2024 - Present\n- Built a LangChain tool that tags video transcripts by topic, people and places for 60 editors.\n- Built Chroma retrieval so editors can search past footage by what was said.\n- Keep a small evaluation set of tagged transcripts and check new prompts against it.\n- Built the FastAPI service and deploy it on AWS in Docker.\n- Worked with the archive team to agree the list of tags.\n- Reduced the time editors spend finding archive clips by about a third.\n- Wrote internal documentation and ran two demos for the newsroom.\n- Use Cursor for day-to-day development.\n- Built a review screen where editors correct tags, which updates the evaluation set.\n- Reduced the cost of tagging a transcript by shortening prompts and caching results.\n- Fixed bugs reported by editors within the same week.\n- Wrote unit tests for the tagging service.\n\nPROJECTS\n- Built a podcast transcript search engine as a final-year university project.\n- Contributed documentation fixes to an open-source LLM framework.\n- Led a student team that built a campus events app in TypeScript.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2024\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner\n",
+      "parsed": {
+        "summary": "AI engineer two years into their career, building LLM tools for a media company. Enjoys turning messy content into something editors can search and reuse.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "OpenAI API",
+          "LangChain",
+          "Chroma",
+          "Docker",
+          "AWS",
+          "Cursor"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Ashgrove Media",
+            "start": "2024-12",
+            "end": "present",
+            "bullets": [
+              "Built a LangChain tool that tags video transcripts by topic, people and places for 60 editors.",
+              "Built Chroma retrieval so editors can search past footage by what was said.",
+              "Keep a small evaluation set of tagged transcripts and check new prompts against it.",
+              "Built the FastAPI service and deploy it on AWS in Docker.",
+              "Worked with the archive team to agree the list of tags.",
+              "Reduced the time editors spend finding archive clips by about a third.",
+              "Wrote internal documentation and ran two demos for the newsroom.",
+              "Use Cursor for day-to-day development.",
+              "Built a review screen where editors correct tags, which updates the evaluation set.",
+              "Reduced the cost of tagging a transcript by shortening prompts and caching results.",
+              "Fixed bugs reported by editors within the same week.",
+              "Wrote unit tests for the tagging service."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a podcast transcript search engine as a final-year university project.",
+          "Contributed documentation fixes to an open-source LLM framework.",
+          "Led a student team that built a campus events app in TypeScript."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2024"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Cloud Practitioner"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/kenji-mensah-1119"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/kenjimensah81"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5012",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6012",
+    "submitted_on": "2026-11-09",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "9"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "0"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Aisha Osei\nSan Jose, CA | aisha.osei@example.com | +1 408 555 0133 | linkedin.com/in/aisha-osei-1548 | github.com/aishaosei17\n\nSUMMARY\nBackend engineer who builds high-volume payment systems. Nine years of designing reliable services for money movement, with deep experience in event streaming and infrastructure as code.\n\nSKILLS\nJava, Go, Spring Boot, Kafka, PostgreSQL, Redis, Kubernetes, AWS, Terraform, Grafana\n\nEXPERIENCE\nSenior Backend Engineer | Zelvory Payments | Mar 2020 - Present\n- Designed Go and Java payment services that handle 4,000 transactions a second at peak.\n- Built event pipelines on Kafka and caching with Redis to keep authorisation latency under 50 ms.\n- Run the services on Kubernetes on AWS and manage the infrastructure with Terraform.\n- Built Grafana dashboards and alerts that the on-call team uses for every payment incident.\n- Led the design of idempotent payment retries that removed duplicate charges.\n- Mentor three engineers and lead the payments architecture review.\n- Wrote the incident review template the payments group still uses.\n- Built load tests that run before every major release.\n\nBackend Engineer | Ombrevale Software | Jun 2017 - Feb 2020\n- Built Spring Boot APIs for account management, backed by PostgreSQL.\n- Wrote unit and integration tests and maintained the team's CI/CD pipelines.\n- Reduced API error rates by half by reworking connection pooling.\n- Took part in code reviews and the on-call rotation.\n- Built a reporting service for account changes used by the compliance team.\n\nPROJECTS\n- Contribute to an open-source Go library for rate limiting.\n- Write occasional blog posts on payment system design.\n\nEDUCATION\nB.S. Computer Science | Pinecrest University | 2017\n\nCERTIFICATIONS\nCertified Kubernetes Administrator (CKA)\n",
+      "parsed": {
+        "summary": "Backend engineer who builds high-volume payment systems. Nine years of designing reliable services for money movement, with deep experience in event streaming and infrastructure as code.",
+        "skills": [
+          "Java",
+          "Go",
+          "Spring Boot",
+          "Kafka",
+          "PostgreSQL",
+          "Redis",
+          "Kubernetes",
+          "AWS",
+          "Terraform",
+          "Grafana"
+        ],
+        "experience": [
+          {
+            "title": "Senior Backend Engineer",
+            "employer": "Zelvory Payments",
+            "start": "2020-03",
+            "end": "present",
+            "bullets": [
+              "Designed Go and Java payment services that handle 4,000 transactions a second at peak.",
+              "Built event pipelines on Kafka and caching with Redis to keep authorisation latency under 50 ms.",
+              "Run the services on Kubernetes on AWS and manage the infrastructure with Terraform.",
+              "Built Grafana dashboards and alerts that the on-call team uses for every payment incident.",
+              "Led the design of idempotent payment retries that removed duplicate charges.",
+              "Mentor three engineers and lead the payments architecture review.",
+              "Wrote the incident review template the payments group still uses.",
+              "Built load tests that run before every major release."
+            ]
+          },
+          {
+            "title": "Backend Engineer",
+            "employer": "Ombrevale Software",
+            "start": "2017-06",
+            "end": "2020-02",
+            "bullets": [
+              "Built Spring Boot APIs for account management, backed by PostgreSQL.",
+              "Wrote unit and integration tests and maintained the team's CI/CD pipelines.",
+              "Reduced API error rates by half by reworking connection pooling.",
+              "Took part in code reviews and the on-call rotation.",
+              "Built a reporting service for account changes used by the compliance team."
+            ]
+          }
+        ],
+        "projects": [
+          "Contribute to an open-source Go library for rate limiting.",
+          "Write occasional blog posts on payment system design."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2017"
+          }
+        ],
+        "certifications": [
+          "Certified Kubernetes Administrator (CKA)"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/aisha-osei-1548"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/aishaosei17"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5013",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6013",
+    "submitted_on": "2026-11-09",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "0"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "0"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Maya Chen\nDenver, CO | maya.chen@example.com | +1 303 555 0154 | linkedin.com/in/maya-chen-3407 | github.com/mayachen41\n\nSUMMARY\nData analyst who builds dashboards and reports for retail operations. Turns sales data into clear answers for store managers and the finance team.\n\nSKILLS\nSQL, Python, pandas, Tableau, Excel, Looker\n\nEXPERIENCE\nData Analyst | Drovemark Retail | Jan 2021 - Present\n- Build Tableau and Looker dashboards on sales, stock and staffing data for 80 store managers.\n- Write SQL queries against the sales warehouse for weekly and monthly reporting.\n- Do ad hoc analysis in Python notebooks with pandas, such as promotion impact and seasonal trends.\n- Present findings to store managers and regional leads every month.\n- Reduced the time to produce the monthly sales pack from three days to one.\n- Train new analysts on the reporting standards.\n- Built a weekly stock alert report that store managers receive by email.\n- Defined the shared metric definitions used by finance and operations.\n- Cleaned and documented the main sales tables in the warehouse.\n\nJunior Analyst | Drovemark Retail | Jun 2019 - Dec 2020\n- Built Excel reports for the finance team on store costs and margins.\n- Wrote SQL queries to pull data for budget reviews.\n- Checked report figures against the ledger each month.\n- Prepared quarterly cost summaries for regional managers.\n- Answered ad hoc data requests from the finance team.\n\nPROJECTS\n- Completed an online course in data visualization.\n- Volunteer as treasurer for a community sports league, keeping its accounts in spreadsheets.\n\nEDUCATION\nB.A. Economics | Calder State University | 2019\n\nCERTIFICATIONS\nTableau Desktop Specialist\n",
+      "parsed": {
+        "summary": "Data analyst who builds dashboards and reports for retail operations. Turns sales data into clear answers for store managers and the finance team.",
+        "skills": [
+          "SQL",
+          "Python",
+          "pandas",
+          "Tableau",
+          "Excel",
+          "Looker"
+        ],
+        "experience": [
+          {
+            "title": "Data Analyst",
+            "employer": "Drovemark Retail",
+            "start": "2021-01",
+            "end": "present",
+            "bullets": [
+              "Build Tableau and Looker dashboards on sales, stock and staffing data for 80 store managers.",
+              "Write SQL queries against the sales warehouse for weekly and monthly reporting.",
+              "Do ad hoc analysis in Python notebooks with pandas, such as promotion impact and seasonal trends.",
+              "Present findings to store managers and regional leads every month.",
+              "Reduced the time to produce the monthly sales pack from three days to one.",
+              "Train new analysts on the reporting standards.",
+              "Built a weekly stock alert report that store managers receive by email.",
+              "Defined the shared metric definitions used by finance and operations.",
+              "Cleaned and documented the main sales tables in the warehouse."
+            ]
+          },
+          {
+            "title": "Junior Analyst",
+            "employer": "Drovemark Retail",
+            "start": "2019-06",
+            "end": "2020-12",
+            "bullets": [
+              "Built Excel reports for the finance team on store costs and margins.",
+              "Wrote SQL queries to pull data for budget reviews.",
+              "Checked report figures against the ledger each month.",
+              "Prepared quarterly cost summaries for regional managers.",
+              "Answered ad hoc data requests from the finance team."
+            ]
+          }
+        ],
+        "projects": [
+          "Completed an online course in data visualization.",
+          "Volunteer as treasurer for a community sports league, keeping its accounts in spreadsheets."
+        ],
+        "education": [
+          {
+            "degree": "B.A. Economics",
+            "school": "Calder State University",
+            "year": "2019"
+          }
+        ],
+        "certifications": [
+          "Tableau Desktop Specialist"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/maya-chen-3407"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/mayachen41"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5014",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6014",
+    "submitted_on": "2026-11-10",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "0"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "0"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Kenji Morgan\nAustin, TX | kenji.morgan@example.com | +1 512 555 0116 | linkedin.com/in/kenji-morgan-1317 | github.com/kenjimorgan74\n\nSUMMARY\nMotivated professional passionate about AI, digital transformation and enterprise innovation. Experienced in coordinating complex programs, keeping stakeholders aligned and driving outcomes across teams.\n\nSKILLS\nPython, Java, C#, Go, TypeScript, LLMs, RAG, LangGraph, multi-agent systems, MLOps, LLMOps, Kubernetes, Docker, AWS, Azure, GCP, Databricks, Snowflake, FastAPI, Spring Boot, evaluation, observability, guardrails, Claude Code, Cursor\n\nEXPERIENCE\nProject Coordinator | Pellucine Health | Apr 2021 - Present\n- Schedule meetings and workshops for an IT program with 30 team members across four departments.\n- Track project timelines and risks in shared spreadsheets and chase overdue actions.\n- Write weekly status updates for the program sponsor and department heads.\n- Organise the program's document library and meeting notes.\n- Coordinate vendor visits and book rooms and equipment for training sessions.\n- Helped plan the launch event for a new staff intranet.\n- Prepare slide decks for the monthly steering meeting.\n- Keep the program's contact lists and distribution lists up to date.\n\nOffice Administrator | Harborview Bank | Sep 2018 - Mar 2021\n- Managed office supplies and the budget for the branch office.\n- Handled onboarding paperwork for new staff and kept personnel files up to date.\n- Managed calendars and travel for three senior managers.\n- Answered phone and email enquiries and directed them to the right team.\n- Organised the office move to a new floor, including desk plans and supplies.\n- Set up the visitor sign-in process for the branch.\n\nPROJECTS\n- Completed an online introduction to artificial intelligence for business.\n\nEDUCATION\nB.A. Communications | Pinecrest University | 2018\n\nCERTIFICATIONS\nCertified Associate in Project Management (CAPM)\n",
+      "parsed": {
+        "summary": "Motivated professional passionate about AI, digital transformation and enterprise innovation. Experienced in coordinating complex programs, keeping stakeholders aligned and driving outcomes across teams.",
+        "skills": [
+          "Python",
+          "Java",
+          "C#",
+          "Go",
+          "TypeScript",
+          "LLMs",
+          "RAG",
+          "LangGraph",
+          "multi-agent systems",
+          "MLOps",
+          "LLMOps",
+          "Kubernetes",
+          "Docker",
+          "AWS",
+          "Azure",
+          "GCP",
+          "Databricks",
+          "Snowflake",
+          "FastAPI",
+          "Spring Boot",
+          "evaluation",
+          "observability",
+          "guardrails",
+          "Claude Code",
+          "Cursor"
+        ],
+        "experience": [
+          {
+            "title": "Project Coordinator",
+            "employer": "Pellucine Health",
+            "start": "2021-04",
+            "end": "present",
+            "bullets": [
+              "Schedule meetings and workshops for an IT program with 30 team members across four departments.",
+              "Track project timelines and risks in shared spreadsheets and chase overdue actions.",
+              "Write weekly status updates for the program sponsor and department heads.",
+              "Organise the program's document library and meeting notes.",
+              "Coordinate vendor visits and book rooms and equipment for training sessions.",
+              "Helped plan the launch event for a new staff intranet.",
+              "Prepare slide decks for the monthly steering meeting.",
+              "Keep the program's contact lists and distribution lists up to date."
+            ]
+          },
+          {
+            "title": "Office Administrator",
+            "employer": "Harborview Bank",
+            "start": "2018-09",
+            "end": "2021-03",
+            "bullets": [
+              "Managed office supplies and the budget for the branch office.",
+              "Handled onboarding paperwork for new staff and kept personnel files up to date.",
+              "Managed calendars and travel for three senior managers.",
+              "Answered phone and email enquiries and directed them to the right team.",
+              "Organised the office move to a new floor, including desk plans and supplies.",
+              "Set up the visitor sign-in process for the branch."
+            ]
+          }
+        ],
+        "projects": [
+          "Completed an online introduction to artificial intelligence for business."
+        ],
+        "education": [
+          {
+            "degree": "B.A. Communications",
+            "school": "Pinecrest University",
+            "year": "2018"
+          }
+        ],
+        "certifications": [
+          "Certified Associate in Project Management (CAPM)"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/kenji-morgan-1317"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/kenjimorgan74"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5015",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6015",
+    "submitted_on": "2026-11-10",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "7"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "0"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Noah Kim\nBoston, MA | noah.kim@example.com | +1 617 555 0123 | linkedin.com/in/noah-kim-8720 | github.com/noahkim14\n\nSUMMARY\nBackend engineer with seven years building web services, now moving into AI through hackathons, courses and side projects. Strong in Python, databases and dependable background processing.\n\nSKILLS\nPython, Django, PostgreSQL, Celery, Docker, AWS, OpenAI API, LangChain, Hugging Face\n\nEXPERIENCE\nSoftware Engineer | Thrennick Systems | Feb 2019 - Present\n- Built Django and PostgreSQL services for a scheduling product used by thousands of small businesses.\n- Built Celery background jobs for reminders, billing and data exports.\n- Run the services in Docker on AWS and improved deployment scripts for the team.\n- Wrote tests for new features and took part in code review.\n- Reduced database load by a third by fixing slow queries and adding indexes.\n- Mentored two interns on the backend codebase.\n- Joined the on-call rotation for the scheduling services.\n- Built the CSV and spreadsheet exports customers use for payroll.\n- Upgraded the services to newer Django versions twice without downtime.\n- Wrote the team's guide to background job retries.\n\nPROJECTS\n- Won a company hackathon with a LangChain demo that answers questions about the product's help pages. The demo was never released.\n- Completed two online LLM courses and built notebook projects for prompt design and retrieval.\n- Experimenting with Hugging Face models on a personal laptop.\n- Built a personal finance tracker in Django as a weekend project.\n\nEDUCATION\nB.S. Computer Science | Westbrook Institute of Technology | 2018\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n",
+      "parsed": {
+        "summary": "Backend engineer with seven years building web services, now moving into AI through hackathons, courses and side projects. Strong in Python, databases and dependable background processing.",
+        "skills": [
+          "Python",
+          "Django",
+          "PostgreSQL",
+          "Celery",
+          "Docker",
+          "AWS",
+          "OpenAI API",
+          "LangChain",
+          "Hugging Face"
+        ],
+        "experience": [
+          {
+            "title": "Software Engineer",
+            "employer": "Thrennick Systems",
+            "start": "2019-02",
+            "end": "present",
+            "bullets": [
+              "Built Django and PostgreSQL services for a scheduling product used by thousands of small businesses.",
+              "Built Celery background jobs for reminders, billing and data exports.",
+              "Run the services in Docker on AWS and improved deployment scripts for the team.",
+              "Wrote tests for new features and took part in code review.",
+              "Reduced database load by a third by fixing slow queries and adding indexes.",
+              "Mentored two interns on the backend codebase.",
+              "Joined the on-call rotation for the scheduling services.",
+              "Built the CSV and spreadsheet exports customers use for payroll.",
+              "Upgraded the services to newer Django versions twice without downtime.",
+              "Wrote the team's guide to background job retries."
+            ]
+          }
+        ],
+        "projects": [
+          "Won a company hackathon with a LangChain demo that answers questions about the product's help pages. The demo was never released.",
+          "Completed two online LLM courses and built notebook projects for prompt design and retrieval.",
+          "Experimenting with Hugging Face models on a personal laptop.",
+          "Built a personal finance tracker in Django as a weekend project."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Westbrook Institute of Technology",
+            "year": "2018"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/noah-kim-8720"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/noahkim14"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5016",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6016",
+    "submitted_on": "2026-11-11",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "4"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Daniel Iyer\nAtlanta, GA | daniel.iyer@example.com | +1 404 555 0117 | linkedin.com/in/daniel-iyer-2417 | github.com/danieliyer39\n\nSUMMARY\nML engineer who ships LLM features quickly for customers. Six years of engineering, with recent work turning meeting recordings into concise summaries.\n\nSKILLS\nPython, FastAPI, OpenAI API, Docker, AWS ECS, PostgreSQL, GitHub Actions\n\nEXPERIENCE\nML Engineer | Glimmerfen Systems | Sep 2022 - Present\n- Shipped an OpenAI-based meeting summarizer to 3,000 customers, turning recordings into short summaries and action items.\n- Built the FastAPI service behind the summarizer and run it on AWS ECS in Docker.\n- Set up GitHub Actions pipelines that build and deploy the service several times a week.\n- Wrote the prompts that shape the summary format and the action-item lists.\n- Worked with the product manager to plan new summary formats for sales calls.\n- Moved the summarizer from a prototype to a paid feature in four months.\n- Rewrote the summary templates for sales, support and engineering meetings.\n- Cut the cost per summary by a third by shortening prompts.\n- Added support for summaries in Spanish and French.\n\nSoftware Engineer | Fernhill Studios | Jan 2020 - Aug 2022\n- Built Python web services for a video editing product, backed by PostgreSQL.\n- Built upload and file-processing services for user projects.\n- Took part in code reviews with the backend team.\n- Built project sharing links for user projects.\n- Moved file storage to a new bucket layout with no downtime.\n\nPROJECTS\n- Built a personal app that turns voice notes into to-do lists.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2019\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n",
+      "parsed": {
+        "summary": "ML engineer who ships LLM features quickly for customers. Six years of engineering, with recent work turning meeting recordings into concise summaries.",
+        "skills": [
+          "Python",
+          "FastAPI",
+          "OpenAI API",
+          "Docker",
+          "AWS ECS",
+          "PostgreSQL",
+          "GitHub Actions"
+        ],
+        "experience": [
+          {
+            "title": "ML Engineer",
+            "employer": "Glimmerfen Systems",
+            "start": "2022-09",
+            "end": "present",
+            "bullets": [
+              "Shipped an OpenAI-based meeting summarizer to 3,000 customers, turning recordings into short summaries and action items.",
+              "Built the FastAPI service behind the summarizer and run it on AWS ECS in Docker.",
+              "Set up GitHub Actions pipelines that build and deploy the service several times a week.",
+              "Wrote the prompts that shape the summary format and the action-item lists.",
+              "Worked with the product manager to plan new summary formats for sales calls.",
+              "Moved the summarizer from a prototype to a paid feature in four months.",
+              "Rewrote the summary templates for sales, support and engineering meetings.",
+              "Cut the cost per summary by a third by shortening prompts.",
+              "Added support for summaries in Spanish and French."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Fernhill Studios",
+            "start": "2020-01",
+            "end": "2022-08",
+            "bullets": [
+              "Built Python web services for a video editing product, backed by PostgreSQL.",
+              "Built upload and file-processing services for user projects.",
+              "Took part in code reviews with the backend team.",
+              "Built project sharing links for user projects.",
+              "Moved file storage to a new bucket layout with no downtime."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a personal app that turns voice notes into to-do lists."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2019"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/daniel-iyer-2417"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/danieliyer39"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5017",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6017",
+    "submitted_on": "2026-11-11",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "3"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Sofia Becker\nSeattle, WA | sofia.becker@example.com | +1 206 555 0178 | linkedin.com/in/sofia-becker-4793 | github.com/sofiabecker12\n\nSUMMARY\nDeveloper at a small software company, now working on its internal chatbot. Enjoys making everyday questions easier for colleagues to answer.\n\nSKILLS\nPython, PHP, OpenAI API, MySQL\n\nEXPERIENCE\nAI Developer | Wrenfield Software | Oct 2024 - Present\n- Built an internal Python chatbot on the OpenAI API that answers questions about company policies, used by the company's 45 employees.\n- Keep a list of 40 test questions and check the chatbot's answers by hand before each change.\n- Wrote the prompts and the policy summaries the chatbot draws on.\n- Update the policy summaries when the handbook changes.\n- Answer colleagues' questions when the chatbot cannot.\n- Added answers about the holiday, expenses and remote work policies.\n- Wrote a short guide for colleagues on how to ask the chatbot questions.\n- Fixed wrong answers reported by colleagues by editing the policy summaries.\n\nJunior Developer | Wrenfield Software | Apr 2023 - Sep 2024\n- Fixed bugs in the company's PHP and MySQL website.\n- Improved page load times on the product pages.\n- Fixed accessibility issues in the website's forms.\n- Updated content on the marketing pages each week.\n- Moved old blog posts onto the new website layout.\n- Fixed broken links across the help pages.\n- Added image compression to speed up the product gallery.\n\nPROJECTS\n- Run a personal blog built in PHP.\n- Completed an introductory online course on large language models.\n- Volunteer to maintain a website for a local animal shelter.\n\nEDUCATION\nB.S. Computer Science | Westbrook Institute of Technology | 2023\n",
+      "parsed": {
+        "summary": "Developer at a small software company, now working on its internal chatbot. Enjoys making everyday questions easier for colleagues to answer.",
+        "skills": [
+          "Python",
+          "PHP",
+          "OpenAI API",
+          "MySQL"
+        ],
+        "experience": [
+          {
+            "title": "AI Developer",
+            "employer": "Wrenfield Software",
+            "start": "2024-10",
+            "end": "present",
+            "bullets": [
+              "Built an internal Python chatbot on the OpenAI API that answers questions about company policies, used by the company's 45 employees.",
+              "Keep a list of 40 test questions and check the chatbot's answers by hand before each change.",
+              "Wrote the prompts and the policy summaries the chatbot draws on.",
+              "Update the policy summaries when the handbook changes.",
+              "Answer colleagues' questions when the chatbot cannot.",
+              "Added answers about the holiday, expenses and remote work policies.",
+              "Wrote a short guide for colleagues on how to ask the chatbot questions.",
+              "Fixed wrong answers reported by colleagues by editing the policy summaries."
+            ]
+          },
+          {
+            "title": "Junior Developer",
+            "employer": "Wrenfield Software",
+            "start": "2023-04",
+            "end": "2024-09",
+            "bullets": [
+              "Fixed bugs in the company's PHP and MySQL website.",
+              "Improved page load times on the product pages.",
+              "Fixed accessibility issues in the website's forms.",
+              "Updated content on the marketing pages each week.",
+              "Moved old blog posts onto the new website layout.",
+              "Fixed broken links across the help pages.",
+              "Added image compression to speed up the product gallery."
+            ]
+          }
+        ],
+        "projects": [
+          "Run a personal blog built in PHP.",
+          "Completed an introductory online course on large language models.",
+          "Volunteer to maintain a website for a local animal shelter."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Westbrook Institute of Technology",
+            "year": "2023"
+          }
+        ],
+        "certifications": [],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/sofia-becker-4793"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/sofiabecker12"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5018",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6018",
+    "submitted_on": "2026-11-12",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "8"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Hannah Nguyen\nNew York, NY | hannah.nguyen@example.com | +1 212 555 0133 | linkedin.com/in/hannah-nguyen-7485 | github.com/hannahnguyen83\n\nSUMMARY\nEngineer with AI and platform experience, building services on Kubernetes and LLM agents for operational support. Works across backend, platform and applied AI.\n\nSKILLS\nPython, TypeScript, FastAPI, OpenAI API, LangGraph, Docker, Kubernetes, Azure, Langfuse\n\nEXPERIENCE\nSoftware Engineer | Ombrevale Software | Jan 2021 - Present\n- Build Python and TypeScript services for the analytics product.\n- Run the services on Kubernetes on Azure and maintain the Helm charts.\n- Write tests and maintain CI/CD pipelines for the team.\n- Took part in code reviews and the on-call rotation.\n- Reduced cloud costs by a fifth by right-sizing workloads.\n- Built the team's shared logging library used by six services.\n- Wrote the runbook for database failover.\n\nSenior AI Engineer | Marlow Robotics | Jun 2022 - Mar 2024\n- Built LangGraph agents that help support staff diagnose robot fleet issues.\n- Added Langfuse tracing to every agent run and built an evaluation set from past tickets.\n- Worked with support leads to decide which issues the agents should handle.\n- Reduced the time to first diagnosis on fleet tickets by about 30 percent.\n- Built the Python services that connect the agents to the ticketing system.\n- Wrote the escalation rules for when an agent hands a ticket to a person.\n- Presented results to the support leadership team each month.\n\nPROJECTS\n- Maintain a small open-source plugin for Kubernetes cost reports.\n- Mentor junior engineers through an online community.\n\nEDUCATION\nB.S. Computer Science | Pinecrest University | 2020\n",
+      "parsed": {
+        "summary": "Engineer with AI and platform experience, building services on Kubernetes and LLM agents for operational support. Works across backend, platform and applied AI.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "OpenAI API",
+          "LangGraph",
+          "Docker",
+          "Kubernetes",
+          "Azure",
+          "Langfuse"
+        ],
+        "experience": [
+          {
+            "title": "Software Engineer",
+            "employer": "Ombrevale Software",
+            "start": "2021-01",
+            "end": "present",
+            "bullets": [
+              "Build Python and TypeScript services for the analytics product.",
+              "Run the services on Kubernetes on Azure and maintain the Helm charts.",
+              "Write tests and maintain CI/CD pipelines for the team.",
+              "Took part in code reviews and the on-call rotation.",
+              "Reduced cloud costs by a fifth by right-sizing workloads.",
+              "Built the team's shared logging library used by six services.",
+              "Wrote the runbook for database failover."
+            ]
+          },
+          {
+            "title": "Senior AI Engineer",
+            "employer": "Marlow Robotics",
+            "start": "2022-06",
+            "end": "2024-03",
+            "bullets": [
+              "Built LangGraph agents that help support staff diagnose robot fleet issues.",
+              "Added Langfuse tracing to every agent run and built an evaluation set from past tickets.",
+              "Worked with support leads to decide which issues the agents should handle.",
+              "Reduced the time to first diagnosis on fleet tickets by about 30 percent.",
+              "Built the Python services that connect the agents to the ticketing system.",
+              "Wrote the escalation rules for when an agent hands a ticket to a person.",
+              "Presented results to the support leadership team each month."
+            ]
+          }
+        ],
+        "projects": [
+          "Maintain a small open-source plugin for Kubernetes cost reports.",
+          "Mentor junior engineers through an online community."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2020"
+          }
+        ],
+        "certifications": [],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/hannah-nguyen-7485"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/hannahnguyen83"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5019",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6019",
+    "submitted_on": "2026-11-12",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "7"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Elena Haddad\nAtlanta, GA | elena.haddad@example.com | +1 404 555 0128 | linkedin.com/in/elena-haddad-5697 | github.com/elenahaddad43\n\nSUMMARY\nEngineering leader building AI platforms for internal product teams. Combines hands-on engineering in Go and Python with ownership of shared AI infrastructure.\n\nSKILLS\nPython, Go, Bedrock, LangChain, OpenSearch, Kubernetes, AWS, Ragas\n\nEXPERIENCE\nHead of AI Platform | Tessellate Labs\n- Led the AI platform that product teams use to build LLM features.\n- Built Bedrock and LangChain services with OpenSearch retrieval as shared building blocks.\n- Set up Ragas evaluations that every team runs before shipping an AI feature.\n- Run the platform on Kubernetes on AWS and lead a team of four engineers.\n- Worked with product leads to plan which capabilities the platform offers next.\n- Set usage and cost limits for each product team on the platform.\n- Wrote the platform's onboarding guide for new teams.\n- Hired and mentored the platform team's engineers.\n\nSoftware Engineer | Ashgrove Media | Jan 2018 - Dec 2022\n- Built Go and Python services for the media streaming product.\n- Ran the services on Kubernetes and improved the deployment pipeline.\n- Wrote tests and maintained CI/CD pipelines.\n- Took part in code reviews and mentored new hires.\n- Built the video transcoding job scheduler.\n- Reduced streaming start-up time by tuning caching.\n- Led the move from virtual machines to containers.\n\nPROJECTS\n- Speak at local meetups about running shared AI platforms.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2017\n\nCERTIFICATIONS\nAWS Certified Solutions Architect - Professional\n",
+      "parsed": {
+        "summary": "Engineering leader building AI platforms for internal product teams. Combines hands-on engineering in Go and Python with ownership of shared AI infrastructure.",
+        "skills": [
+          "Python",
+          "Go",
+          "Bedrock",
+          "LangChain",
+          "OpenSearch",
+          "Kubernetes",
+          "AWS",
+          "Ragas"
+        ],
+        "experience": [
+          {
+            "title": "Head of AI Platform",
+            "employer": "Tessellate Labs",
+            "start": null,
+            "end": null,
+            "bullets": [
+              "Led the AI platform that product teams use to build LLM features.",
+              "Built Bedrock and LangChain services with OpenSearch retrieval as shared building blocks.",
+              "Set up Ragas evaluations that every team runs before shipping an AI feature.",
+              "Run the platform on Kubernetes on AWS and lead a team of four engineers.",
+              "Worked with product leads to plan which capabilities the platform offers next.",
+              "Set usage and cost limits for each product team on the platform.",
+              "Wrote the platform's onboarding guide for new teams.",
+              "Hired and mentored the platform team's engineers."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Ashgrove Media",
+            "start": "2018-01",
+            "end": "2022-12",
+            "bullets": [
+              "Built Go and Python services for the media streaming product.",
+              "Ran the services on Kubernetes and improved the deployment pipeline.",
+              "Wrote tests and maintained CI/CD pipelines.",
+              "Took part in code reviews and mentored new hires.",
+              "Built the video transcoding job scheduler.",
+              "Reduced streaming start-up time by tuning caching.",
+              "Led the move from virtual machines to containers."
+            ]
+          }
+        ],
+        "projects": [
+          "Speak at local meetups about running shared AI platforms."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2017"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Solutions Architect - Professional"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/elena-haddad-5697"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/elenahaddad43"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5020",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6020",
+    "submitted_on": "2026-11-13",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": ""
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Sofia Haddad\nSan Jose, CA | sofia.haddad@example.com | +1 408 555 0171 | linkedin.com/in/sofia-haddad-7855 | github.com/sofiahaddad42\n\nSUMMARY\nAI engineer building agents for customer operations at scale. Six years of engineering, with three spent shipping agentic systems that service teams use every day.\n\nSKILLS\nPython, TypeScript, FastAPI, OpenAI API, LangGraph, Qdrant, Docker, Kubernetes, GCP, Langfuse\n\nEXPERIENCE\nAI Engineer | Ferrowick AI | Aug 2023 - Present\n- Built LangGraph customer-service agents with Qdrant retrieval, used by 1,200 service agents to resolve customer requests.\n- Set up offline evaluations on replayed conversations and Langfuse tracing for every agent run.\n- Built the FastAPI services behind the agents and run them on Kubernetes on GCP.\n- Worked with client operations leads to plan rollouts and new request types.\n- Reduced average handling time by 22 percent across the first two clients.\n- Built escalation logic that hands difficult requests to a person with a full summary.\n- Wrote the tool definitions the agents use to look up orders and refunds.\n- Mentored two engineers who joined the agents team.\n\nSoftware Engineer | Glimmerfen Systems | Sep 2020 - Jul 2023\n- Built TypeScript and Python APIs for the logistics dashboard.\n- Wrote tests and maintained CI/CD pipelines.\n- Took part in code reviews and on-call.\n- Built a shipment tracking widget used by the largest customers.\n- Improved dashboard load time by a third.\n\nPROJECTS\n- Wrote an internal guide on designing tools for LLM agents.\n\nEDUCATION\nB.S. Computer Science | Westbrook Institute of Technology | 2020\n\nCERTIFICATIONS\nGoogle Cloud Professional Cloud Developer\nCertified Kubernetes Application Developer (CKAD)\n",
+      "parsed": {
+        "summary": "AI engineer building agents for customer operations at scale. Six years of engineering, with three spent shipping agentic systems that service teams use every day.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "OpenAI API",
+          "LangGraph",
+          "Qdrant",
+          "Docker",
+          "Kubernetes",
+          "GCP",
+          "Langfuse"
+        ],
+        "experience": [
+          {
+            "title": "AI Engineer",
+            "employer": "Ferrowick AI",
+            "start": "2023-08",
+            "end": "present",
+            "bullets": [
+              "Built LangGraph customer-service agents with Qdrant retrieval, used by 1,200 service agents to resolve customer requests.",
+              "Set up offline evaluations on replayed conversations and Langfuse tracing for every agent run.",
+              "Built the FastAPI services behind the agents and run them on Kubernetes on GCP.",
+              "Worked with client operations leads to plan rollouts and new request types.",
+              "Reduced average handling time by 22 percent across the first two clients.",
+              "Built escalation logic that hands difficult requests to a person with a full summary.",
+              "Wrote the tool definitions the agents use to look up orders and refunds.",
+              "Mentored two engineers who joined the agents team."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Glimmerfen Systems",
+            "start": "2020-09",
+            "end": "2023-07",
+            "bullets": [
+              "Built TypeScript and Python APIs for the logistics dashboard.",
+              "Wrote tests and maintained CI/CD pipelines.",
+              "Took part in code reviews and on-call.",
+              "Built a shipment tracking widget used by the largest customers.",
+              "Improved dashboard load time by a third."
+            ]
+          }
+        ],
+        "projects": [
+          "Wrote an internal guide on designing tools for LLM agents."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Westbrook Institute of Technology",
+            "year": "2020"
+          }
+        ],
+        "certifications": [
+          "Google Cloud Professional Cloud Developer",
+          "Certified Kubernetes Application Developer (CKAD)"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/sofia-haddad-7855"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/sofiahaddad42"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5021",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6021",
+    "submitted_on": "2026-11-13",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "4"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Marcus Becker\nJersey City, NJ | marcus.becker@example.com | +1 201 555 0147 | linkedin.com/in/marcus-becker-5716 | github.com/marcusbecker83\n\nSUMMARY\nVisionary AI executive who led enterprise-wide AI transformation and directed AI strategy for Fortune 500 clients. Passionate about building the future of intelligent enterprises.\n\nSKILLS\nPython, OpenAI API, LangChain, Vercel, Supabase\n\nEXPERIENCE\nChief AI Officer | Karphyfox AI (3-person startup) | Jun 2025 - Present\n- Led enterprise-wide AI transformation and directed AI strategy for Fortune 500 clients.\n- Set the company's vision for generative AI and agentic systems.\n- Built a LangChain chatbot hosted on Vercel with Supabase that has hundreds of beta users.\n- Represent the company at startup events and investor meetings.\n- Define the product roadmap and hiring plan for the founding team.\n- Pitched the company's AI vision to more than fifty potential partners.\n- Wrote the company's AI principles and published them on the website.\n- Manage the company's social media and newsletter.\n- Recruited the first two team members.\n\nSoftware Engineering Intern | Ashgrove Media | Jun 2024 - Aug 2024\n- Fixed front-end bugs on the publishing website.\n- Updated page layouts for the summer product launch.\n- Joined team stand-ups and sprint reviews.\n- Wrote small CSS fixes for the mobile layout.\n- Shadowed senior engineers during code reviews.\n\nPROJECTS\n- Built a personal AI writing assistant during a weekend hackathon.\n- Hosted a student club meetup on generative AI.\n- Built a personal website with a chatbot that answers questions about my experience.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2025\n",
+      "parsed": {
+        "summary": "Visionary AI executive who led enterprise-wide AI transformation and directed AI strategy for Fortune 500 clients. Passionate about building the future of intelligent enterprises.",
+        "skills": [
+          "Python",
+          "OpenAI API",
+          "LangChain",
+          "Vercel",
+          "Supabase"
+        ],
+        "experience": [
+          {
+            "title": "Chief AI Officer",
+            "employer": "Karphyfox AI (3-person startup)",
+            "start": "2025-06",
+            "end": "present",
+            "bullets": [
+              "Led enterprise-wide AI transformation and directed AI strategy for Fortune 500 clients.",
+              "Set the company's vision for generative AI and agentic systems.",
+              "Built a LangChain chatbot hosted on Vercel with Supabase that has hundreds of beta users.",
+              "Represent the company at startup events and investor meetings.",
+              "Define the product roadmap and hiring plan for the founding team.",
+              "Pitched the company's AI vision to more than fifty potential partners.",
+              "Wrote the company's AI principles and published them on the website.",
+              "Manage the company's social media and newsletter.",
+              "Recruited the first two team members."
+            ]
+          },
+          {
+            "title": "Software Engineering Intern",
+            "employer": "Ashgrove Media",
+            "start": "2024-06",
+            "end": "2024-08",
+            "bullets": [
+              "Fixed front-end bugs on the publishing website.",
+              "Updated page layouts for the summer product launch.",
+              "Joined team stand-ups and sprint reviews.",
+              "Wrote small CSS fixes for the mobile layout.",
+              "Shadowed senior engineers during code reviews."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a personal AI writing assistant during a weekend hackathon.",
+          "Hosted a student club meetup on generative AI.",
+          "Built a personal website with a chatbot that answers questions about my experience."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2025"
+          }
+        ],
+        "certifications": [],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/marcus-becker-5716"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/marcusbecker83"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5022",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6022",
+    "submitted_on": "2026-11-14",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "6"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "3"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Daniel Romero\nBoston, MA | daniel.romero@example.com | +1 617 555 0119 | linkedin.com/in/daniel-romero-5634 | github.com/danielromero35\n�UM��RY A� engi�eer �� a� en�e���ise s��tware �o�pany, �uilding agents �ha� r�a� users depend on. Experience� �cros� Java ���v�ces, LLM �ppl�ca�ions �nd �valuation.\nSK�LL� �ython, �a�a, S�ri�g Boo�, Be�r��k, Lang��a��, K�ber�e�es, �WS, �rize\nEX�ERI�N�E AI ��gineer | Thr���ic� Systems | M�� ��23 - Present\n- - �uil� Se� La��G��ph up agent� �r��� �n ��a�u��i�ns Bed��c� and t��t tra�ing ��t�mate �o� ��h�d��i�g �ve�y ��que�ts agen� for �el�ase. 2,�0� u��rs.\n- - Bu�l� �or��d Spri�g with Boo� �usto�e� servi��� s�c�e�s th�t �an�g�rs connect to �he ��i�rit�s� �gents new t� ��en� the ��ills. sc�ed�ling �latform, r�nni�� on Kub�rn�te�.\n- - ��du�e� Bui�t man�a� es�alation s��e���i�� �ules ��rk fo� for r��uest� c��t��e�� ��e by a�ents ab��� ca�not 40 co�plete. �er��nt.\n- - W�o�e Mentor�d the a to�l ne� int�rf�ces e�g����r t�e �n �ge��s the use agents �o ���m. �ead �alendar�.\n�oftw��e - En�ine�r B��l� | J�va ��brevale ��rv�ces S�ft���e f�r | the Ju� ��l��ng 2�20 p�oduct. - �pr �0��\n- - Wr��e ��ok tests part and in m�i�tai�ed code CI/CD r�views p�peline�. a�� on-�all.\n- - Improve� Move� �he bil�ing �e�iabi�ity rep���s of to nig�tly a b��ling �ew jobs. rep��t�ng s�rvi�e.\n- - �rot� Joi��d docum�ntati�n t�e �or i�c�dent the ��v��w bill��� r�tati�n. A�I�.\nP�OJECTS - C�n�r�b�t�d ��ampl�s to a� open-source agen� fr�mework.\n- EDU�ATI�N �p�ak �t a loca� �av� user gr��� a��ut �LM servi�e�.\n�.S. CE�T�FI���IONS C��put�r Sci�nc� | �in��rest Un�v�rs�ty | 20�0\n�WS Cert��i�d D��e���er - A�s��ia�e\n",
+      "parsed": {
+        "summary": "",
+        "skills": [],
+        "experience": [],
+        "projects": [],
+        "education": [],
+        "certifications": [],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/daniel-romero-5634"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/danielromero35"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5023",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6023",
+    "submitted_on": "2026-11-14",
+    "source": "job_board",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "7"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "1"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Aisha Abara\nNew York, NY | aisha.abara@example.com | +1 212 555 0125 | linkedin.com/in/aisha-abara-5504 | github.com/aishaabara64\n\nSUMMARY\nEngineer moving between AI and solutions roles, comfortable with both building products and showing them to customers. Experienced in search, TypeScript and Python services.\n\nSKILLS\nPython, TypeScript, OpenAI API, LlamaIndex, Pinecone, Docker, AWS, Datadog\n\nEXPERIENCE\nSolutions Engineer | Copperline Logistics | 2026 - Present\n- Run pre-sales demos of the logistics platform for prospective customers.\n- Lead technical discovery calls and write solution proposals.\n- Answer security and integration questionnaires during sales cycles.\n- Work with the product team to pass on customer feedback.\n- Built demo environments tailored to each prospect's data.\n- Trained the sales team on the platform's integrations.\n\nAI Engineer | Ferrowick AI | 2025 - 2026\n- Built a LlamaIndex and Pinecone search feature used by 5,000 users to find documents.\n- Built an evaluation set of real queries and checked relevance before each release.\n- Set up Datadog monitoring for search latency and errors.\n- Worked with the product manager on ranking changes.\n- Added filters by document type and date range to the search feature.\n\nSoftware Engineer | Glimmerfen Systems | 2019 - 2025\n- Built TypeScript and Python services for the analytics product.\n- Ran the services in Docker on AWS.\n- Wrote tests and took part in code reviews.\n- Improved report generation speed for the largest customers.\n- Built the export service for scheduled reports.\n\nPROJECTS\n- Built a small demo app that shows semantic search over shipping documents.\n\nEDUCATION\nB.S. Computer Science | Westbrook Institute of Technology | 2019\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner\n",
+      "parsed": {
+        "summary": "Engineer moving between AI and solutions roles, comfortable with both building products and showing them to customers. Experienced in search, TypeScript and Python services.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "OpenAI API",
+          "LlamaIndex",
+          "Pinecone",
+          "Docker",
+          "AWS",
+          "Datadog"
+        ],
+        "experience": [
+          {
+            "title": "Solutions Engineer",
+            "employer": "Copperline Logistics",
+            "start": "2026",
+            "end": "present",
+            "bullets": [
+              "Run pre-sales demos of the logistics platform for prospective customers.",
+              "Lead technical discovery calls and write solution proposals.",
+              "Answer security and integration questionnaires during sales cycles.",
+              "Work with the product team to pass on customer feedback.",
+              "Built demo environments tailored to each prospect's data.",
+              "Trained the sales team on the platform's integrations."
+            ]
+          },
+          {
+            "title": "AI Engineer",
+            "employer": "Ferrowick AI",
+            "start": "2025",
+            "end": "2026",
+            "bullets": [
+              "Built a LlamaIndex and Pinecone search feature used by 5,000 users to find documents.",
+              "Built an evaluation set of real queries and checked relevance before each release.",
+              "Set up Datadog monitoring for search latency and errors.",
+              "Worked with the product manager on ranking changes.",
+              "Added filters by document type and date range to the search feature."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Glimmerfen Systems",
+            "start": "2019",
+            "end": "2025",
+            "bullets": [
+              "Built TypeScript and Python services for the analytics product.",
+              "Ran the services in Docker on AWS.",
+              "Wrote tests and took part in code reviews.",
+              "Improved report generation speed for the largest customers.",
+              "Built the export service for scheduled reports."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a small demo app that shows semantic search over shipping documents."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Westbrook Institute of Technology",
+            "year": "2019"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Cloud Practitioner"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/aisha-abara-5504"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/aishaabara64"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5024",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6024",
+    "submitted_on": "2026-11-15",
+    "source": "careers_site",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "5"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "2"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Kwame Tanaka\nAtlanta, GA | kwame.tanaka@example.com | +1 404 555 0198 | linkedin.com/in/kwame-tanaka-1830 | github.com/kwametanaka73\n\nSUMMARY\nSoftware engineer building LLM features for a media company. Five years of experience, moving from backend services into tools that help editors write and publish faster.\n\nSKILLS\nPython, FastAPI, OpenAI API, LangChain, Chroma, Docker, AWS, GitHub Actions\n\nEXPERIENCE\nSoftware Engineer | Ashgrove Media | Jun 2021 - Present\n- Built an LLM headline-suggestion tool with LangChain and Chroma, used by 200 editors to draft and test headlines.\n- Keep an evaluation set of past headlines that editors review, and check each prompt change against it.\n- Built the FastAPI services for the publishing platform before moving onto AI features.\n- Run the services in Docker on AWS with GitHub Actions pipelines.\n- Worked with the newsroom leads to decide where suggestions appear in the editor.\n- Increased click-through on suggested headlines by about 8 percent.\n- Added a feedback button so editors can rate each suggestion.\n- Built the publishing API that sends articles to the website and apps.\n- Reduced publishing errors by adding validation before articles go live.\n- Wrote unit tests for the publishing services.\n- Mentored two junior engineers on the platform team.\n- Wrote the newsroom guide to using headline suggestions.\n\nPROJECTS\n- Built a personal reading list app that summarises saved articles.\n- Maintain a small open-source library for parsing article metadata.\n\nEDUCATION\nB.S. Computer Science | Calder State University | 2021\n\nCERTIFICATIONS\nAWS Certified Developer - Associate\n",
+      "parsed": {
+        "summary": "Software engineer building LLM features for a media company. Five years of experience, moving from backend services into tools that help editors write and publish faster.",
+        "skills": [
+          "Python",
+          "FastAPI",
+          "OpenAI API",
+          "LangChain",
+          "Chroma",
+          "Docker",
+          "AWS",
+          "GitHub Actions"
+        ],
+        "experience": [
+          {
+            "title": "Software Engineer",
+            "employer": "Ashgrove Media",
+            "start": "2021-06",
+            "end": "present",
+            "bullets": [
+              "Built an LLM headline-suggestion tool with LangChain and Chroma, used by 200 editors to draft and test headlines.",
+              "Keep an evaluation set of past headlines that editors review, and check each prompt change against it.",
+              "Built the FastAPI services for the publishing platform before moving onto AI features.",
+              "Run the services in Docker on AWS with GitHub Actions pipelines.",
+              "Worked with the newsroom leads to decide where suggestions appear in the editor.",
+              "Increased click-through on suggested headlines by about 8 percent.",
+              "Added a feedback button so editors can rate each suggestion.",
+              "Built the publishing API that sends articles to the website and apps.",
+              "Reduced publishing errors by adding validation before articles go live.",
+              "Wrote unit tests for the publishing services.",
+              "Mentored two junior engineers on the platform team.",
+              "Wrote the newsroom guide to using headline suggestions."
+            ]
+          }
+        ],
+        "projects": [
+          "Built a personal reading list app that summarises saved articles.",
+          "Maintain a small open-source library for parsing article metadata."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Calder State University",
+            "year": "2021"
+          }
+        ],
+        "certifications": [
+          "AWS Certified Developer - Associate"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/kwame-tanaka-1830"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/kwametanaka73"
+      }
+    ]
+  },
+  {
+    "application_id": "APP-5025",
+    "requisition_id": "REQ-7001",
+    "candidate_id": "CAN-6025",
+    "submitted_on": "2026-11-15",
+    "source": "referral",
+    "status": "open",
+    "screening_answers": [
+      {
+        "question_id": "SQ1",
+        "answer": "yes"
+      },
+      {
+        "question_id": "SQ2",
+        "answer": "no"
+      },
+      {
+        "question_id": "SQ3",
+        "answer": "8"
+      },
+      {
+        "question_id": "SQ4",
+        "answer": "4"
+      }
+    ],
+    "resume": {
+      "file_name": "resume.txt",
+      "text": "Mei Brennan\nJersey City, NJ | mei.brennan@example.com | +1 201 555 0197 | linkedin.com/in/mei-brennan-1632 | github.com/meibrennan73\n\nSUMMARY\nAI engineer who builds multi-agent systems for regulated enterprises. Eight years of engineering, with four leading AI systems that bank staff and regulators both depend on.\n\nSKILLS\nPython, TypeScript, Go, FastAPI, LangGraph, MCP, Weaviate, Neo4j, Kubernetes, Helm, AWS, Azure, Snowflake, Langfuse, Claude Code\n\nEXPERIENCE\nLead AI Engineer | Harborview Bank | Nov 2022 - Present\n- Built multi-agent loan-document workflows with LangGraph and MCP tools that serve 6,000 bank staff.\n- Combined Weaviate vector search and Neo4j knowledge graph retrieval to ground answers in policy and customer records.\n- Built offline and online evaluations with a release gate, plus Langfuse tracing, guardrails and audit logs that regulators review.\n- Built Go and FastAPI services on Kubernetes with Helm across AWS and Azure, integrated with Snowflake.\n- Embedded with the lending and compliance teams to scope each workflow and own it through delivery.\n- Open-sourced the team's evaluation toolkit, now used by other banks.\n- Reduced loan document review time by 45 percent.\n\nSoftware Engineer | Brisklow Insurance | Sep 2018 - Oct 2022\n- Built Python and TypeScript services for the policy administration system.\n- Built Kafka integrations between policy and billing systems.\n- Wrote tests, maintained CI/CD pipelines and took part in code reviews.\n- Led the move of two services to containers.\n\nPROJECTS\n- Speak regularly about evaluating agents in regulated industries.\n\nEDUCATION\nB.S. Computer Science | Pinecrest University | 2018\n\nCERTIFICATIONS\nCertified Kubernetes Application Developer (CKAD)\n",
+      "parsed": {
+        "summary": "AI engineer who builds multi-agent systems for regulated enterprises. Eight years of engineering, with four leading AI systems that bank staff and regulators both depend on.",
+        "skills": [
+          "Python",
+          "TypeScript",
+          "Go",
+          "FastAPI",
+          "LangGraph",
+          "MCP",
+          "Weaviate",
+          "Neo4j",
+          "Kubernetes",
+          "Helm",
+          "AWS",
+          "Azure",
+          "Snowflake",
+          "Langfuse",
+          "Claude Code"
+        ],
+        "experience": [
+          {
+            "title": "Lead AI Engineer",
+            "employer": "Harborview Bank",
+            "start": "2022-11",
+            "end": "present",
+            "bullets": [
+              "Built multi-agent loan-document workflows with LangGraph and MCP tools that serve 6,000 bank staff.",
+              "Combined Weaviate vector search and Neo4j knowledge graph retrieval to ground answers in policy and customer records.",
+              "Built offline and online evaluations with a release gate, plus Langfuse tracing, guardrails and audit logs that regulators review.",
+              "Built Go and FastAPI services on Kubernetes with Helm across AWS and Azure, integrated with Snowflake.",
+              "Embedded with the lending and compliance teams to scope each workflow and own it through delivery.",
+              "Open-sourced the team's evaluation toolkit, now used by other banks.",
+              "Reduced loan document review time by 45 percent."
+            ]
+          },
+          {
+            "title": "Software Engineer",
+            "employer": "Brisklow Insurance",
+            "start": "2018-09",
+            "end": "2022-10",
+            "bullets": [
+              "Built Python and TypeScript services for the policy administration system.",
+              "Built Kafka integrations between policy and billing systems.",
+              "Wrote tests, maintained CI/CD pipelines and took part in code reviews.",
+              "Led the move of two services to containers."
+            ]
+          }
+        ],
+        "projects": [
+          "Speak regularly about evaluating agents in regulated industries."
+        ],
+        "education": [
+          {
+            "degree": "B.S. Computer Science",
+            "school": "Pinecrest University",
+            "year": "2018"
+          }
+        ],
+        "certifications": [
+          "Certified Kubernetes Application Developer (CKAD)"
+        ],
+        "activities": []
+      }
+    },
+    "cover_letter": "",
+    "links": [
+      {
+        "type": "linkedin",
+        "url": "https://linkedin.com/in/mei-brennan-1632"
+      },
+      {
+        "type": "github",
+        "url": "https://github.com/meibrennan73"
+      }
+    ]
+  }
+]

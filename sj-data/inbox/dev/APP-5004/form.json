@@ -1,0 +1,26 @@
+{
+  "application_id": "APP-5004",
+  "requisition_id": "REQ-7001",
+  "candidate_id": "CAN-6004",
+  "submitted_on": "2026-11-05",
+  "source": "careers_site",
+  "screening_answers": [
+    {
+      "question_id": "SQ1",
+      "answer": "yes"
+    },
+    {
+      "question_id": "SQ2",
+      "answer": "no"
+    },
+    {
+      "question_id": "SQ3",
+      "answer": "6"
+    },
+    {
+      "question_id": "SQ4",
+      "answer": "2"
+    }
+  ],
+  "cover_letter": "I am applying for the Forward Deployed AI Engineer role because I enjoy building AI tools alongside the people who use them. Before my current role I took fourteen months away from work to care for a family member. I returned to engineering on an underwriting team, where I now build and run an assistant that 140 underwriters use. I meet them every week, and those conversations shape what I build next. I would welcome the chance to do the same with your clients.\nYou can reach me at +1 512 555 0107 or aisha.morgan@example.com.\nAisha Morgan"
+}

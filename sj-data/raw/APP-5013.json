@@ -1,0 +1,35 @@
+{
+  "summary": "Data analyst who builds dashboards and reports for retail operations. Turns sales data into clear answers for store managers and the finance team.",
+  "roles": [
+    {
+      "bullets": [
+        "Build Tableau and Looker dashboards on sales, stock and staffing data for 80 store managers.",
+        "Write SQL queries against the sales warehouse for weekly and monthly reporting.",
+        "Do ad hoc analysis in Python notebooks with pandas, such as promotion impact and seasonal trends.",
+        "Present findings to store managers and regional leads every month.",
+        "Reduced the time to produce the monthly sales pack from three days to one.",
+        "Train new analysts on the reporting standards.",
+        "Built a weekly stock alert report that store managers receive by email.",
+        "Defined the shared metric definitions used by finance and operations.",
+        "Cleaned and documented the main sales tables in the warehouse."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Excel reports for the finance team on store costs and margins.",
+        "Wrote SQL queries to pull data for budget reviews.",
+        "Checked report figures against the ledger each month.",
+        "Prepared quarterly cost summaries for regional managers.",
+        "Answered ad hoc data requests from the finance team."
+      ]
+    }
+  ],
+  "projects": [
+    "Completed an online course in data visualization.",
+    "Volunteer as treasurer for a community sports league, keeping its accounts in spreadsheets."
+  ],
+  "certifications": [
+    "Tableau Desktop Specialist"
+  ],
+  "cover_letter": ""
+}

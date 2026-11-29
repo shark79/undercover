@@ -1,0 +1,35 @@
+Marcus Osei
+Jersey City, NJ | marcus.osei@example.com | +1 201 555 0185 | linkedin.com/in/marcus-osei-3127 | github.com/marcusosei49
+
+SUMMARY
+ML engineer shipping search and recommendation systems at consumer scale. Six years of engineering, with the last four on semantic search and the services that serve it.
+
+SKILLS
+Python, Go, OpenAI API, LlamaIndex, Pinecone, Docker, Kubernetes, AWS, Datadog
+
+EXPERIENCE
+ML Engineer | Ferrowick AI | May 2022 - Present
+- Built semantic search with LlamaIndex and Pinecone that serves 50,000 users across the product's help and catalog pages.
+- Built evaluation dashboards that track search relevance and click-through after every index change.
+- Wrote Go services that serve search results on Kubernetes on AWS, with Datadog monitoring.
+- Reduced zero-result searches by 35 percent by adding query rewriting.
+- Worked with product managers to define relevance targets for each release.
+- Built a feedback loop where support agents mark bad search results for review.
+- Wrote the indexing jobs that refresh product embeddings every night.
+- Mentored a new engineer through their first quarter on the team.
+
+Software Engineer | Glimmerfen Systems | Jul 2020 - Apr 2022
+- Built Python data services that prepare product data for search and analytics.
+- Wrote tests for data quality checks and maintained CI/CD pipelines.
+- Took part in code reviews and on-call for the data services.
+- Moved the data services from cron scripts to a managed scheduler.
+- Documented the data contracts shared with the analytics team.
+
+PROJECTS
+- Wrote a blog series on evaluating semantic search with small labelled sets.
+
+EDUCATION
+M.S. Data Science | Westbrook Institute of Technology | 2020
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

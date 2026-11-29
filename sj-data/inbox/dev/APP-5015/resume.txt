@@ -1,0 +1,33 @@
+Noah Kim
+Boston, MA | noah.kim@example.com | +1 617 555 0123 | linkedin.com/in/noah-kim-8720 | github.com/noahkim14
+
+SUMMARY
+Backend engineer with seven years building web services, now moving into AI through hackathons, courses and side projects. Strong in Python, databases and dependable background processing.
+
+SKILLS
+Python, Django, PostgreSQL, Celery, Docker, AWS, OpenAI API, LangChain, Hugging Face
+
+EXPERIENCE
+Software Engineer | Thrennick Systems | Feb 2019 - Present
+- Built Django and PostgreSQL services for a scheduling product used by thousands of small businesses.
+- Built Celery background jobs for reminders, billing and data exports.
+- Run the services in Docker on AWS and improved deployment scripts for the team.
+- Wrote tests for new features and took part in code review.
+- Reduced database load by a third by fixing slow queries and adding indexes.
+- Mentored two interns on the backend codebase.
+- Joined the on-call rotation for the scheduling services.
+- Built the CSV and spreadsheet exports customers use for payroll.
+- Upgraded the services to newer Django versions twice without downtime.
+- Wrote the team's guide to background job retries.
+
+PROJECTS
+- Won a company hackathon with a LangChain demo that answers questions about the product's help pages. The demo was never released.
+- Completed two online LLM courses and built notebook projects for prompt design and retrieval.
+- Experimenting with Hugging Face models on a personal laptop.
+- Built a personal finance tracker in Django as a weekend project.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2018
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

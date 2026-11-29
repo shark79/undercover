@@ -1,0 +1,29 @@
+Aisha Morgan
+Austin, TX | aisha.morgan@example.com | +1 512 555 0107 | linkedin.com/in/aisha-morgan-5593 | github.com/aishamorgan56
+
+SUMMARY
+Software engineer who builds LLM tools for insurance underwriters, after returning to work following a period of family caregiving. Six years of experience across product engineering and applied AI, with a habit of measuring quality before release.
+
+SKILLS
+Python, TypeScript, Node.js, Express, OpenAI API, Anthropic API, Chroma, Docker, AWS Lambda, GitHub Actions, Claude Code
+
+EXPERIENCE
+AI Engineer | Quillmark Insurance | Mar 2025 - Present
+- Built an underwriting assistant that reads broker submissions and drafts risk summaries, used by 140 underwriters across commercial lines.
+- Maintain an evaluation set of 300 reviewed submissions that is scored before each release, and log every answer so underwriters can flag problems.
+- Built the TypeScript and Express API for the assistant and use Chroma for retrieval over underwriting guidelines.
+- Deploy the service on AWS Lambda with GitHub Actions, keeping each release small and easy to roll back.
+- Meet the underwriting leads each week to review flagged answers and agree what to improve next.
+- Reduced the time underwriters spend on a first read of a submission by about 40 percent.
+
+Software Engineer | Thrennick Systems | Sep 2019 - Dec 2023
+- Built Node.js and Python services for a scheduling product used by clinics and salons.
+- Containerised the services with Docker and set up CI/CD pipelines for the team.
+- Reviewed code across the team and mentored two junior engineers through their first year.
+- Led the move to a shared component library that cut front-end bugs reported by customers.
+
+PROJECTS
+- Built a small open-source helper for writing evaluation sets in plain spreadsheets.
+
+EDUCATION
+B.S. Computer Engineering | Westbrook Institute of Technology | 2019

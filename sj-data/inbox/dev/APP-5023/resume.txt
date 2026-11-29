@@ -1,0 +1,40 @@
+Aisha Abara
+New York, NY | aisha.abara@example.com | +1 212 555 0125 | linkedin.com/in/aisha-abara-5504 | github.com/aishaabara64
+
+SUMMARY
+Engineer moving between AI and solutions roles, comfortable with both building products and showing them to customers. Experienced in search, TypeScript and Python services.
+
+SKILLS
+Python, TypeScript, OpenAI API, LlamaIndex, Pinecone, Docker, AWS, Datadog
+
+EXPERIENCE
+Solutions Engineer | Copperline Logistics | 2026 - Present
+- Run pre-sales demos of the logistics platform for prospective customers.
+- Lead technical discovery calls and write solution proposals.
+- Answer security and integration questionnaires during sales cycles.
+- Work with the product team to pass on customer feedback.
+- Built demo environments tailored to each prospect's data.
+- Trained the sales team on the platform's integrations.
+
+AI Engineer | Ferrowick AI | 2025 - 2026
+- Built a LlamaIndex and Pinecone search feature used by 5,000 users to find documents.
+- Built an evaluation set of real queries and checked relevance before each release.
+- Set up Datadog monitoring for search latency and errors.
+- Worked with the product manager on ranking changes.
+- Added filters by document type and date range to the search feature.
+
+Software Engineer | Glimmerfen Systems | 2019 - 2025
+- Built TypeScript and Python services for the analytics product.
+- Ran the services in Docker on AWS.
+- Wrote tests and took part in code reviews.
+- Improved report generation speed for the largest customers.
+- Built the export service for scheduled reports.
+
+PROJECTS
+- Built a small demo app that shows semantic search over shipping documents.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2019
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

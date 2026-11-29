@@ -1,0 +1,33 @@
+Ines Ferreira
+Boston, MA | ines.ferreira@example.com | +1 617 555 0178 | linkedin.com/in/ines-ferreira-4517 | github.com/inesferreira74
+
+SUMMARY
+AI engineer with seven years of production software experience who designs, ships and owns LLM applications for enterprise users. Comfortable leading discovery with client teams, setting up evaluation before launch, and running the systems long after release.
+
+SKILLS
+Python, TypeScript, Java, FastAPI, LangGraph, AWS Bedrock, OpenSearch, Docker, Kubernetes (EKS), GitHub Actions, Langfuse, Snowflake, Claude Code
+
+EXPERIENCE
+Senior Software Engineer, AI | Quorvane Analytics | Mar 2023 - Present
+- Built and own a retrieval-augmented support copilot on AWS Bedrock, using LangGraph agents and OpenSearch vector search, now used by 4,000 support agents across 3 enterprise clients.
+- Designed an offline evaluation suite of 1,200 graded questions that gates every release, and added online feedback scoring so answer quality is tracked after launch.
+- Added Langfuse tracing across every agent step and PII guardrails on inputs and outputs, cutting investigation time for bad answers from days to under an hour.
+- Built the FastAPI services behind the copilot and run them on EKS, with GitHub Actions pipelines for tests, image builds and staged rollouts.
+- Integrated the copilot with Salesforce case data and Snowflake usage tables so answers reflect each customer's account history.
+- Ran discovery workshops with client support leads to scope new intents, and wrote the rollout plans each client signed off.
+- Use Claude Code daily, and built an internal evaluation library that three other teams adopted for their own LLM features.
+
+Software Engineer | Ombrevale Software | Jun 2019 - Feb 2023
+- Built Java and Python REST services for the billing platform, handling 20 million requests a day with p99 latency under 200 ms.
+- Moved the invoicing services into Docker and Jenkins CI, reducing deployment time from a day to about twenty minutes.
+- Reviewed code for a team of six engineers and joined the on-call rotation for billing incidents.
+- Wrote integration tests for payment edge cases that caught four production bugs before release.
+
+PROJECTS
+- Maintain a small open-source command-line tool that turns Langfuse traces into evaluation datasets.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2019
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Associate

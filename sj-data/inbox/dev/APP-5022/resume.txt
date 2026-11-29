@@ -1,0 +1,17 @@
+Daniel Romero
+Boston, MA | daniel.romero@example.com | +1 617 555 0119 | linkedin.com/in/daniel-romero-5634 | github.com/danielromero35
+�UM��RY A� engi�eer �� a� en�e���ise s��tware �o�pany, �uilding agents �ha� r�a� users depend on. Experience� �cros� Java ���v�ces, LLM �ppl�ca�ions �nd �valuation.
+SK�LL� �ython, �a�a, S�ri�g Boo�, Be�r��k, Lang��a��, K�ber�e�es, �WS, �rize
+EX�ERI�N�E AI ��gineer | Thr���ic� Systems | M�� ��23 - Present
+- - �uil� Se� La��G��ph up agent� �r��� �n ��a�u��i�ns Bed��c� and t��t tra�ing ��t�mate �o� ��h�d��i�g �ve�y ��que�ts agen� for �el�ase. 2,�0� u��rs.
+- - Bu�l� �or��d Spri�g with Boo� �usto�e� servi��� s�c�e�s th�t �an�g�rs connect to �he ��i�rit�s� �gents new t� ��en� the ��ills. sc�ed�ling �latform, r�nni�� on Kub�rn�te�.
+- - ��du�e� Bui�t man�a� es�alation s��e���i�� �ules ��rk fo� for r��uest� c��t��e�� ��e by a�ents ab��� ca�not 40 co�plete. �er��nt.
+- - W�o�e Mentor�d the a to�l ne� int�rf�ces e�g����r t�e �n �ge��s the use agents �o ���m. �ead �alendar�.
+�oftw��e - En�ine�r B��l� | J�va ��brevale ��rv�ces S�ft���e f�r | the Ju� ��l��ng 2�20 p�oduct. - �pr �0��
+- - Wr��e ��ok tests part and in m�i�tai�ed code CI/CD r�views p�peline�. a�� on-�all.
+- - Improve� Move� �he bil�ing �e�iabi�ity rep���s of to nig�tly a b��ling �ew jobs. rep��t�ng s�rvi�e.
+- - �rot� Joi��d docum�ntati�n t�e �or i�c�dent the ��v��w bill��� r�tati�n. A�I�.
+P�OJECTS - C�n�r�b�t�d ��ampl�s to a� open-source agen� fr�mework.
+- EDU�ATI�N �p�ak �t a loca� �av� user gr��� a��ut �LM servi�e�.
+�.S. CE�T�FI���IONS C��put�r Sci�nc� | �in��rest Un�v�rs�ty | 20�0
+�WS Cert��i�d D��e���er - A�s��ia�e

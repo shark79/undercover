@@ -1,0 +1,33 @@
+Mei Brennan
+Jersey City, NJ | mei.brennan@example.com | +1 201 555 0197 | linkedin.com/in/mei-brennan-1632 | github.com/meibrennan73
+
+SUMMARY
+AI engineer who builds multi-agent systems for regulated enterprises. Eight years of engineering, with four leading AI systems that bank staff and regulators both depend on.
+
+SKILLS
+Python, TypeScript, Go, FastAPI, LangGraph, MCP, Weaviate, Neo4j, Kubernetes, Helm, AWS, Azure, Snowflake, Langfuse, Claude Code
+
+EXPERIENCE
+Lead AI Engineer | Harborview Bank | Nov 2022 - Present
+- Built multi-agent loan-document workflows with LangGraph and MCP tools that serve 6,000 bank staff.
+- Combined Weaviate vector search and Neo4j knowledge graph retrieval to ground answers in policy and customer records.
+- Built offline and online evaluations with a release gate, plus Langfuse tracing, guardrails and audit logs that regulators review.
+- Built Go and FastAPI services on Kubernetes with Helm across AWS and Azure, integrated with Snowflake.
+- Embedded with the lending and compliance teams to scope each workflow and own it through delivery.
+- Open-sourced the team's evaluation toolkit, now used by other banks.
+- Reduced loan document review time by 45 percent.
+
+Software Engineer | Brisklow Insurance | Sep 2018 - Oct 2022
+- Built Python and TypeScript services for the policy administration system.
+- Built Kafka integrations between policy and billing systems.
+- Wrote tests, maintained CI/CD pipelines and took part in code reviews.
+- Led the move of two services to containers.
+
+PROJECTS
+- Speak regularly about evaluating agents in regulated industries.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2018
+
+CERTIFICATIONS
+Certified Kubernetes Application Developer (CKAD)

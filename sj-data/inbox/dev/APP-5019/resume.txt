@@ -1,0 +1,37 @@
+Elena Haddad
+Atlanta, GA | elena.haddad@example.com | +1 404 555 0128 | linkedin.com/in/elena-haddad-5697 | github.com/elenahaddad43
+
+SUMMARY
+Engineering leader building AI platforms for internal product teams. Combines hands-on engineering in Go and Python with ownership of shared AI infrastructure.
+
+SKILLS
+Python, Go, Bedrock, LangChain, OpenSearch, Kubernetes, AWS, Ragas
+
+EXPERIENCE
+Head of AI Platform | Tessellate Labs
+- Led the AI platform that product teams use to build LLM features.
+- Built Bedrock and LangChain services with OpenSearch retrieval as shared building blocks.
+- Set up Ragas evaluations that every team runs before shipping an AI feature.
+- Run the platform on Kubernetes on AWS and lead a team of four engineers.
+- Worked with product leads to plan which capabilities the platform offers next.
+- Set usage and cost limits for each product team on the platform.
+- Wrote the platform's onboarding guide for new teams.
+- Hired and mentored the platform team's engineers.
+
+Software Engineer | Ashgrove Media | Jan 2018 - Dec 2022
+- Built Go and Python services for the media streaming product.
+- Ran the services on Kubernetes and improved the deployment pipeline.
+- Wrote tests and maintained CI/CD pipelines.
+- Took part in code reviews and mentored new hires.
+- Built the video transcoding job scheduler.
+- Reduced streaming start-up time by tuning caching.
+- Led the move from virtual machines to containers.
+
+PROJECTS
+- Speak at local meetups about running shared AI platforms.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 2017
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Professional

@@ -1,0 +1,31 @@
+{
+  "summary": "AI engineer with seven years of production software experience who designs, ships and owns LLM applications for enterprise users. Comfortable leading discovery with client teams, setting up evaluation before launch, and running the systems long after release.",
+  "roles": [
+    {
+      "bullets": [
+        "Built and own a retrieval-augmented support copilot on AWS Bedrock, using LangGraph agents and OpenSearch vector search, now used by 4,000 support agents across 3 enterprise clients.",
+        "Designed an offline evaluation suite of 1,200 graded questions that gates every release, and added online feedback scoring so answer quality is tracked after launch.",
+        "Added Langfuse tracing across every agent step and PII guardrails on inputs and outputs, cutting investigation time for bad answers from days to under an hour.",
+        "Built the FastAPI services behind the copilot and run them on EKS, with GitHub Actions pipelines for tests, image builds and staged rollouts.",
+        "Integrated the copilot with Salesforce case data and Snowflake usage tables so answers reflect each customer's account history.",
+        "Ran discovery workshops with client support leads to scope new intents, and wrote the rollout plans each client signed off.",
+        "Use Claude Code daily, and built an internal evaluation library that three other teams adopted for their own LLM features."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java and Python REST services for the billing platform, handling 20 million requests a day with p99 latency under 200 ms.",
+        "Moved the invoicing services into Docker and Jenkins CI, reducing deployment time from a day to about twenty minutes.",
+        "Reviewed code for a team of six engineers and joined the on-call rotation for billing incidents.",
+        "Wrote integration tests for payment edge cases that caught four production bugs before release."
+      ]
+    }
+  ],
+  "projects": [
+    "Maintain a small open-source command-line tool that turns Langfuse traces into evaluation datasets."
+  ],
+  "certifications": [
+    "AWS Certified Solutions Architect - Associate"
+  ],
+  "cover_letter": "I am applying for the Forward Deployed AI Engineer role because the work I enjoy most sits between building systems and working with the people who depend on them. On my current team I built and own a support copilot that 4,000 agents use every day across three enterprise clients. Getting it there meant running discovery with client support leads, building an evaluation suite before launch, and staying close to the clients as their needs changed. I would like to bring that mix of engineering and client delivery to your customers, and I would welcome the chance to talk about it.\nYou can reach me at {PHONE} or {EMAIL}.\n{NAME}"
+}

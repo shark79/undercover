@@ -1,0 +1,29 @@
+{
+  "summary": "Software engineer building LLM features for a media company. Five years of experience, moving from backend services into tools that help editors write and publish faster.",
+  "roles": [
+    {
+      "bullets": [
+        "Built an LLM headline-suggestion tool with LangChain and Chroma, used by 200 editors to draft and test headlines.",
+        "Keep an evaluation set of past headlines that editors review, and check each prompt change against it.",
+        "Built the FastAPI services for the publishing platform before moving onto AI features.",
+        "Run the services in Docker on AWS with GitHub Actions pipelines.",
+        "Worked with the newsroom leads to decide where suggestions appear in the editor.",
+        "Increased click-through on suggested headlines by about 8 percent.",
+        "Added a feedback button so editors can rate each suggestion.",
+        "Built the publishing API that sends articles to the website and apps.",
+        "Reduced publishing errors by adding validation before articles go live.",
+        "Wrote unit tests for the publishing services.",
+        "Mentored two junior engineers on the platform team.",
+        "Wrote the newsroom guide to using headline suggestions."
+      ]
+    }
+  ],
+  "projects": [
+    "Built a personal reading list app that summarises saved articles.",
+    "Maintain a small open-source library for parsing article metadata."
+  ],
+  "certifications": [
+    "AWS Certified Developer - Associate"
+  ],
+  "cover_letter": ""
+}
