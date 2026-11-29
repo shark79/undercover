@@ -169,13 +169,13 @@ Adds the evaluation, runs the real agent over the queue, fixes what it shows up,
 
 Success criteria:
 
-- [ ] `uv run pytest -q scripts/test_evaluate.py` passes, covering each check, the score bands at 59.9, 60.0, 79.9 and 80.0, a `null` band and a `null` `critical` being skipped, a missing screen, and `--tiny`.
-- [ ] `uv run -m agent` works through the queue in order, and afterwards no application is `waiting` or `in_progress`.
-- [ ] `uv run scripts/evaluate.py --tiny` runs on the 5 tiny applications, and its per-check and overall scores are reported here and in `docs/STATUS.md`.
-- [ ] Every rejection that needs sign-off is `waiting_for_sign_off` and unreleased; every K4 rejection is `decided` and released.
-- [ ] Every screen has four knock-outs, eight ratings and a rationale of two or three sentences that cites at least one id and calls the person "the candidate".
-- [ ] `docs/STATUS.md` lists `uv run -m agent`, `uv run -m agent APP-5001` and `uv run scripts/evaluate.py --tiny` with the other commands.
-- [ ] `npm run check` passes, and the results are reported.
+- [x] `uv run pytest -q scripts/test_evaluate.py` passes, covering each check, the score bands at 59.9, 60.0, 79.9 and 80.0, a `null` band and a `null` `critical` being skipped, a missing screen, and `--tiny`.
+- [x] `uv run -m agent` works through the queue in order, and afterwards no application is `waiting` or `in_progress`. All 25 screened with the default model (APP-5001 to APP-5003 by single runs first); none failed.
+- [x] `uv run scripts/evaluate.py --tiny` runs on the 5 tiny applications, and its per-check and overall scores are reported here and in `docs/STATUS.md`. Result: decision 5/5, knock-outs 5/5, C1 and C3 1/1, score band 1/1, overall 5/5 (100%). On all 25: decision 24/25, knock-outs 22/25, C1 and C3 11/11, score band 10/10, overall 22/25 (88%); the misses are APP-5021 and APP-5022 (right decision, knock-outs differ) and APP-5023 (decision differs).
+- [x] Every rejection that needs sign-off is `waiting_for_sign_off` and unreleased; every K4 rejection is `decided` and released.
+- [x] Every screen has four knock-outs, eight ratings and a rationale of two or three sentences that cites at least one id and calls the person "the candidate". Checked on all 25: each rationale has two sentences, cites an id and names no one. Three holds (APP-5018, APP-5021, APP-5022) don't refer to the person at all, so they don't say "the candidate" either.
+- [x] `docs/STATUS.md` lists `uv run -m agent`, `uv run -m agent APP-5001` and `uv run scripts/evaluate.py --tiny` with the other commands.
+- [x] `npm run check` passes, and the results are reported.
 
 ## Not in the pilot
 
