@@ -1,8 +1,8 @@
 # Status
 
-A hello-world skeleton with every check in place, the same starting point as UnderCover's Week 1 Day 3:
+The screening pilot, in progress against `docs/PLAN.md`.
 
-- `backend/`: one route, `GET /api/health`, on port 8100
+- `backend/`: FastAPI on port 8100 with a SQLite store (`backend/resumescreener.db`, or the path in `RESUMESCREENER_DB`), seeded from `data/` the first time it starts. It serves the queue, each application, the candidate's history and the recruiters. On every start it moves anything left `in_progress` back to `waiting` with an error step.
 - `agent/`: the entry point `run(application_id, thread_id)`, with one tool that calls the health route
 - `dashboard/`: one page that shows whether the backend is up, on port 5273
 - `e2e/`: one test of that page
