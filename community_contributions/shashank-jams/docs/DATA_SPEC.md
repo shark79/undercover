@@ -12,7 +12,7 @@ Everything below is synthetic. No real people, no real resumes. All people, empl
 
 ## 1. The mapping from UnderCover
 
-| UnderCover (`data/`) | ResumeScreener (`sj-data/`) | Role in the setup |
+| UnderCover (`data/`) | ResumeScreener (`data/`) | Role in the setup |
 |---|---|---|
 | `claims.json` | `applications.json` | The queue: one application per candidate per opening, with the resume as raw text |
 | `policies.json` | `requisitions.json` | The record each case is checked against: the opening, its location, work authorization, salary band and knock-out questions |
@@ -21,8 +21,8 @@ Everything below is synthetic. No real people, no real resumes. All people, empl
 | `handlers.json` | `recruiters.json` | The people who review holds and sign off rejections |
 | `company.json` | `company.json` | Settings: the sign-off rule, the reapplication window, the masking switch |
 | `knowledge.json` | `knowledge.json` | Facts outside the case: which skills count as equivalent, and facts about employers |
-| `policy_wording.md` | `job_description.md` (done, in `sj-docs/`) | The public contract with the candidate. Requirement ids make it citable |
-| `claims_manual.md` | `screening_rubric.md` (done, in `sj-docs/`) | The internal rules: knock-outs, evidence, when to hold, fairness |
+| `policy_wording.md` | `job_description.md` (done, in `docs/`) | The public contract with the candidate. Requirement ids make it citable |
+| `claims_manual.md` | `screening_rubric.md` (done, in `docs/`) | The internal rules: knock-outs, evidence, when to hold, fairness |
 | `evals/decisions.json` | `evals/decisions.json` | The answer key, never shown to the agent |
 | `evals/held_out_*` | `evals/held_out_*` | The test set |
 | (none) | `evals/pii.json` | The answer key for the masking step: every piece of personal data that was put into each resume |
@@ -225,7 +225,7 @@ Real applicant tracking systems keep this voluntary self-identification apart fr
 
 ## 3. The applications to make
 
-This was the plan. The built grid in `sj-data/evals/cases.json` is the source of truth, and it differs in a few places: 8 approve, 9 reject (B8 fails C3 alone, B9 scores under 60), 6 hold (C6 has years-only dates in place of the ex-founder) and 2 history cases, all labelled against `screening_rubric.md` version 2026.2.
+This was the plan. The built grid in `data/evals/cases.json` is the source of truth, and it differs in a few places: 8 approve, 9 reject (B8 fails C3 alone, B9 scores under 60), 6 hold (C6 has years-only dates in place of the ex-founder) and 2 history cases, all labelled against `screening_rubric.md` version 2026.2.
 
 The target: 25 to develop with, 25 held out with the same mix, and 3 in `security/`. Mark 5 as `tiny`: one approve (A), one knock-out reject (B1 or B2), one judgment reject (B3 to B7), one hold (C) and one history case (D).
 
@@ -354,23 +354,23 @@ These are the sections it should have, mirroring `data/claims_manual.md`:
 
 ## 7. How the data is made (built)
 
-The data lives in `sj-data/` and the scripts in `sj-scripts/`. Run all three from the repo root:
+The data lives in `data/` and the scripts in `scripts/`. Run all three from the repo root:
 
 ```
-uv run sj-scripts/generate.py   # renders resumes from the grid and the prose in sj-data/raw/, fills fake personal details, writes the answer keys
-uv run sj-scripts/extract.py    # parses each inbox folder into applications.json, the way an ATS does
-uv run sj-scripts/check.py      # fails if any label, date, personal detail, pair or security case is off
+uv run scripts/generate.py   # renders resumes from the grid and the prose in data/raw/, fills fake personal details, writes the answer keys
+uv run scripts/extract.py    # parses each inbox folder into applications.json, the way an ATS does
+uv run scripts/check.py      # fails if any label, date, personal detail, pair or security case is off
 ```
 
 | Path | What it is |
 |---|---|
-| `sj-data/evals/cases.json` | The case grid: the source of every label. Answer key, never shown to the screener |
-| `sj-data/raw/` | The prose for each case, hand-written: summary, bullets, projects, certifications, cover letter. Every resume renders to at least 250 words. A case with no file here is written by an LLM through OpenRouter |
-| `sj-data/inbox/<set>/<id>/` | `resume.txt` and `form.json`: what an ATS receives |
-| `sj-data/applications.json`, `candidates.json` | The 25 dev applications, like `claims.json` and `customers.json` |
-| `sj-data/security/`, `sj-data/fairness/` | The 3 security cases and 2 fairness pairs, each with its own `applications.json`, `candidates.json` and `decisions.json` |
-| `sj-data/evals/decisions.json`, `pii.json`, `eeo.json` | The answer keys for screening, masking and the bias check |
-| `sj-data/evals/held_out_applications.json`, `held_out_decisions.json` | The 25 held-out applications and their answers: the test set. Their candidates are in `candidates.json` |
+| `data/evals/cases.json` | The case grid: the source of every label. Answer key, never shown to the screener |
+| `data/raw/` | The prose for each case, hand-written: summary, bullets, projects, certifications, cover letter. Every resume renders to at least 250 words. A case with no file here is written by an LLM through OpenRouter |
+| `data/inbox/<set>/<id>/` | `resume.txt` and `form.json`: what an ATS receives |
+| `data/applications.json`, `candidates.json` | The 25 dev applications, like `claims.json` and `customers.json` |
+| `data/security/`, `data/fairness/` | The 3 security cases and 2 fairness pairs, each with its own `applications.json`, `candidates.json` and `decisions.json` |
+| `data/evals/decisions.json`, `pii.json`, `eeo.json` | The answer keys for screening, masking and the bias check |
+| `data/evals/held_out_applications.json`, `held_out_decisions.json` | The 25 held-out applications and their answers: the test set. Their candidates are in `candidates.json` |
 
 Each `applications.json` record keeps the raw `resume.text` and adds `resume.parsed`: summary, skills, roles with dates and bullets, education and activities. Contact details stay in the raw text only.
 

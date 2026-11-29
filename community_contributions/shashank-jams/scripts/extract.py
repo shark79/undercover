@@ -1,12 +1,12 @@
 """Extract the inbox into JSON shaped like UnderCover's claims data.
 
-Reads each sj-data/inbox/<set>/<application_id>/ (resume.txt and form.json), parses the
+Reads each data/inbox/<set>/<application_id>/ (resume.txt and form.json), parses the
 resume into sections the way an ATS does, and writes applications.json for each set:
-sj-data/applications.json, sj-data/security/applications.json and
-sj-data/fairness/applications.json. The raw text stays in resume.text, personal
+data/applications.json, data/security/applications.json and
+data/fairness/applications.json. The raw text stays in resume.text, personal
 details included, for the masking step.
 
-Run from the repo root: uv run sj-scripts/extract.py
+Run from the repo root: uv run scripts/extract.py
 """
 
 import json

@@ -44,7 +44,7 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ["dashboard/src/**/*.tsx", "screener/dashboard/src/**/*.tsx"],
+    files: ["dashboard/src/**/*.tsx"],
     extends: [
       reactHooks.configs.flat["recommended-latest"],
       jsxA11y.configs.recommended,
@@ -53,14 +53,11 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: [
-      "dashboard/src/**/*.test.tsx",
-      "screener/dashboard/src/**/*.test.tsx",
-    ],
+    files: ["dashboard/src/**/*.test.tsx"],
     extends: [vitest.configs.recommended],
   },
   {
-    files: ["e2e/**/*.ts", "screener/e2e/**/*.ts"],
+    files: ["e2e/**/*.ts"],
     extends: [playwright.configs["flat/recommended"]],
   },
   prettier,

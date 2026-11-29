@@ -3,7 +3,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "sj-data"
+DATA = ROOT / "data"
 EVALS = DATA / "evals"
 
 # The held-out applications sit in evals/ beside their answers, as UnderCover's held-out claims do,

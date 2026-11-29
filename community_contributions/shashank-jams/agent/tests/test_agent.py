@@ -2,8 +2,8 @@ from fastapi.testclient import TestClient
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
-from screener.agent import main
-from screener.backend.main import app
+from agent import main
+from backend.main import app
 
 
 class StubModel(GenericFakeChatModel):

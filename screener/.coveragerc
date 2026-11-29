@@ -1,6 +1,0 @@
-[run]
-source = screener
-omit = */tests/*
-
-[report]
-fail_under = 80

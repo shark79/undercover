@@ -1,14 +1,14 @@
 """Generate the synthetic job applications for ResumeScreener.
 
-Reads the case grid in sj-data/evals/cases.json and the prose for each case in
-sj-data/raw/ (summary, role bullets, projects, certifications, cover letter). The
-prose there is hand-written; only a case with no file in sj-data/raw/ calls an LLM. The script renders every resume itself, so titles, employers and
+Reads the case grid in data/evals/cases.json and the prose for each case in
+data/raw/ (summary, role bullets, projects, certifications, cover letter). The
+prose there is hand-written; only a case with no file in data/raw/ calls an LLM. The script renders every resume itself, so titles, employers and
 dates are exact, then fills in fake personal details and writes:
 
-- sj-data/inbox/<set>/<application_id>/: resume.txt and form.json, what an ATS receives
+- data/inbox/<set>/<application_id>/: resume.txt and form.json, what an ATS receives
 - candidates.json and decisions.json for each set, and evals/pii.json and evals/eeo.json
 
-Run from the repo root: uv run sj-scripts/generate.py
+Run from the repo root: uv run scripts/generate.py
 """
 
 import json
@@ -358,7 +358,7 @@ def build(case: dict, prose: dict) -> tuple[dict, dict, dict, list[dict]]:
 
 def openrouter() -> OpenAI:
     """A client for OpenRouter, made only when a case has no cached prose."""
-    load_dotenv(ROOT / ".env", override=True)
+    load_dotenv(override=True)
     return OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"], timeout=120, max_retries=5)
 
 

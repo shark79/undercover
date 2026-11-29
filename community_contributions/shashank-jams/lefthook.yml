@@ -1,0 +1,27 @@
+# Formats the staged files, then runs the checks for the part that changed.
+# The repo's hook reads this file through lefthook-local.yml at the repo root (see
+# docs/STATUS.md), so each job runs from this folder.
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: resumescreener-python
+      root: community_contributions/shashank-jams/
+      glob: "{backend,agent}/**/*.py"
+      group:
+        piped: true
+        jobs:
+          - run: uv run ruff format {staged_files}
+            stage_fixed: true
+          - run: npm run check:python
+
+    - name: resumescreener-typescript
+      root: community_contributions/shashank-jams/
+      glob: ["{dashboard,e2e}/**", "*.config.*"]
+      group:
+        piped: true
+        jobs:
+          - run: npx prettier --write -u {staged_files}
+            stage_fixed: true
+          - run: npm run check:ts

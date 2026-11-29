@@ -7,8 +7,7 @@ export default defineConfig({
   use: { baseURL: "http://localhost:5273" },
   webServer: [
     {
-      command: "uv run -m uvicorn screener.backend.main:app --port 8100",
-      cwd: "..",
+      command: "uv run -m uvicorn backend.main:app --port 8100",
       url: "http://127.0.0.1:8100/api/health",
       reuseExistingServer: true,
     },

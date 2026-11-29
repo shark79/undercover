@@ -5,7 +5,7 @@ detail missing from its text, a parsed role that doesn't match the grid, a knock
 that the dates don't support, a fairness pair that differs in more than personal details,
 or a security case without its hidden content.
 
-Run from the repo root after generate.py and extract.py: uv run sj-scripts/check.py
+Run from the repo root after generate.py and extract.py: uv run scripts/check.py
 """
 
 import json

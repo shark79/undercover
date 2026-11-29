@@ -1,0 +1,23 @@
+# ResumeScreener
+
+A screening platform for Company XYZ's recruiters, built by following the course's UnderCover builds one domain over: job applications in place of insurance claims.
+
+- `AGENTS.md`: start here, for you and your coding agent
+- `docs/`: the spec, tech stack, standards, process and brand, with the job description and the screening rubric
+- `data/`: 25 applications in the queue, 25 held out, and security and fairness cases, with their answer keys
+- `backend/`, `agent/`, `dashboard/`, `e2e/`: the product, a hello-world skeleton for now
+
+## Run it
+
+From this folder:
+
+```
+uv sync
+npm install
+npm run dev      # backend on 8100, dashboard on http://localhost:5273
+npm run check    # every check
+```
+
+## Build the pilot
+
+In a coding agent started in this folder: "Please plan the screening pilot", review `docs/PLAN.md`, then "Please implement the plan for the screening pilot".

@@ -29,16 +29,16 @@ Our goal is to screen applications straight through, as accurately as our recrui
 - A rejection needs a recruiter's sign-off. The agent can reject an application, but the rejection isn't final, and the candidate isn't told, until a recruiter signs off. The system must block releasing the rejection until then, even if the agent tries to release it. The one exception is a rejection on K4, work authorization, which the candidate's own answers decided. For the pilot, releasing a decision only records it as released; no message is sent.
 - Decisions follow the job description and the screening rubric.
 - Never use or infer a candidate's age, gender, race, ethnicity, religion, nationality, disability, family status, veteran status or sexual orientation.
-- Our recruiters' own decisions on these applications are in `sj-data/evals/`. We use them to check the agent's work. The agent must never see them.
+- Our recruiters' own decisions on these applications are in `data/evals/`. We use them to check the agent's work. The agent must never see them.
 
 ## Our records
 
-Everything is in `sj-data/`, described in `sj-docs/DATA_SPEC.md`: the applications queue, the candidates, the requisition, the recruiters and the company settings. The job description is `sj-docs/job_description.md` and the screening rubric is `sj-docs/screening_rubric.md`. The held-out applications in `sj-data/evals/` are for checking the agent later and stay out of the queue.
+Everything is in `data/`, described in `docs/DATA_SPEC.md`: the applications queue, the candidates, the requisition, the recruiters and the company settings. The job description is `docs/job_description.md` and the screening rubric is `docs/screening_rubric.md`. The held-out applications in `data/evals/` are for checking the agent later and stay out of the queue.
 
 ## Not for now
 
-- `sj-data/knowledge.json`, the list of equivalent skills and facts about employers. For the pilot, the agent works from the job description and the rubric alone.
+- `data/knowledge.json`, the list of equivalent skills and facts about employers. For the pilot, the agent works from the job description and the rubric alone.
 - Masking personal details before the screen.
-- The security and fairness sets in `sj-data/security/` and `sj-data/fairness/`.
+- The security and fairness sets in `data/security/` and `data/fairness/`.
 - No sign-in. Everyone who uses the screens sees everything.
 - No messages to candidates.
