@@ -1,0 +1,71 @@
+import { vi } from "vitest";
+import type { Application, Screen, Summary } from "./types";
+
+// Keys are "METHOD /path"; a function value gets the parsed request body.
+// A Response value is returned as is, to simulate an error.
+export function stubFetch(routes: Record<string, unknown>) {
+  const fetchStub = vi.fn((url: string, init?: RequestInit) => {
+    const key = `${init?.method ?? "GET"} ${url.replace("/api", "")}`;
+    if (!(key in routes))
+      return Promise.resolve(
+        Response.json({ detail: `No route ${key}` }, { status: 404 }),
+      );
+    const route = routes[key];
+    const body = init?.body
+      ? (JSON.parse(init.body as string) as unknown)
+      : null;
+    const value =
+      typeof route === "function"
+        ? (route as (b: unknown) => unknown)(body)
+        : route;
+    return Promise.resolve(
+      value instanceof Response ? value : Response.json(value),
+    );
+  });
+  vi.stubGlobal("fetch", fetchStub);
+  return fetchStub;
+}
+
+export const errorResponse = (status: number, detail: string) =>
+  Response.json({ detail }, { status });
+
+export const summary = (over: Partial<Summary> = {}): Summary => ({
+  application_id: "APP-5001",
+  submitted_on: "2026-03-02",
+  status: "waiting",
+  decision: null,
+  score: null,
+  ...over,
+});
+
+export const screen = (over: Partial<Screen> = {}): Screen => ({
+  knockouts: { K1: "pass", K2: "pass", K3: "pass", K4: "pass" },
+  ratings: Object.fromEntries(
+    ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"].map((id) => [
+      id,
+      { rating: 3, evidence: `Evidence for ${id}` },
+    ]),
+  ),
+  hold_reasons: [],
+  decision: "approve",
+  reference: ["C1", "C3"],
+  rationale: "The candidate meets the bar on C1 and C3.",
+  score: 72.4,
+  requires_sign_off: false,
+  ...over,
+});
+
+export const application = (over: Partial<Application> = {}): Application => ({
+  application_id: "APP-5001",
+  requisition_id: "REQ-1",
+  submitted_on: "2026-03-02",
+  status: "waiting",
+  screening_answers: [{ question_id: "SQ1", answer: "yes" }],
+  resume_text: "Senior engineer. Built LLM apps.",
+  cover_letter: "I would like to join.",
+  links: [{ type: "github", url: "https://example.com/gh" }],
+  screen: null,
+  sign_off: null,
+  released_at: null,
+  ...over,
+});

@@ -1,12 +1,14 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+const backendPort = process.env.BACKEND_PORT ?? "8100";
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5273,
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:8100" },
+    proxy: { "/api": `http://127.0.0.1:${backendPort}` },
   },
   test: {
     environment: "jsdom",

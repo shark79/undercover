@@ -1,0 +1,52 @@
+import type { Decision, Status } from "./types";
+
+export const statusLabels: Record<Status, string> = {
+  waiting: "Waiting",
+  in_progress: "In progress",
+  waiting_for_sign_off: "Waiting for sign-off",
+  decided: "Decided",
+};
+
+export const decisionLabels: Record<Decision, string> = {
+  approve: "Approve",
+  hold: "Hold",
+  reject: "Reject",
+};
+
+export const formatScore = (score: number) => score.toFixed(1);
+
+export function formatTime(iso: string) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export const knockoutNames: Record<string, string> = {
+  K1: "Professional software engineering",
+  K2: "AI or ML in production",
+  K3: "A programming language",
+  K4: "Work authorization",
+};
+
+export const criterionNames: Record<string, string> = {
+  C1: "Production AI and LLM applications",
+  C2: "Agents and retrieval",
+  C3: "Evaluation, observability and guardrails",
+  C4: "Backend APIs and distributed systems",
+  C5: "Deployment and MLOps",
+  C6: "Enterprise integration, cloud and data",
+  C7: "Delivery with stakeholders",
+  C8: "AI coding tools and reusable assets",
+};
+
+export function safeUrl(url: string) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}

@@ -10,10 +10,10 @@ The screening pilot, in progress against `docs/PLAN.md`.
 - `agent/`: the ResumeScreener Agent on `create_agent`. `run(application_id, thread_id)` starts the screen, reads its instructions from the backend, and records each step as it streams. A run that fails or ends without a screen puts the application back to `waiting` with an error step. Its tools are bound to the one application: read the application, the history, the job description and the rubric; calculate the score; submit the screen; release the decision. A refusal from the backend comes back to the model as text.
   - `uv run -m agent` screens every waiting application in queue order; `uv run -m agent APP-5001` screens one. The backend must be running.
   - The default model, `openai/gpt-6-luna`, works. `MODEL_NAME=openrouter/free` stalled partway through both runs tried.
-- `dashboard/`: one page that shows whether the backend is up, on port 5273
-- `e2e/`: one test of that page
+- `dashboard/`: React, Vite and TypeScript on port 5273, with hash navigation. `api.ts` holds every fetch. The queue (counts by status, then a row per application id) and the application page (answers, resume, cover letter, links, earlier applications, and the screen with knock-outs, ratings, score and rationale). Candidate links are shown as links only for http and https URLs. The Vite proxy target is `BACKEND_PORT` (default 8100).
+- `e2e/`: Playwright tests on their own backend (port 8110, database `e2e/test-results/e2e.db`, deleted at the start of each run) and dashboard (port 5283), so they never touch the dev servers or the real database
 
-The data is ready in `data/`: 25 applications in the queue, 25 held out, 3 security cases and 2 fairness pairs. `scripts/` rebuilds and checks it, and `uv run scripts/check.py` passes on all 57. Nothing of the screening product is built yet.
+The data is ready in `data/`: 25 applications in the queue, 25 held out, 3 security cases and 2 fairness pairs. `scripts/` rebuilds and checks it, and `uv run scripts/check.py` passes on all 57. 
 
 Run it from this folder: `uv sync`, `npm install`, then `npm run dev`. Check it: `npm run check`.
 

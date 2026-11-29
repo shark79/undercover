@@ -1,0 +1,279 @@
+:root {
+  color-scheme: light dark;
+  --page: #f7f8fa;
+  --panel: #ffffff;
+  --ink: #1c2024;
+  --muted: #5d6573;
+  --soft: #eceef2;
+  --teal: #12a594;
+  --amber: #ffb224;
+  --iris: #5b5bd6;
+  --sky: #0090ff;
+  --rose: #e5484d;
+  --teal-text: #0b6b5f;
+  --amber-text: #7a5200;
+  --iris-text: #4343b4;
+  --sky-text: #00579e;
+  --rose-text: #b4252a;
+  --shadow: 0 1px 2px rgb(28 32 36 / 6%), 0 4px 16px rgb(28 32 36 / 4%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111318;
+    --panel: #1a1d23;
+    --ink: #d3d6de;
+    --muted: #9aa1ae;
+    --soft: #262a33;
+    --teal-text: #3fd6c3;
+    --amber-text: #ffc757;
+    --iris-text: #aeaef7;
+    --sky-text: #6cb8ff;
+    --rose-text: #ff8b8f;
+    --shadow: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    400 1rem/1.55 Manrope,
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.75rem;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.15rem;
+}
+h3 {
+  font-size: 0.95rem;
+  margin-top: 1.25rem;
+}
+
+a {
+  color: var(--iris-text);
+  border-radius: 4px;
+}
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+.muted {
+  color: var(--muted);
+}
+.num {
+  text-align: right;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1rem 2rem;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.brand {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.health {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 2rem 4rem;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.count {
+  display: flex;
+  flex-direction: column;
+}
+.count-number {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+th,
+td {
+  padding: 0.55rem 0.75rem;
+}
+tbody tr:nth-child(even) {
+  background: var(--page);
+}
+tbody tr:hover {
+  background: var(--soft);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: var(--soft);
+  color: var(--ink);
+}
+.badge.approve {
+  background: color-mix(in srgb, var(--teal) 18%, transparent);
+  color: var(--teal-text);
+}
+.badge.hold {
+  background: color-mix(in srgb, var(--amber) 22%, transparent);
+  color: var(--amber-text);
+}
+.badge.reject,
+.badge.status-waiting_for_sign_off {
+  background: color-mix(in srgb, var(--iris) 18%, transparent);
+  color: var(--iris-text);
+}
+.badge.status-in_progress {
+  background: color-mix(in srgb, var(--sky) 18%, transparent);
+  color: var(--sky-text);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.title-row h1 {
+  margin: 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (width < 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+.plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+}
+.row > :last-child {
+  margin-left: auto;
+}
+.text {
+  white-space: pre-wrap;
+  font: inherit;
+  margin: 0;
+  max-width: 70ch;
+}
+
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.screen-head h2 {
+  margin: 0;
+}
+.score {
+  margin-left: auto;
+  font-size: 2rem;
+}
+.rationale {
+  font-family: Fraunces, Georgia, serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.hold-reasons {
+  color: var(--amber-text);
+}
+.outcome.pass {
+  color: var(--teal-text);
+}
+.outcome.fail {
+  color: var(--iris-text);
+}
+.outcome.unclear {
+  color: var(--amber-text);
+}
+.rating {
+  padding: 0.35rem 0;
+}
+.evidence {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.alert {
+  background: var(--rose);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -134,11 +134,11 @@ Builds the two pages recruiters work from, to the brand in `docs/BRAND.md`.
 
 Success criteria:
 
-- [ ] Vitest tests for each component, with `fetch` stubbed, cover the queue, an unscreened application and a screened one; coverage stays at 80% or more.
-- [ ] A Playwright test: the queue shows 25 rows, and opening APP-5001 shows its resume and screening answers.
-- [ ] A Playwright test plays the agent through the API (start, submit a screen), then checks the application page shows all four knock-outs, all eight ratings, the score to one decimal place and the rationale.
-- [ ] Checked in the browser with the Playwright MCP server, in light and dark mode: the fonts and colors match the brand, a rejection is Iris and never Rose, and no candidate name appears on the queue.
-- [ ] `npm run check` passes.
+- [x] Vitest tests for each component, with `fetch` stubbed, cover the queue, an unscreened application and a screened one; coverage stays at 80% or more.
+- [x] A Playwright test: the queue shows 25 rows, and opening APP-5001 shows its resume and screening answers.
+- [x] A Playwright test plays the agent through the API (start, submit a screen), then checks the application page shows all four knock-outs, all eight ratings, the score to one decimal place and the rationale.
+- [x] Checked in the browser with the Playwright MCP server, in light and dark mode: the fonts and colors match the brand, a rejection is Iris and never Rose, and no candidate name appears on the queue. Verified with Playwright screenshots in light and dark mode, read by eye, because the MCP server was not available.
+- [x] `npm run check` passes.
 
 ## Phase 5: steps, sign-off, release and the instructions page
 
