@@ -90,12 +90,18 @@ def tools_for(application_id: str) -> list[BaseTool]:
 
 
 def model() -> ChatOpenAI:
-    """Return the model named in MODEL_NAME, or GPT-6 Luna by default."""
+    """Return the model in MODEL_NAME, or GPT-6 Luna, on OpenRouter or MODEL_BASE_URL.
+
+    MODEL_BASE_URL points at any OpenAI-compatible server, such as Ollama or vLLM.
+    """
     name = os.getenv("MODEL_NAME")
+    base_url = os.getenv("MODEL_BASE_URL")
+    # The OpenRouter key only ever goes to OpenRouter.
+    key = (os.getenv("MODEL_API_KEY") or "none") if base_url else None
     return ChatOpenAI(
         model=name or DEFAULT_MODEL,
-        base_url=OPENROUTER_BASE_URL,
-        api_key=SecretStr(os.environ["OPENROUTER_API_KEY"]),
+        base_url=base_url or OPENROUTER_BASE_URL,
+        api_key=SecretStr(key or os.environ["OPENROUTER_API_KEY"]),
         reasoning_effort=None if name else "low",
         timeout=MODEL_TIMEOUT_SECONDS,
         max_retries=1,

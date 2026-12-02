@@ -3,6 +3,7 @@ from contextlib import nullcontext
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
+from pydantic import SecretStr
 
 from agent import __main__ as cli
 from agent import main
@@ -145,3 +146,15 @@ def test_model_name(monkeypatch):
     monkeypatch.setenv("MODEL_NAME", "openrouter/free")
     assert main.model().model_name == "openrouter/free"
     assert main.model().request_timeout == main.MODEL_TIMEOUT_SECONDS
+
+
+def test_model_base_url(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "secret-openrouter-key")
+    monkeypatch.setenv("MODEL_API_KEY", "")
+    monkeypatch.setenv("MODEL_NAME", "qwen3.5:4b")
+    monkeypatch.setenv("MODEL_BASE_URL", "http://localhost:11434/v1")
+    llm = main.model()
+    assert llm.model_name == "qwen3.5:4b"
+    assert llm.openai_api_base == "http://localhost:11434/v1"
+    assert isinstance(llm.openai_api_key, SecretStr)
+    assert llm.openai_api_key.get_secret_value() == "none"

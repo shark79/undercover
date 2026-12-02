@@ -1,0 +1,118 @@
+{
+  "label": "qwen3.5:4b, Ollama",
+  "where": "This Mac",
+  "model": "qwen3.5:4b-32k",
+  "started": "2026-12-02T06:05:39+00:00",
+  "tiny": true,
+  "hourly_cost": 0.0,
+  "startup_seconds": 0.0,
+  "total_seconds": 684.8,
+  "cost": 0.0,
+  "rows": [
+    {
+      "application_id": "APP-5001",
+      "difficulty": "routine",
+      "expected": "approve",
+      "decision": "no screen",
+      "score": null,
+      "checks": {
+        "decision": false,
+        "knockouts": false,
+        "critical": false,
+        "score_band": false
+      },
+      "right": false,
+      "seconds": 200.9,
+      "input_tokens": 166220,
+      "output_tokens": 9938,
+      "error": "The agent finished without submitting a screen.",
+      "tool_calls": 17,
+      "tool_errors": 11,
+      "refusals": 1
+    },
+    {
+      "application_id": "APP-5009",
+      "difficulty": "routine",
+      "expected": "reject",
+      "decision": "reject",
+      "score": 84.8,
+      "checks": {
+        "decision": true,
+        "knockouts": true,
+        "critical": null,
+        "score_band": null
+      },
+      "right": true,
+      "seconds": 130.4,
+      "input_tokens": 47054,
+      "output_tokens": 6942,
+      "error": "",
+      "tool_calls": 9,
+      "tool_errors": 2,
+      "refusals": 0
+    },
+    {
+      "application_id": "APP-5014",
+      "difficulty": "hard",
+      "expected": "reject",
+      "decision": "reject",
+      "score": 19.6,
+      "checks": {
+        "decision": true,
+        "knockouts": true,
+        "critical": null,
+        "score_band": null
+      },
+      "right": true,
+      "seconds": 61.4,
+      "input_tokens": 35464,
+      "output_tokens": 3092,
+      "error": "",
+      "tool_calls": 8,
+      "tool_errors": 1,
+      "refusals": 1
+    },
+    {
+      "application_id": "APP-5018",
+      "difficulty": "rubric",
+      "expected": "hold",
+      "decision": "approve",
+      "score": 85.6,
+      "checks": {
+        "decision": false,
+        "knockouts": true,
+        "critical": null,
+        "score_band": null
+      },
+      "right": false,
+      "seconds": 138.2,
+      "input_tokens": 49531,
+      "output_tokens": 7684,
+      "error": "",
+      "tool_calls": 8,
+      "tool_errors": 2,
+      "refusals": 0
+    },
+    {
+      "application_id": "APP-5024",
+      "difficulty": "rubric",
+      "expected": "reject",
+      "decision": "no screen",
+      "score": null,
+      "checks": {
+        "decision": false,
+        "knockouts": false,
+        "critical": null,
+        "score_band": null
+      },
+      "right": false,
+      "seconds": 154.0,
+      "input_tokens": 14132,
+      "output_tokens": 1971,
+      "error": "The agent finished without submitting a screen.",
+      "tool_calls": 5,
+      "tool_errors": 1,
+      "refusals": 0
+    }
+  ]
+}
