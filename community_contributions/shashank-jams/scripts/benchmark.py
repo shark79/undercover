@@ -20,13 +20,13 @@ from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.language_models import BaseChatModel
 
-from agent import main as agent
+from agent import api, models
+from agent.screener import screen_application
 from backend import db
 from backend.main import app
 from scripts.evaluate import KEY, check
@@ -43,13 +43,14 @@ def tool_counts(steps: list[dict[str, Any]]) -> dict[str, int]:
     """Count the agent's tool calls, and the ones that failed and why.
 
     A tool error is a call whose arguments didn't fit the tool's schema, so the tool
-    never ran (the model mangled the call). A refusal is a well-formed call the backend
-    turned down under the rubric's rules.
+    never ran (the model mangled the call); the screener's feedback marks it "Malformed
+    call to". A refusal is a well-formed call the backend turned down under the rubric's
+    rules.
     """
     results = [s["detail"] for s in steps if s["kind"] == "tool_result"]
     return {
         "tool_calls": sum(s["kind"] == "tool_call" for s in steps),
-        "tool_errors": sum(r.startswith("Error invoking tool") for r in results),
+        "tool_errors": sum(r.startswith("Malformed call to") for r in results),
         "refusals": sum(r.startswith("Refused (") for r in results),
     }
 
@@ -59,18 +60,16 @@ def screen_one(
 ) -> dict[str, Any]:
     """Screen one application with the agent, and score it against the answer key."""
     application_id = expected["application_id"]
-    error = ""
     start = time.perf_counter()
     with get_usage_metadata_callback() as usage:
-        try:
-            agent.run(application_id, uuid4().hex, llm)
-        except Exception as failure:  # noqa: BLE001
-            error = f"{type(failure).__name__}: {failure}"[:300]
+        screen_application(application_id, llm)
     seconds = round(time.perf_counter() - start, 1)
     screen = client.get(f"/api/applications/{application_id}").json()["screen"]
     steps = client.get(f"/api/applications/{application_id}/steps").json()
-    if screen is None and not error:
-        error = steps[-1]["detail"][:300]
+    error = ""
+    if screen is None:
+        errors = [s["detail"] for s in steps if s["kind"] == "error"]
+        error = errors[-1][:300] if errors else "no screen"
     checks = check(expected, screen)
     return {
         "application_id": application_id,
@@ -96,12 +95,13 @@ def benchmark(
     os.environ["RESUMESCREENER_DB"] = str(database)
     db.init()
     client = TestClient(app)
-    agent.backend = lambda: nullcontext(client)  # pyright: ignore[reportAttributeAccessIssue]
+    api.backend = lambda: nullcontext(client)  # pyright: ignore[reportAttributeAccessIssue]
     rows = []
     for expected in key:
         row = screen_one(client, expected, llm)
         print(
             f"{row['application_id']}  {row['decision']:<9} {row['seconds']:>6}s  "
+            f"{row['input_tokens']:>7} in  "
             f"{'right' if row['right'] else 'wrong'}  {row['error'][:80]}"
         )
         rows.append(row)
@@ -134,7 +134,7 @@ def main() -> None:
     result = {
         "label": args.label,
         "where": args.where,
-        "model": agent.model().model_name,
+        "model": models.model().model_name,
         "started": started,
         "tiny": args.tiny,
         "hourly_cost": args.hourly_cost,
@@ -147,7 +147,11 @@ def main() -> None:
     path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     right = sum(r["right"] for r in rows)
     cost = result["cost"]
-    print(f"\n{args.label}: {right}/{len(rows)} right in {total:.0f}s, ${cost:.4f}")
+    tokens = sum(r["input_tokens"] for r in rows) // len(rows)
+    print(
+        f"\n{args.label}: {right}/{len(rows)} right in {total:.0f}s, ${cost:.4f}, "
+        f"{tokens} input tokens per application"
+    )
     print(f"Saved {path}")
 
 

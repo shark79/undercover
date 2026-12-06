@@ -1,19 +1,8 @@
-from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 
-from agent import main as agent
+from agent import api
+from agent.tests.stubs import FailingModel, StubModel
 from scripts.benchmark import benchmark, slug, tool_counts
-
-
-class StubModel(GenericFakeChatModel):
-    def bind_tools(self, tools, **kwargs):
-        return self
-
-
-class FailingModel(StubModel):
-    def _generate(self, *args, **kwargs):
-        raise RuntimeError("model unreachable")
-
 
 EXPECTED = {
     "application_id": "APP-5001",
@@ -28,7 +17,7 @@ EXPECTED = {
 
 def isolate(monkeypatch, tmp_path):
     monkeypatch.setenv("RESUMESCREENER_DB", str(tmp_path / "unused.db"))
-    monkeypatch.setattr(agent, "backend", agent.backend)
+    monkeypatch.setattr(api, "backend", api.backend)
 
 
 def test_a_right_screen_is_scored(monkeypatch, tmp_path, make_screen):
@@ -52,7 +41,28 @@ def test_a_failed_run_counts_as_no_screen(monkeypatch, tmp_path):
     rows = benchmark(tmp_path / "run.db", [EXPECTED], FailingModel(messages=iter([])))
     assert rows[0]["decision"] == "no screen"
     assert rows[0]["right"] is False
-    assert "model unreachable" in rows[0]["error"]
+    assert "The model timed out" in rows[0]["error"]
+
+
+def test_a_malformed_call_is_counted_in_the_row(monkeypatch, tmp_path, make_screen):
+    isolate(monkeypatch, tmp_path)
+    replies = [
+        AIMessage(
+            content="",
+            tool_calls=[
+                {"name": "calculate_score", "args": {"ratings": {}}, "id": "1"}
+            ],
+        ),
+        AIMessage(
+            content="",
+            tool_calls=[{"name": "submit_screen", "args": make_screen(), "id": "2"}],
+        ),
+        AIMessage(content="Approved."),
+    ]
+    rows = benchmark(tmp_path / "run.db", [EXPECTED], StubModel(messages=iter(replies)))
+    assert rows[0]["tool_calls"] == 2
+    assert rows[0]["tool_errors"] == 1
+    assert "input_tokens" in rows[0]
 
 
 def test_slug():
@@ -65,7 +75,7 @@ def test_tool_counts():
         {"kind": "tool_call", "detail": "submit_screen {}"},
         {
             "kind": "tool_result",
-            "detail": "Error invoking tool 'submit_screen' with kwargs",
+            "detail": "Malformed call to submit_screen: knockouts: Field required",
         },
         {"kind": "tool_call", "detail": "submit_screen {}"},
         {
