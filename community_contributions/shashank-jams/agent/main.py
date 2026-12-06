@@ -13,7 +13,7 @@ from langchain_core.tools import BaseTool, tool
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
-from backend.schemas import RatingValues, Screen
+from backend.schemas import Ratings, Screen
 
 load_dotenv(override=True)
 
@@ -54,18 +54,8 @@ def tools_for(application_id: str) -> list[BaseTool]:
         return call("GET", f"{base}/history")
 
     @tool
-    def get_job_description() -> str:
-        """Read the job description, with the requirement ids to cite."""
-        return call("GET", "/api/job-description")
-
-    @tool
-    def get_rubric() -> str:
-        """Read the screening rubric: knock-outs, criteria, holds and the record."""
-        return call("GET", "/api/rubric")
-
-    @tool
-    def calculate_score(ratings: RatingValues) -> str:
-        """Work out the score from the eight ratings, 0 to 5 each."""
+    def calculate_score(ratings: Ratings) -> str:
+        """Work out the score from the eight ratings, each with its evidence."""
         return call("POST", "/api/score", ratings.model_dump())
 
     @tool(args_schema=Screen)
@@ -81,8 +71,6 @@ def tools_for(application_id: str) -> list[BaseTool]:
     return [
         get_screening_input,
         get_candidate_history,
-        get_job_description,
-        get_rubric,
         calculate_score,
         submit_screen,
         release_decision,
@@ -142,17 +130,17 @@ def run(application_id: str, thread_id: str, llm: BaseChatModel | None = None) -
     base = f"/api/applications/{application_id}"
     with backend() as client:
         client.post(f"{base}/start", json={"thread_id": thread_id}).raise_for_status()
-        instructions = client.get("/api/instructions").json()["text"]
+        instructions = client.get("/api/instructions").json()["screen"]
     agent = create_agent(
         llm or model(), tools=tools_for(application_id), system_prompt=instructions
     )
     try:
         reply = screen(agent, application_id, thread_id)
     except Exception as error:
-        call("POST", f"{base}/abandon", {"error": f"The run failed: {error}"})
+        call("POST", f"{base}/fail", {"error": f"The run failed: {error}"})
         raise
     with backend() as client:
         status = client.get(base).json()["status"]
     if status == "in_progress":
-        call("POST", f"{base}/abandon", {"error": NO_SCREEN})
+        call("POST", f"{base}/fail", {"error": NO_SCREEN})
     return reply

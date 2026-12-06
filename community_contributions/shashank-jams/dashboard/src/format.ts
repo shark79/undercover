@@ -5,6 +5,7 @@ export const statusLabels: Record<Status, string> = {
   in_progress: "In progress",
   waiting_for_sign_off: "Waiting for sign-off",
   decided: "Decided",
+  left_for_recruiter: "Left for a recruiter",
 };
 
 export const decisionLabels: Record<Decision, string> = {

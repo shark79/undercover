@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 DEFAULT_DB = Path(__file__).resolve().parent / "resumescreener.db"
 INTERRUPTED = "The screen was interrupted when the backend stopped."
+RUN_STOPPED = "The run stopped: the backend restarted before it finished."
+MAX_ATTEMPTS = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS applications (
@@ -21,7 +23,8 @@ CREATE TABLE IF NOT EXISTS applications (
     submitted_on TEXT NOT NULL,
     status TEXT NOT NULL,
     record TEXT NOT NULL,
-    released_at TEXT
+    released_at TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS screens (
     application_id TEXT PRIMARY KEY,
@@ -39,6 +42,14 @@ CREATE TABLE IF NOT EXISTS sign_offs (
     application_id TEXT PRIMARY KEY,
     recruiter_id TEXT NOT NULL,
     at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runs (
+    run_id TEXT PRIMARY KEY,
+    cap INTEGER NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    todos TEXT NOT NULL DEFAULT '[]',
+    summary TEXT
 );
 """
 
@@ -91,6 +102,18 @@ def add_step(conn: sqlite3.Connection, application_id: str, kind: str, detail: s
     )
 
 
+def fail_attempt(conn: sqlite3.Connection, application_id: str, error: str) -> None:
+    """Record a failed screen: back to waiting, or left for a recruiter at the limit."""
+    add_step(conn, application_id, "error", error)
+    conn.execute(
+        "UPDATE applications SET attempts = attempts + 1,"
+        " status = CASE WHEN attempts + 1 < ? THEN 'waiting'"
+        " ELSE 'left_for_recruiter' END"
+        " WHERE application_id = ?",
+        (MAX_ATTEMPTS, application_id),
+    )
+
+
 def init() -> None:
     """Create and seed the database if needed, and requeue interrupted screens."""
     with connection() as conn:
@@ -109,9 +132,10 @@ def init() -> None:
             "SELECT application_id FROM applications WHERE status = 'in_progress'"
         ).fetchall()
         for row in stuck:
-            add_step(conn, row["application_id"], "error", INTERRUPTED)
+            fail_attempt(conn, row["application_id"], INTERRUPTED)
         conn.execute(
-            "UPDATE applications SET status = 'waiting' WHERE status = 'in_progress'"
+            "UPDATE runs SET finished_at = ?, summary = ? WHERE finished_at IS NULL",
+            (now(), RUN_STOPPED),
         )
 
 

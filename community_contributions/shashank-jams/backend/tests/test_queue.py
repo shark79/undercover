@@ -50,21 +50,44 @@ def test_seeding_once(client):
     assert {a["status"] for a in client.get("/api/applications").json()} == {"decided"}
 
 
-def test_restart_requeues_interrupted_screens(tmp_path, monkeypatch):
+def restart(tmp_path, monkeypatch, attempts):
     monkeypatch.setenv("RESUMESCREENER_DB", str(tmp_path / "restart.db"))
     db.init()
     with db.connection() as conn:
         conn.execute(
-            "UPDATE applications SET status = 'in_progress'"
-            " WHERE application_id = 'APP-5002'"
+            "UPDATE applications SET status = 'in_progress', attempts = ?"
+            " WHERE application_id = 'APP-5002'",
+            (attempts,),
+        )
+        conn.execute(
+            "INSERT INTO runs (run_id, cap, started_at) VALUES ('r1', 3, 'now')"
         )
     with TestClient(app) as client:
-        assert client.get("/api/applications/APP-5002").json()["status"] == "waiting"
+        return client
+
+
+def test_restart_requeues_an_interrupted_screen(tmp_path, monkeypatch):
+    client = restart(tmp_path, monkeypatch, 0)
+    body = client.get("/api/applications/APP-5002").json()
+    assert (body["status"], body["attempts"]) == ("waiting", 1)
     with db.connection() as conn:
         step = conn.execute(
             "SELECT kind, detail FROM steps WHERE application_id = 'APP-5002'"
         ).fetchone()
     assert (step["kind"], step["detail"]) == ("error", db.INTERRUPTED)
+
+
+def test_restart_leaves_a_second_failure_for_a_recruiter(tmp_path, monkeypatch):
+    client = restart(tmp_path, monkeypatch, 1)
+    body = client.get("/api/applications/APP-5002").json()
+    assert (body["status"], body["attempts"]) == ("left_for_recruiter", 2)
+
+
+def test_restart_finishes_an_unfinished_run(tmp_path, monkeypatch):
+    client = restart(tmp_path, monkeypatch, 0)
+    run = client.get("/api/runs/latest").json()
+    assert run["finished_at"]
+    assert run["summary"].startswith("The run stopped:")
 
 
 def test_nothing_reads_the_answer_key():

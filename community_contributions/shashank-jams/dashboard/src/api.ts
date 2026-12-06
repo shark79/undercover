@@ -1,5 +1,6 @@
 import type {
   Application,
+  Instructions,
   PreviousApplication,
   Recruiter,
   Step,
@@ -35,7 +36,7 @@ export const getHistory = (id: string) =>
 export const getSteps = (id: string) =>
   request<Step[]>(`/applications/${id}/steps`);
 export const listRecruiters = () => request<Recruiter[]>("/recruiters");
-export const getInstructions = () => request<{ text: string }>("/instructions");
+export const getInstructions = () => request<Instructions>("/instructions");
 export const signOff = (id: string, recruiterId: string) =>
   request<Application>(`/applications/${id}/sign-off`, "POST", {
     recruiter_id: recruiterId,

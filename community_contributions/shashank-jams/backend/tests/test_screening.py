@@ -105,21 +105,34 @@ def test_sign_off_rules(client, make_screen):
     assert sign_off("REC-01").status_code == 409
 
 
-def test_abandon(client):
-    assert (
-        client.post(
-            "/api/applications/APP-5001/abandon", json={"error": "x"}
-        ).status_code
-        == 409
+def fail(client, application_id, error="The model timed out"):
+    return client.post(
+        f"/api/applications/{application_id}/fail", json={"error": error}
     )
+
+
+def test_fail_twice_leaves_it_for_a_recruiter(client):
     start(client, "APP-5001")
-    body = client.post(
-        "/api/applications/APP-5001/abandon", json={"error": "The model timed out"}
-    ).json()
-    assert body["status"] == "waiting"
+    body = fail(client, "APP-5001").json()
+    assert (body["status"], body["attempts"]) == ("waiting", 1)
     steps = client.get("/api/applications/APP-5001/steps").json()
     assert [s["kind"] for s in steps] == ["start", "error"]
     assert steps[-1]["detail"] == "The model timed out"
+    start(client, "APP-5001")
+    body = fail(client, "APP-5001").json()
+    assert (body["status"], body["attempts"]) == ("left_for_recruiter", 2)
+    assert (
+        client.post(
+            "/api/applications/APP-5001/start", json={"thread_id": "t3"}
+        ).status_code
+        == 409
+    )
+
+
+def test_fail_needs_an_in_progress_application(client):
+    assert fail(client, "APP-5001").status_code == 409
+    assert fail(client, "APP-5001", "").status_code == 422
+    assert client.post("/api/applications/APP-5001/abandon", json={}).status_code == 404
 
 
 def test_steps(client):
@@ -133,9 +146,9 @@ def test_steps(client):
 
 
 def test_calculate_score(client):
-    ratings = {f"C{i}": 3 for i in range(1, 9)}
+    ratings = {f"C{i}": {"rating": 3, "evidence": "Built an API"} for i in range(1, 9)}
     assert client.post("/api/score", json=ratings).json() == {"score": 60.0}
-    ratings["C1"] = 9
+    ratings["C1"]["rating"] = 9
     assert client.post("/api/score", json=ratings).status_code == 422
 
 
@@ -157,12 +170,6 @@ def test_queue_shows_decision_and_score(client, make_screen):
     submit(client, "APP-5001", make_screen("approve"))
     first = client.get("/api/applications").json()[0]
     assert (first["decision"], first["score"]) == ("approve", 60.0)
-
-
-def test_documents(client):
-    assert client.get("/api/rubric").json()["text"].startswith("# FDE Resume Screening")
-    assert "Forward Deployed" in client.get("/api/job-description").json()["text"]
-    assert client.get("/api/instructions").json()["text"]
 
 
 def test_approve_must_meet_the_rubric(client, make_screen):

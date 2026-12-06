@@ -4,7 +4,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Status = Literal["waiting", "in_progress", "waiting_for_sign_off", "decided"]
+Status = Literal[
+    "waiting",
+    "in_progress",
+    "waiting_for_sign_off",
+    "decided",
+    "left_for_recruiter",
+]
 Decision = Literal["approve", "reject", "hold"]
 Outcome = Literal["pass", "fail", "unclear"]
 
@@ -67,6 +73,7 @@ class ApplicationSummary(BaseModel):
     application_id: str
     submitted_on: str
     status: Status
+    attempts: int
     decision: Decision | None
     score: float | None
 
@@ -76,6 +83,7 @@ class Application(BaseModel):
     requisition_id: str
     submitted_on: str
     status: Status
+    attempts: int
     screening_answers: list[Answer]
     resume_text: str
     cover_letter: str
@@ -125,11 +133,11 @@ class StartScreening(BaseModel):
     thread_id: str = Field(min_length=1)
 
 
-class AbandonScreening(BaseModel):
+class FailScreening(BaseModel):
     error: str = Field(min_length=1)
 
 
-StepKind = Literal["start", "tool_call", "tool_result", "reply", "error"]
+StepKind = Literal["start", "tool_call", "tool_result", "reply", "error", "read"]
 
 
 class NewStep(BaseModel):
@@ -142,17 +150,6 @@ class Step(NewStep):
     at: str
 
 
-class RatingValues(BaseModel):
-    C1: int = Field(ge=0, le=5)
-    C2: int = Field(ge=0, le=5)
-    C3: int = Field(ge=0, le=5)
-    C4: int = Field(ge=0, le=5)
-    C5: int = Field(ge=0, le=5)
-    C6: int = Field(ge=0, le=5)
-    C7: int = Field(ge=0, le=5)
-    C8: int = Field(ge=0, le=5)
-
-
 class ScoreResult(BaseModel):
     score: float
 
@@ -161,5 +158,39 @@ class SignOffRequest(BaseModel):
     recruiter_id: str
 
 
-class Document(BaseModel):
+class Instructions(BaseModel):
+    queue: str
+    screen: str
+
+
+class Section(BaseModel):
+    section_id: str
+    title: str
+    document: str
     text: str
+
+
+class Todo(BaseModel):
+    application_id: str
+    state: Literal["to_do", "in_progress", "done", "left_for_recruiter"]
+
+
+class Run(BaseModel):
+    run_id: str
+    cap: int
+    started_at: str
+    finished_at: str | None
+    todos: list[Todo]
+    summary: str | None
+
+
+class StartRun(BaseModel):
+    cap: int = Field(ge=1)
+
+
+class UpdateTodos(BaseModel):
+    todos: list[Todo]
+
+
+class FinishRun(BaseModel):
+    summary: str = Field(min_length=1)

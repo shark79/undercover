@@ -36,7 +36,10 @@ it("opens an application from the hash", async () => {
 
 it("opens the instructions from the hash", async () => {
   window.location.hash = "#/instructions";
-  stubFetch({ "GET /health": {}, "GET /instructions": { text: "Be fair." } });
+  stubFetch({
+    "GET /health": {},
+    "GET /instructions": { queue: "Be quick.", screen: "Be fair." },
+  });
   render(<App />);
   expect(await screen.findByText("Be fair.")).toBeDefined();
 });

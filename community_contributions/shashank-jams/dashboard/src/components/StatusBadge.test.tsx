@@ -9,6 +9,11 @@ it("labels each status in plain words", () => {
   expect(screen.getByText("Waiting for sign-off")).toBeDefined();
 });
 
+it("labels an application left for a recruiter", () => {
+  render(<StatusBadge status="left_for_recruiter" />);
+  expect(screen.getByText("Left for a recruiter")).toBeDefined();
+});
+
 it("labels a decision and marks it with its own color class", () => {
   render(<DecisionBadge decision="reject" />);
   expect(screen.getByText("Reject").className).toContain("reject");

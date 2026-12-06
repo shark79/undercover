@@ -53,12 +53,12 @@ test("the instructions page shows the agent's instructions and nothing to edit",
   page,
   request,
 }) => {
-  const { text } = (await (await request.get("/api/instructions")).json()) as {
-    text: string;
-  };
+  const { queue, screen } = (await (
+    await request.get("/api/instructions")
+  ).json()) as { queue: string; screen: string };
   await page.goto("/");
   await page.getByRole("link", { name: "Instructions" }).click();
-  await expect(page.locator("pre")).toHaveText(text);
+  await expect(page.locator("pre")).toHaveText([queue, screen]);
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(0);
 });

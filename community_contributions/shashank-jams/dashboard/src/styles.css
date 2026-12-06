@@ -172,6 +172,7 @@ tbody tr:hover {
   color: var(--amber-text);
 }
 .badge.reject,
+.badge.status-left_for_recruiter,
 .badge.status-waiting_for_sign_off {
   background: color-mix(in srgb, var(--iris) 18%, transparent);
   color: var(--iris-text);

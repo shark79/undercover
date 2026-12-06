@@ -1,5 +1,9 @@
 export type Status =
-  "waiting" | "in_progress" | "waiting_for_sign_off" | "decided";
+  | "waiting"
+  | "in_progress"
+  | "waiting_for_sign_off"
+  | "decided"
+  | "left_for_recruiter";
 export type Decision = "approve" | "reject" | "hold";
 export type Outcome = "pass" | "fail" | "unclear";
 
@@ -7,6 +11,7 @@ export interface Summary {
   application_id: string;
   submitted_on: string;
   status: Status;
+  attempts: number;
   decision: Decision | null;
   score: number | null;
 }
@@ -47,6 +52,7 @@ export interface Application {
   requisition_id: string;
   submitted_on: string;
   status: Status;
+  attempts: number;
   screening_answers: Answer[];
   resume_text: string;
   cover_letter: string;
@@ -78,4 +84,9 @@ export interface Recruiter {
   name: string;
   role: string;
   can_sign_off_rejections: boolean;
+}
+
+export interface Instructions {
+  queue: string;
+  screen: string;
 }

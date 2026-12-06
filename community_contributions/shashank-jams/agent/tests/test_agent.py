@@ -43,11 +43,9 @@ def screen_script(screen, rationale="Approved on C1 and C3."):
     return [
         tool_call("get_screening_input", call_id="1"),
         tool_call("get_candidate_history", call_id="2"),
-        tool_call("get_rubric", call_id="3"),
-        tool_call("get_job_description", call_id="4"),
         tool_call(
             "calculate_score",
-            {"ratings": {f"C{i}": 3 for i in range(1, 9)}},
+            {"ratings": screen["ratings"]},
             call_id="5",
         ),
         tool_call("submit_screen", screen, call_id="6"),
@@ -65,8 +63,8 @@ def test_full_screen(backend, make_screen):
     assert body["released_at"]
     kinds = [s["kind"] for s in backend.get("/api/applications/APP-5001/steps").json()]
     assert kinds[0] == "start"
-    assert kinds.count("tool_call") == 7
-    assert kinds.count("tool_result") == 7
+    assert kinds.count("tool_call") == 5
+    assert kinds.count("tool_result") == 5
     assert kinds[-1] == "reply"
 
 

@@ -5,31 +5,37 @@ import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 
-from backend import db, scoring
+from backend import db, documents, scoring
 from backend.schemas import (
-    AbandonScreening,
     Answer,
     Application,
     ApplicationSummary,
-    Document,
+    FailScreening,
+    FinishRun,
+    Instructions,
     NewStep,
     PreviousApplication,
-    RatingValues,
+    Ratings,
     Recruiter,
+    Run,
     ScoreResult,
     Screen,
     ScreeningInput,
+    Section,
     SignOff,
     SignOffRequest,
+    StartRun,
     StartScreening,
     Step,
     StoredScreen,
+    UpdateTodos,
 )
 
-INSTRUCTIONS = Path(__file__).resolve().parent / "instructions.md"
+INSTRUCTIONS = Path(__file__).resolve().parent / "instructions"
 
 
 @asynccontextmanager
@@ -124,6 +130,7 @@ def application(conn: sqlite3.Connection, application_id: str) -> Application:
         requisition_id=record["requisition_id"],
         submitted_on=row["submitted_on"],
         status=row["status"],
+        attempts=row["attempts"],
         screening_answers=record["screening_answers"],
         resume_text=record["resume"]["text"],
         cover_letter=record["cover_letter"],
@@ -145,7 +152,7 @@ def list_applications() -> list[ApplicationSummary]:
     """List the queue in order, with where each application stands."""
     with db.connection() as conn:
         rows = conn.execute(
-            "SELECT application_id, submitted_on, status FROM applications"
+            "SELECT application_id, submitted_on, status, attempts FROM applications"
             " ORDER BY submitted_on, application_id"
         ).fetchall()
         summaries = []
@@ -221,15 +228,12 @@ def start_screening(application_id: str, body: StartScreening) -> Application:
         return application(conn, application_id)
 
 
-@app.post(
-    "/api/applications/{application_id}/abandon", operation_id="abandon_screening"
-)
-def abandon_screening(application_id: str, body: AbandonScreening) -> Application:
-    """Move an in-progress application back to waiting, recording the error."""
+@app.post("/api/applications/{application_id}/fail", operation_id="fail_screening")
+def fail_screening(application_id: str, body: FailScreening) -> Application:
+    """Record a failed screen: back to waiting, or left for a recruiter at two."""
     with db.connection() as conn:
         require_status(row_for(conn, application_id), "in_progress")
-        set_status(conn, application_id, "waiting")
-        db.add_step(conn, application_id, "error", body.error)
+        db.fail_attempt(conn, application_id, body.error)
         return application(conn, application_id)
 
 
@@ -258,9 +262,11 @@ def list_steps(application_id: str) -> list[Step]:
 
 
 @app.post("/api/score", operation_id="calculate_score")
-def calculate_score(body: RatingValues) -> ScoreResult:
+def calculate_score(body: Ratings) -> ScoreResult:
     """Work out the score from the eight ratings, as the rubric does."""
-    return ScoreResult(score=scoring.score(body.model_dump()))
+    return ScoreResult(
+        score=scoring.score({c: r["rating"] for c, r in body.model_dump().items()})
+    )
 
 
 @app.post("/api/applications/{application_id}/screen", operation_id="submit_screen")
@@ -329,19 +335,89 @@ def release_decision(application_id: str) -> Application:
         return application(conn, application_id)
 
 
-@app.get("/api/job-description", operation_id="get_job_description")
-def get_job_description() -> Document:
-    """Return the job description the agent screens against."""
-    return Document(text=(db.DATA / "job_description.md").read_text(encoding="utf-8"))
-
-
-@app.get("/api/rubric", operation_id="get_rubric")
-def get_rubric() -> Document:
-    """Return the screening rubric."""
-    return Document(text=(db.DATA / "screening_rubric.md").read_text(encoding="utf-8"))
+@app.get("/api/sections/{section_id}", operation_id="read_section")
+def read_section(section_id: str) -> Section:
+    """Return one numbered section of the rubric or the job description."""
+    section = next(
+        (s for s in documents.all_sections() if s.section_id == section_id), None
+    )
+    if section is None:
+        raise HTTPException(404, f"No section {section_id}")
+    return section
 
 
 @app.get("/api/instructions", operation_id="get_instructions")
-def get_instructions() -> Document:
+def get_instructions() -> Instructions:
     """Return the agent's instructions, read only."""
-    return Document(text=INSTRUCTIONS.read_text(encoding="utf-8"))
+    return Instructions(
+        queue=(INSTRUCTIONS / "queue.md").read_text(encoding="utf-8"),
+        screen=(INSTRUCTIONS / "screen.md").read_text(encoding="utf-8"),
+    )
+
+
+def run_for(conn: sqlite3.Connection, run_id: str) -> sqlite3.Row:
+    """Return a run's row, or raise 404."""
+    row = conn.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, f"No run {run_id}")
+    return row
+
+
+def unfinished_run(conn: sqlite3.Connection, run_id: str) -> None:
+    """Refuse with 409 if the run has finished, or 404 if there is none."""
+    if run_for(conn, run_id)["finished_at"]:
+        raise HTTPException(409, f"Run {run_id} has finished")
+
+
+def run_out(conn: sqlite3.Connection, run_id: str) -> Run:
+    """Return a run as the API shows it."""
+    row = dict(run_for(conn, run_id))
+    return Run(**{**row, "todos": json.loads(row["todos"])})
+
+
+@app.post("/api/runs", operation_id="start_run")
+def start_run(body: StartRun) -> Run:
+    """Start a run that screens at most cap applications; one run at a time."""
+    with db.connection() as conn:
+        if conn.execute("SELECT 1 FROM runs WHERE finished_at IS NULL").fetchone():
+            raise HTTPException(409, "A run is unfinished")
+        run_id = uuid4().hex
+        conn.execute(
+            "INSERT INTO runs (run_id, cap, started_at) VALUES (?, ?, ?)",
+            (run_id, body.cap, db.now()),
+        )
+        return run_out(conn, run_id)
+
+
+@app.put("/api/runs/{run_id}/todos", operation_id="update_todos")
+def update_todos(run_id: str, body: UpdateTodos) -> Run:
+    """Replace the run's to-do list."""
+    with db.connection() as conn:
+        unfinished_run(conn, run_id)
+        conn.execute(
+            "UPDATE runs SET todos = ? WHERE run_id = ?",
+            (json.dumps([t.model_dump() for t in body.todos]), run_id),
+        )
+        return run_out(conn, run_id)
+
+
+@app.post("/api/runs/{run_id}/finish", operation_id="finish_run")
+def finish_run(run_id: str, body: FinishRun) -> Run:
+    """Finish the run with a summary."""
+    with db.connection() as conn:
+        unfinished_run(conn, run_id)
+        conn.execute(
+            "UPDATE runs SET finished_at = ?, summary = ? WHERE run_id = ?",
+            (db.now(), body.summary, run_id),
+        )
+        return run_out(conn, run_id)
+
+
+@app.get("/api/runs/latest", operation_id="get_latest_run")
+def get_latest_run() -> Run | None:
+    """Return the latest run, or null when there has been none."""
+    with db.connection() as conn:
+        row = conn.execute(
+            "SELECT run_id FROM runs ORDER BY started_at DESC, rowid DESC LIMIT 1"
+        ).fetchone()
+        return run_out(conn, row["run_id"]) if row else None
