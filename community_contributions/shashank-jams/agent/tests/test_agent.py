@@ -3,6 +3,7 @@ from contextlib import nullcontext
 import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
+from langchain_core.utils.function_calling import convert_to_openai_tool
 from pydantic import SecretStr
 
 from agent import __main__ as cli
@@ -49,7 +50,7 @@ def screen_script(screen, rationale="Approved on C1 and C3."):
             {"ratings": {f"C{i}": 3 for i in range(1, 9)}},
             call_id="5",
         ),
-        tool_call("submit_screen", {"screen": screen}, call_id="6"),
+        tool_call("submit_screen", screen, call_id="6"),
         tool_call("release_decision", call_id="7"),
         AIMessage(content=rationale),
     ]
@@ -84,8 +85,8 @@ def test_release_is_blocked_before_sign_off(backend, make_screen):
 
 def test_a_refused_screen_reaches_the_model(backend, make_screen):
     replies = [
-        tool_call("submit_screen", {"screen": make_screen("reject", k4="fail")}, "1"),
-        tool_call("submit_screen", {"screen": make_screen("reject")}, "2"),
+        tool_call("submit_screen", make_screen("reject", k4="fail"), "1"),
+        tool_call("submit_screen", make_screen("reject"), "2"),
         AIMessage(content="Rejected."),
     ]
     main.run("APP-5001", "t1", stub(*replies))
@@ -158,3 +159,16 @@ def test_model_base_url(monkeypatch):
     assert llm.openai_api_base == "http://localhost:11434/v1"
     assert isinstance(llm.openai_api_key, SecretStr)
     assert llm.openai_api_key.get_secret_value() == "none"
+
+
+def test_submit_screen_takes_the_fields_directly():
+    tool = next(t for t in main.tools_for("APP-5001") if t.name == "submit_screen")
+    fields = set(convert_to_openai_tool(tool)["function"]["parameters"]["properties"])
+    assert fields == {
+        "knockouts",
+        "ratings",
+        "hold_reasons",
+        "decision",
+        "reference",
+        "rationale",
+    }

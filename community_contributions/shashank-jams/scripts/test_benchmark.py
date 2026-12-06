@@ -36,9 +36,7 @@ def test_a_right_screen_is_scored(monkeypatch, tmp_path, make_screen):
     replies = [
         AIMessage(
             content="",
-            tool_calls=[
-                {"name": "submit_screen", "args": {"screen": make_screen()}, "id": "1"}
-            ],
+            tool_calls=[{"name": "submit_screen", "args": make_screen(), "id": "1"}],
         ),
         AIMessage(content="Approved."),
     ]

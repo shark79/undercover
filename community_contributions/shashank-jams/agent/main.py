@@ -68,10 +68,10 @@ def tools_for(application_id: str) -> list[BaseTool]:
         """Work out the score from the eight ratings, 0 to 5 each."""
         return call("POST", "/api/score", ratings.model_dump())
 
-    @tool
-    def submit_screen(screen: Screen) -> str:
+    @tool(args_schema=Screen)
+    def submit_screen(**screen: Any) -> str:
         """Submit the screen. The backend adds the score and any sign-off needed."""
-        return call("POST", f"{base}/screen", screen.model_dump())
+        return call("POST", f"{base}/screen", Screen(**screen).model_dump())
 
     @tool
     def release_decision() -> str:
