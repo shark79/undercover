@@ -77,15 +77,7 @@ def tools_for(application_id: str) -> list[BaseTool]:
     def submit_screen(**screen: Any) -> str:
         """Submit the screen. The backend adds the score and any sign-off needed."""
         reply = api.call("POST", f"{base}/screen", Screen(**screen).model_dump())
-        if reply.startswith("Refused ("):
-            return reply
-        stored = json.loads(reply)["screen"]
-        standing = STANDING[json.loads(reply)["status"]]
-        if stored["decision"] == "hold":
-            standing = "a hold for a recruiter"
-        return (
-            f"Accepted: {stored['decision']}, score {stored['score']:.1f}, {standing}"
-        )
+        return reply if reply.startswith("Refused (") else accepted(json.loads(reply))
 
     @tool
     def release_decision() -> str:
