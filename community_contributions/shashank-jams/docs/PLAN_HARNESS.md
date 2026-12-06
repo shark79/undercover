@@ -136,16 +136,16 @@ Builds everything the two agents and the dashboard will call. It comes first so 
 
 Success criteria:
 
-- [ ] Tests: failing a fresh application returns it to `waiting` with `attempts` 1 and an error step; failing it again leaves it `left_for_recruiter`; starting it then returns 409.
-- [ ] A test: `fail_screening` on an application that isn't `in_progress` returns 409.
-- [ ] A test: an application `in_progress` when the backend starts is `waiting` with `attempts` 1; one already at 1 becomes `left_for_recruiter`. An unfinished run is finished, with a summary starting "The run stopped:".
-- [ ] Tests: `start_run` with `cap` 5 returns a run; `update_todos` stores the list and `get_latest_run` returns it; `finish_run` stores the summary and the finish time; a to-do with a state outside the four is refused with 422.
-- [ ] Tests for the run rules: `cap` 0 is refused with 422; a second `start_run` while one is unfinished is refused with 409; `update_todos` and `finish_run` on a finished run are refused with 409.
-- [ ] Tests: the documents split into `rubric-1` to `rubric-8` and `job-description-1` to `job-description-4`; `read_section` for `rubric-3` returns the knock-out table and the month-counting rules; an unknown id is 404.
-- [ ] A test: `/api/score` with all eight ratings at `{rating: 3, evidence: "..."}` returns 60.0.
-- [ ] A test: `/api/instructions` returns `queue` and `screen`; `/api/rubric` and `/api/job-description` are 404.
-- [ ] Every earlier backend test still passes, updated for the ratings shape and `fail_screening`.
-- [ ] `npm run check` passes.
+- [x] Tests: failing a fresh application returns it to `waiting` with `attempts` 1 and an error step; failing it again leaves it `left_for_recruiter`; starting it then returns 409.
+- [x] A test: `fail_screening` on an application that isn't `in_progress` returns 409.
+- [x] A test: an application `in_progress` when the backend starts is `waiting` with `attempts` 1; one already at 1 becomes `left_for_recruiter`. An unfinished run is finished, with a summary starting "The run stopped:".
+- [x] Tests: `start_run` with `cap` 5 returns a run; `update_todos` stores the list and `get_latest_run` returns it; `finish_run` stores the summary and the finish time; a to-do with a state outside the four is refused with 422.
+- [x] Tests for the run rules: `cap` 0 is refused with 422; a second `start_run` while one is unfinished is refused with 409; `update_todos` and `finish_run` on a finished run are refused with 409.
+- [x] Tests: the documents split into `rubric-1` to `rubric-8` and `job-description-1` to `job-description-4`; `read_section` for `rubric-3` returns the knock-out table and the month-counting rules; an unknown id is 404.
+- [x] A test: `/api/score` with all eight ratings at `{rating: 3, evidence: "..."}` returns 60.0.
+- [x] A test: `/api/instructions` returns `queue` and `screen`; `/api/rubric` and `/api/job-description` are 404.
+- [x] Every earlier backend test still passes, updated for the ratings shape and `fail_screening`.
+- [x] `npm run check` passes.
 
 ## Phase 2: the screener
 

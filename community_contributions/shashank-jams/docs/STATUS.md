@@ -15,6 +15,12 @@ The screening pilot is built, as `docs/PLAN.md` describes. Every criterion is me
 - `e2e/`: Playwright tests on their own backend (port 8110, database `e2e/test-results/e2e.db`, deleted at the start of each run) and dashboard (port 5283), so they never touch the dev servers or the real database
 - `scripts/evaluate.py`: compares the stored screens with the recruiters' answer key in `data/evals/decisions.json` (decision, knock-outs, C1 and C3 within one point, score band; a check with no expected value is skipped). `--tiny` limits it to the 5 tiny cases. It is the only code that reads `data/evals/`. Needs the backend running.
 
+## The harness build (in progress)
+
+Building `docs/PLAN_HARNESS.md`. Done so far:
+
+- Phase 1, the backend: runs with a to-do list and a summary (one run at a time, `cap` at least 1), sections of the rubric and the job description at `/api/sections/{id}` (such as `rubric-3`), `fail_screening` counting attempts (the second failure leaves an application `left_for_recruiter`), one ratings shape for `/api/score`, and the instructions in `backend/instructions/`. An existing `backend/resumescreener.db` must be deleted once, so it reseeds with the new columns.
+
 ## Results on the dev queue (default model, 2026-11-29)
 
 All 25 applications screened: 9 approved and released, 2 rejected on K4 and released, 9 rejections waiting for sign-off, 5 holds.
