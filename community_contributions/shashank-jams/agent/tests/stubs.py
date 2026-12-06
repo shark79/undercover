@@ -64,3 +64,20 @@ def screen_script(screen, rationale="Approved on C1 and C3.", release=True):
         *([tool_call("release_decision", call_id="6")] if release else []),
         AIMessage(content=rationale),
     ]
+
+
+class FlakyModel(StubModel):
+    """A model whose first `failures` calls raise, as a provider timeout would."""
+
+    failures: int = 0
+
+    def _generate(self, messages, *args, **kwargs):
+        if self.failures:
+            self.failures -= 1
+            raise RuntimeError("The model timed out")
+        return super()._generate(messages, *args, **kwargs)
+
+
+class InterruptedModel(StubModel):
+    def _generate(self, *args, **kwargs):
+        raise KeyboardInterrupt

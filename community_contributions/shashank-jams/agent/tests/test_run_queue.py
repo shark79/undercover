@@ -1,0 +1,263 @@
+import json
+from contextlib import nullcontext
+from itertools import count
+
+import pytest
+from langchain_core.messages import AIMessage, HumanMessage
+
+from agent import api, main
+from agent.tests.stubs import (
+    FailingModel,
+    FlakyModel,
+    InterruptedModel,
+    screen_script,
+    stub,
+    tool_call,
+)
+
+ids = count()
+
+
+@pytest.fixture
+def backend(client, monkeypatch):
+    monkeypatch.setattr(api, "backend", lambda: nullcontext(client))
+    monkeypatch.delenv("MODEL_NAME", raising=False)
+    monkeypatch.delenv("MODEL_BASE_URL", raising=False)
+    return client
+
+
+def waiting(backend):
+    queue = backend.get("/api/applications").json()
+    return [a["application_id"] for a in queue if a["status"] == "waiting"]
+
+
+def application(backend, application_id):
+    return backend.get(f"/api/applications/{application_id}").json()
+
+
+def steps(backend, application_id):
+    return backend.get(f"/api/applications/{application_id}/steps").json()
+
+
+def todos(*pairs):
+    items = [{"application_id": a, "state": s} for a, s in pairs]
+    return tool_call("write_todos", {"todos": items}, f"todos-{next(ids)}")
+
+
+def screen(application_id, call_id=None):
+    return tool_call(
+        "screen_application",
+        {"application_id": application_id},
+        call_id or application_id,
+    )
+
+
+def latest(backend):
+    return backend.get("/api/runs/latest").json()
+
+
+def test_the_queue_agents_tools_are_exactly_these():
+    names = [t.name for t in main.queue_tools("run", 2, set(), None)]
+    assert names == ["list_waiting_applications", "write_todos", "screen_application"]
+
+
+def test_a_run_with_a_cap_of_two_screens_two_and_leaves_the_rest(backend, make_screen):
+    queue = waiting(backend)
+    first, second = queue[:2]
+    plan = [(first, "to_do"), (second, "to_do")]
+    replies = [
+        tool_call("list_waiting_applications", call_id="list"),
+        todos(*plan),
+        screen(first),
+        todos((first, "done"), (second, "in_progress")),
+        screen(second),
+        todos((first, "done"), (second, "done")),
+        AIMessage(content="Screened two applications."),
+    ]
+    screens = [*screen_script(make_screen()), *screen_script(make_screen())]
+    summary = main.run_queue(2, stub(*replies), stub(*screens))
+    assert summary == "Screened two applications."
+    run = latest(backend)
+    assert run["cap"] == 2
+    assert run["todos"] == [
+        {"application_id": first, "state": "done"},
+        {"application_id": second, "state": "done"},
+    ]
+    assert run["summary"] == summary
+    assert run["finished_at"]
+    assert waiting(backend) == queue[2:]
+    assert len(waiting(backend)) == 23
+
+
+def test_the_cap_is_the_number_waiting_when_none_is_given(backend):
+    replies = [AIMessage(content="Done."), AIMessage(content="Done again.")]
+    main.run_queue(None, stub(*replies))
+    assert latest(backend)["cap"] == 25
+
+
+def test_a_third_application_on_a_cap_of_two_is_refused(backend, make_screen):
+    first, second, third = waiting(backend)[:3]
+    replies = [
+        screen(first),
+        screen(second),
+        screen(third),
+        AIMessage(content="Stopped at the cap."),
+    ]
+    screens = [*screen_script(make_screen()), *screen_script(make_screen())]
+    main.run_queue(2, stub(*replies), stub(*screens))
+    assert application(backend, third)["status"] == "waiting"
+    assert steps(backend, third) == []
+
+
+def test_a_failed_application_does_not_stop_the_run_and_is_tried_again(
+    backend, make_screen
+):
+    first, second = waiting(backend)[:2]
+    replies = [
+        screen(first, "a"),
+        screen(second),
+        screen(first, "b"),
+        AIMessage(content="All done."),
+    ]
+    screens = [*screen_script(make_screen()), *screen_script(make_screen())]
+    llm = FlakyModel(messages=iter(screens), failures=1)
+    main.run_queue(2, stub(*replies), llm)
+    body = application(backend, first)
+    assert (body["status"], body["attempts"]) == ("decided", 1)
+    assert application(backend, second)["status"] == "decided"
+    recorded = [(s["kind"], s["detail"]) for s in steps(backend, first)]
+    assert sum(k == "error" for k, _ in recorded) == 1
+    results = [d for k, d in recorded if k == "tool_result"]
+    assert sum(d.startswith("Accepted") for d in results) == 1
+    assert results.count("Released") == 1
+
+
+def test_an_application_that_fails_twice_is_left_for_a_recruiter(backend):
+    first = waiting(backend)[0]
+    replies = [
+        screen(first, "a"),
+        screen(first, "b"),
+        todos((first, "left_for_recruiter")),
+        AIMessage(content="One left for a recruiter."),
+    ]
+    main.run_queue(1, stub(*replies), FailingModel(messages=iter([])))
+    assert application(backend, first)["status"] == "left_for_recruiter"
+    run = latest(backend)
+    assert run["todos"] == [{"application_id": first, "state": "left_for_recruiter"}]
+    assert run["finished_at"]
+
+
+def test_only_an_application_that_failed_twice_can_be_left_for_a_recruiter(
+    backend, make_screen
+):
+    first = waiting(backend)[0]
+    replies = [
+        screen(first),
+        todos((first, "left_for_recruiter")),
+        todos((first, "done")),
+        AIMessage(content="Done."),
+    ]
+    reject = make_screen("reject")
+    main.run_queue(1, stub(*replies), stub(*screen_script(reject)))
+    assert application(backend, first)["status"] == "waiting_for_sign_off"
+    assert latest(backend)["todos"] == [{"application_id": first, "state": "done"}]
+
+
+def test_a_hold_is_done_on_the_to_do_list(backend, make_screen):
+    first = waiting(backend)[0]
+    replies = [screen(first), todos((first, "done")), AIMessage(content="Done.")]
+    hold = make_screen("hold")
+    main.run_queue(1, stub(*replies), stub(*screen_script(hold, release=False)))
+    assert application(backend, first)["screen"]["decision"] == "hold"
+    assert latest(backend)["todos"] == [{"application_id": first, "state": "done"}]
+
+
+def test_a_queue_agent_that_stops_early_is_sent_the_missed_application(
+    backend, make_screen
+):
+    first, second, third = waiting(backend)[:3]
+    replies = [
+        screen(first),
+        AIMessage(content="Finished."),
+        screen(second),
+        AIMessage(content="Finished for real."),
+    ]
+    screens = [*screen_script(make_screen()), *screen_script(make_screen())]
+    llm = stub(*replies)
+    summary = main.run_queue(2, llm, stub(*screens))
+    assert application(backend, second)["status"] == "decided"
+    assert summary == "Finished for real."
+    nudged = [m for c in llm.calls for m in c if isinstance(m, HumanMessage)]
+    assert any(second in m.content and third not in m.content for m in nudged)
+
+
+def test_a_missed_application_still_not_screened_is_named_in_the_summary(backend):
+    replies = [AIMessage(content="Finished."), AIMessage(content="Still finished.")]
+    summary = main.run_queue(1, stub(*replies))
+    assert summary.startswith("Still finished.")
+    assert "APP-5001" in summary.split("\n")[1]
+
+
+def test_an_application_left_in_progress_is_put_back_before_a_run(backend):
+    backend.post("/api/applications/APP-5003/start", json={"thread_id": "t0"})
+    replies = [AIMessage(content="Done."), AIMessage(content="Done again.")]
+    main.run_queue(1, stub(*replies))
+    body = application(backend, "APP-5003")
+    assert (body["status"], body["attempts"]) == ("waiting", 1)
+    assert steps(backend, "APP-5003")[-1] == {
+        **steps(backend, "APP-5003")[-1],
+        "kind": "error",
+        "detail": "The run stopped before this application was finished",
+    }
+
+
+def test_a_queue_agent_that_fails_midway_finishes_the_run(backend):
+    def script():
+        yield screen("APP-5001")
+        raise RuntimeError("The model timed out")
+
+    llm = stub().model_copy(update={"messages": script()})
+    summary = main.run_queue(2, llm, FailingModel(messages=iter([])))
+    run = latest(backend)
+    assert run["summary"] == summary
+    assert summary == "The run stopped: The model timed out"
+    assert run["finished_at"]
+    queue = backend.get("/api/applications").json()
+    assert "in_progress" not in {a["status"] for a in queue}
+
+
+def test_an_interrupt_fails_what_is_in_progress_and_finishes_the_run(backend):
+    llm = stub(screen("APP-5001"))
+    with pytest.raises(KeyboardInterrupt):
+        main.run_queue(1, llm, InterruptedModel(messages=iter([])))
+    run = latest(backend)
+    assert run["summary"] == "The run stopped: KeyboardInterrupt"
+    assert run["finished_at"]
+    body = application(backend, "APP-5001")
+    assert (body["status"], body["attempts"]) == ("waiting", 1)
+
+
+def test_nothing_waiting_starts_no_run(backend):
+    for application_id in [
+        a["application_id"] for a in backend.get("/api/applications").json()
+    ]:
+        for _ in range(2):
+            backend.post(
+                f"/api/applications/{application_id}/start", json={"thread_id": "t"}
+            )
+            backend.post(
+                f"/api/applications/{application_id}/fail", json={"error": "x"}
+            )
+    assert main.run_queue(None, stub()) == "No applications are waiting"
+    assert latest(backend) is None
+
+
+def test_the_waiting_list_has_the_id_the_date_and_the_attempts(backend):
+    tool = main.queue_tools("run", 1, set(), None)[0]
+    listed = json.loads(tool.invoke({}))
+    assert listed[0] == {
+        "application_id": "APP-5001",
+        "submitted_on": application(backend, "APP-5001")["submitted_on"],
+        "attempts": 0,
+    }
+    assert len(listed) == 25

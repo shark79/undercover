@@ -1,41 +1,23 @@
-"""Screen every waiting application in queue order, or the ids given."""
+"""Work the queue, or screen the applications named: uv run -m agent [--cap N] [IDS]."""
 
-import sys
-from uuid import uuid4
+import argparse
 
-from agent.main import backend, run
-
-
-def waiting() -> list[str]:
-    """Return the waiting applications' ids, in queue order."""
-    with backend() as client:
-        queue = client.get("/api/applications").json()
-    return [a["application_id"] for a in queue if a["status"] == "waiting"]
+from agent.main import run_queue
+from agent.screener import screen_application
 
 
-def outcome(application_id: str) -> str:
-    """Describe where an application stands after a run."""
-    with backend() as client:
-        body = client.get(f"/api/applications/{application_id}").json()
-    screen = body["screen"]
-    if screen is None:
-        return f"{application_id}: {body['status']}, no screen"
-    return (
-        f"{application_id}: {screen['decision']}, {screen['score']:.1f},"
-        f" {body['status']}\n  {screen['rationale']}"
-    )
-
-
-def main(ids: list[str]) -> None:
-    """Screen each application in turn, reporting failures and going on."""
-    for application_id in ids or waiting():
-        try:
-            run(application_id, uuid4().hex)
-        except Exception as error:  # noqa: BLE001
-            print(f"{application_id}: failed, {error}")
-            continue
-        print(outcome(application_id))
+def main(argv: list[str] | None = None) -> None:
+    """Screen the ids named, each alone with no run, or work the queue in one run."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ids", nargs="*", help="applications to screen, with no run")
+    parser.add_argument("--cap", type=int, help="most applications a run may screen")
+    args = parser.parse_args(argv)
+    if args.ids:
+        for application_id in args.ids:
+            print(screen_application(application_id))
+    else:
+        print(run_queue(args.cap))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

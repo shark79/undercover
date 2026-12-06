@@ -1,146 +1,163 @@
-"""The ResumeScreener Agent."""
+"""The queue agent: one run works the waiting applications, up to a cap."""
 
 import json
-import os
 from typing import Any
 
-import httpx
-from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
+from langchain_core.messages import HumanMessage
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool, tool
-from langchain_openai import ChatOpenAI
-from pydantic import SecretStr
 
-from backend.schemas import Ratings, Screen
+from agent import api, models
+from agent.screener import screen_application
+from backend.schemas import Todo
 
-load_dotenv(override=True)
-
-BACKEND_URL = "http://localhost:8100"
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "openai/gpt-6-luna"
-RESULT_LIMIT = 500
-MODEL_TIMEOUT_SECONDS = 120
-NO_SCREEN = "The agent finished without submitting a screen."
+NOTHING_WAITING = "No applications are waiting"
+INTERRUPTED = "The run stopped before this application was finished"
 
 
-def backend() -> httpx.Client:
-    """Return a client for the ResumeScreener backend."""
-    return httpx.Client(base_url=BACKEND_URL, timeout=30)
+def applications() -> list[dict[str, Any]]:
+    """Return the queue, in order, as the backend lists it."""
+    return json.loads(api.call("GET", "/api/applications"))
 
 
-def call(method: str, path: str, body: Any = None) -> str:
-    """Call the backend and return its reply as text, refusals included."""
-    with backend() as client:
-        response = client.request(method, path, json=body)
-    if response.is_success:
-        return response.text
-    return f"Refused ({response.status_code}): {response.json()['detail']}"
+def waiting() -> list[str]:
+    """Return the ids of the waiting applications, oldest first."""
+    return [a["application_id"] for a in applications() if a["status"] == "waiting"]
 
 
-def tools_for(application_id: str) -> list[BaseTool]:
-    """Return the agent's tools, each bound to the one application it screens."""
-    base = f"/api/applications/{application_id}"
-
-    @tool
-    def get_screening_input() -> str:
-        """Read the application: resume, screening answers, questions, cover letter."""
-        return call("GET", f"{base}/screening-input")
-
-    @tool
-    def get_candidate_history() -> str:
-        """Read the candidate's earlier applications to Company XYZ."""
-        return call("GET", f"{base}/history")
-
-    @tool
-    def calculate_score(ratings: Ratings) -> str:
-        """Work out the score from the eight ratings, each with its evidence."""
-        return call("POST", "/api/score", ratings.model_dump())
-
-    @tool(args_schema=Screen)
-    def submit_screen(**screen: Any) -> str:
-        """Submit the screen. The backend adds the score and any sign-off needed."""
-        return call("POST", f"{base}/screen", Screen(**screen).model_dump())
-
-    @tool
-    def release_decision() -> str:
-        """Release an approve or reject to the candidate, once it is final."""
-        return call("POST", f"{base}/release")
-
-    return [
-        get_screening_input,
-        get_candidate_history,
-        calculate_score,
-        submit_screen,
-        release_decision,
-    ]
+def put_back() -> None:
+    """Send every application left in progress back, as a failed attempt."""
+    for a in applications():
+        if a["status"] == "in_progress":
+            api.call(
+                "POST",
+                f"/api/applications/{a['application_id']}/fail",
+                {"error": INTERRUPTED},
+            )
 
 
-def model() -> ChatOpenAI:
-    """Return the model in MODEL_NAME, or GPT-6 Luna, on OpenRouter or MODEL_BASE_URL.
+def missed(cap: int, started: set[str]) -> list[str]:
+    """Return the waiting applications the run should still screen within its cap.
 
-    MODEL_BASE_URL points at any OpenAI-compatible server, such as Ollama or vLLM.
+    These are the retries, then as many new ones as the cap has room for.
     """
-    name = os.getenv("MODEL_NAME")
-    base_url = os.getenv("MODEL_BASE_URL")
-    # The OpenRouter key only ever goes to OpenRouter.
-    key = (os.getenv("MODEL_API_KEY") or "none") if base_url else None
-    return ChatOpenAI(
-        model=name or DEFAULT_MODEL,
-        base_url=base_url or OPENROUTER_BASE_URL,
-        api_key=SecretStr(key or os.environ["OPENROUTER_API_KEY"]),
-        reasoning_effort=None if name else "low",
-        timeout=MODEL_TIMEOUT_SECONDS,
-        max_retries=1,
-    )
+    ids = waiting()
+    new = [i for i in ids if i not in started][: max(cap - len(started), 0)]
+    return [i for i in ids if i in started] + new
 
 
-def steps(message: BaseMessage) -> list[dict[str, str]]:
-    """Turn one message from the agent into the steps the dashboard shows."""
-    if isinstance(message, ToolMessage):
-        return [{"kind": "tool_result", "detail": message.text[:RESULT_LIMIT]}]
-    if isinstance(message, AIMessage) and message.tool_calls:
-        return [
-            {"kind": "tool_call", "detail": f"{c['name']} {json.dumps(c['args'])}"}
-            for c in message.tool_calls
+def queue_tools(
+    run_id: str, cap: int, started: set[str], screener_llm: BaseChatModel | None
+) -> list[BaseTool]:
+    """Return the queue agent's tools for one run."""
+
+    @tool
+    def list_waiting_applications() -> str:
+        """List the waiting applications, oldest first, with their attempts."""
+        keys = ("application_id", "submitted_on", "attempts")
+        return json.dumps(
+            [
+                {k: a[k] for k in keys}
+                for a in applications()
+                if a["status"] == "waiting"
+            ]
+        )
+
+    @tool
+    def write_todos(todos: list[Todo]) -> str:
+        """Store the run's to-do list, replacing the last one."""
+        status = {a["application_id"]: a["status"] for a in applications()}
+        wrong = [
+            t.application_id
+            for t in todos
+            if t.state == "left_for_recruiter"
+            and status.get(t.application_id) != "left_for_recruiter"
         ]
-    return [{"kind": "reply", "detail": message.text}]
+        if wrong:
+            return (
+                f"Refused: {', '.join(wrong)} has not failed twice, "
+                "so is not left for a recruiter"
+            )
+        body = {"todos": [t.model_dump() for t in todos]}
+        reply = api.call("PUT", f"/api/runs/{run_id}/todos", body)
+        return reply if reply.startswith("Refused (") else "Saved"
+
+    @tool("screen_application")
+    def screen(application_id: str) -> str:
+        """Screen one application with a fresh screener; it replies in one line."""
+        status = {a["application_id"]: a["status"] for a in applications()}.get(
+            application_id
+        )
+        if status != "waiting":
+            return f"Refused: {application_id} is not waiting"
+        if application_id not in started and len(started) >= cap:
+            return f"Refused: this run is capped at {cap} applications"
+        started.add(application_id)
+        return screen_application(application_id, screener_llm)
+
+    return [list_waiting_applications, write_todos, screen]
 
 
-def screen(agent: Any, application_id: str, thread_id: str) -> str:
-    """Stream the agent on one application, recording each step; return its reply."""
-    reply = ""
-    updates = agent.stream(
-        {"messages": [{"role": "user", "content": f"Screen {application_id}."}]},
-        config={"configurable": {"thread_id": thread_id}},
-        stream_mode="updates",
-    )
-    messages = (m for update in updates for n in update.values() for m in n["messages"])
-    for message in messages:
-        for step in steps(message):
-            call("POST", f"/api/applications/{application_id}/steps", step)
-            if step["kind"] == "reply":
-                reply = step["detail"]
-    return reply
+def finish(run_id: str, summary: str) -> None:
+    """Finish the run with its summary."""
+    api.call("POST", f"/api/runs/{run_id}/finish", {"summary": summary})
 
 
-def run(application_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
-    """Screen one application and return the agent's final reply."""
-    base = f"/api/applications/{application_id}"
-    with backend() as client:
-        client.post(f"{base}/start", json={"thread_id": thread_id}).raise_for_status()
-        instructions = client.get("/api/instructions").json()["screen"]
+def work(
+    run_id: str,
+    cap: int,
+    count: int,
+    llm: BaseChatModel | None,
+    screener_llm: BaseChatModel | None,
+) -> str:
+    """Run the queue agent and the check for missed applications; return its summary."""
+    started: set[str] = set()
+    instructions = json.loads(api.call("GET", "/api/instructions"))["queue"]
     agent = create_agent(
-        llm or model(), tools=tools_for(application_id), system_prompt=instructions
+        llm or models.model(),
+        tools=queue_tools(run_id, cap, started, screener_llm),
+        system_prompt=instructions,
     )
+    config = RunnableConfig(recursion_limit=20 + 8 * count)
+    state = agent.invoke({"messages": [HumanMessage("Work the queue.")]}, config)
+    left = missed(cap, started)
+    if left:
+        nudge = HumanMessage(
+            f"Still waiting, within the cap of {cap}: {', '.join(left)}. Screen them."
+        )
+        state = agent.invoke({"messages": [*state["messages"], nudge]}, config)
+    summary = state["messages"][-1].text or "The run finished with no summary."
+    left = missed(cap, started)
+    return f"{summary}\nNot screened: {', '.join(left)}" if left else summary
+
+
+def run_queue(
+    cap: int | None = None,
+    llm: BaseChatModel | None = None,
+    screener_llm: BaseChatModel | None = None,
+) -> str:
+    """Work the waiting applications in one run and return the summary.
+
+    The queue agent uses `llm` and each screener `screener_llm`, or the default model.
+    """
+    put_back()
+    count = len(waiting())
+    if not count:
+        return NOTHING_WAITING
+    cap = count if cap is None else cap
+    reply = api.call("POST", "/api/runs", {"cap": cap})
+    if reply.startswith("Refused ("):
+        raise RuntimeError(reply)
+    run_id = json.loads(reply)["run_id"]
     try:
-        reply = screen(agent, application_id, thread_id)
-    except Exception as error:
-        call("POST", f"{base}/fail", {"error": f"The run failed: {error}"})
-        raise
-    with backend() as client:
-        status = client.get(base).json()["status"]
-    if status == "in_progress":
-        call("POST", f"{base}/fail", {"error": NO_SCREEN})
-    return reply
+        summary = work(run_id, cap, count, llm, screener_llm)
+    except (Exception, KeyboardInterrupt) as error:
+        put_back()
+        finish(run_id, f"The run stopped: {str(error) or type(error).__name__}")
+        if isinstance(error, KeyboardInterrupt):
+            raise
+        return f"The run stopped: {error}"
+    finish(run_id, summary)
+    return summary
