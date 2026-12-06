@@ -20,6 +20,8 @@ The screening pilot is built, as `docs/PLAN.md` describes. Every criterion is me
 Building `docs/PLAN_HARNESS.md`. Done so far:
 
 - Phase 1, the backend: runs with a to-do list and a summary (one run at a time, `cap` at least 1), sections of the rubric and the job description at `/api/sections/{id}` (such as `rubric-3`), `fail_screening` counting attempts (the second failure leaves an application `left_for_recruiter`), one ratings shape for `/api/score`, and the instructions in `backend/instructions/`. An existing `backend/resumescreener.db` must be deleted once, so it reseeds with the new columns.
+- Phase 2, the screener (`agent/screener.py`): a fresh `create_agent` per application with six tools (`get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen`, `release_decision`), a step limit of 60, and `screen_application` as the one place that catches failures. Its report line comes from the backend's record. `agent/feedback.py` returns a failed call's exact error and an example, and ends the attempt on the same failure twice; `agent/forced.py` has the server force the screen's schema where it can. The model (`agent/models.py`) is `deepseek/deepseek-v4.1-flash` at low effort by default, with a 120-second timeout and 5 retries.
+- Phase 3, the queue agent (`agent/main.py`, `run_queue`): tools `list_waiting_applications`, `write_todos` and `screen_application`; the cap, the missed check, and recovery before and after a run. `uv run -m agent`, `uv run -m agent --cap 5`, and `uv run -m agent APP-5001` (the screener alone, no run). `scripts/benchmark.py` screens through the same path and counts malformed calls and input tokens.
 
 ## Results on the dev queue (default model, 2026-11-29)
 

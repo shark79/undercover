@@ -168,23 +168,23 @@ Builds the subagent that screens one application. It goes before the queue agent
 
 Success criteria:
 
-- [ ] A test: the screener's tools are exactly `get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen` and `release_decision`.
-- [ ] A stub-model test: the screener's first model call holds only its instructions and one message, "Screen APP-5001.".
-- [ ] A test: the table of contents at the end of `screen.md` lists exactly the sections the backend serves, with the same ids and titles.
-- [ ] A stub-model test: a full screen of APP-5001 reads three sections in one call, scores, submits, releases and ends `decided` and released. The steps include the three `read` steps.
-- [ ] A stub-model test: the report is built from the backend's record, not the model's text. The stub's final reply says something else, and the report still shows the stored decision, score, status and the rationale's first sentence.
-- [ ] A stub-model test: `submit_screen` and `release_decision` reply with one short line each, not the application JSON.
-- [ ] A stub-model test: a screener that submits an approve but never calls `release_decision` gives a report line saying the approve wasn't released.
-- [ ] A stub-model test: with a forcing server, the forced screen from `with_structured_output` replaces the model's `submit_screen` arguments; with a non-forcing server, the model's own arguments are used.
-- [ ] A stub-model test: the forced call raises, as a server rejecting `response_format` would. The model's own arguments are checked and submitted, and the attempt doesn't fail.
-- [ ] A stub-model test: a malformed `calculate_score` call gets back the exact error and an example, with no echo of the arguments; the corrected call succeeds.
-- [ ] A stub-model test: a screen the backend refuses (an approve with K4 `fail`) is sent back with the backend's message and an example; the corrected screen is accepted.
-- [ ] A stub-model test: the same refusal twice in a row ends the attempt; the application is back in `waiting` with `attempts` 1 and an error step naming the repeated failure.
-- [ ] A stub-model test: a screener that never submits hits the step limit of 60, and the application is back in `waiting` with an error step.
-- [ ] A stub-model test: a model that raises is caught by `screen_application` alone, and the application is back in `waiting`. A failure after the screen was accepted leaves the screen in place and records no failure.
-- [ ] A test: when `start_screening` is refused, `screen_application` records nothing and reports why.
-- [ ] Unit tests: the model has a 120-second timeout and 5 retries; with no `MODEL_NAME` set it is `deepseek/deepseek-v4.1-flash` at low effort; the OpenRouter key goes only to OpenRouter; the forcing choice is right for a `MODEL_BASE_URL` server and for OpenRouter models with and without `structured_outputs` (with the models list stubbed).
-- [ ] `npm run check` passes.
+- [x] A test: the screener's tools are exactly `get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen` and `release_decision`.
+- [x] A stub-model test: the screener's first model call holds only its instructions and one message, "Screen APP-5001.".
+- [x] A test: the table of contents at the end of `screen.md` lists exactly the sections the backend serves, with the same ids and titles.
+- [x] A stub-model test: a full screen of APP-5001 reads three sections in one call, scores, submits, releases and ends `decided` and released. The steps include the three `read` steps.
+- [x] A stub-model test: the report is built from the backend's record, not the model's text. The stub's final reply says something else, and the report still shows the stored decision, score, status and the rationale's first sentence.
+- [x] A stub-model test: `submit_screen` and `release_decision` reply with one short line each, not the application JSON.
+- [x] A stub-model test: a screener that submits an approve but never calls `release_decision` gives a report line saying the approve wasn't released.
+- [x] A stub-model test: with a forcing server, the forced screen from `with_structured_output` replaces the model's `submit_screen` arguments; with a non-forcing server, the model's own arguments are used.
+- [x] A stub-model test: the forced call raises, as a server rejecting `response_format` would. The model's own arguments are checked and submitted, and the attempt doesn't fail.
+- [x] A stub-model test: a malformed `calculate_score` call gets back the exact error and an example, with no echo of the arguments; the corrected call succeeds.
+- [x] A stub-model test: a screen the backend refuses (an approve with K4 `fail`) is sent back with the backend's message and an example; the corrected screen is accepted.
+- [x] A stub-model test: the same refusal twice in a row ends the attempt; the application is back in `waiting` with `attempts` 1 and an error step naming the repeated failure.
+- [x] A stub-model test: a screener that never submits hits the step limit of 60, and the application is back in `waiting` with an error step.
+- [x] A stub-model test: a model that raises is caught by `screen_application` alone, and the application is back in `waiting`. A failure after the screen was accepted leaves the screen in place and records no failure.
+- [x] A test: when `start_screening` is refused, `screen_application` records nothing and reports why.
+- [x] Unit tests: the model has a 120-second timeout and 5 retries; with no `MODEL_NAME` set it is `deepseek/deepseek-v4.1-flash` at low effort; the OpenRouter key goes only to OpenRouter; the forcing choice is right for a `MODEL_BASE_URL` server and for OpenRouter models with and without `structured_outputs` (with the models list stubbed).
+- [x] `npm run check` passes.
 
 ## Phase 3: the queue agent
 
@@ -215,19 +215,19 @@ Builds the agent that works a whole run, and the command line.
 
 Success criteria:
 
-- [ ] A test: the queue agent's tools are exactly `list_waiting_applications`, `write_todos` and `screen_application`.
-- [ ] A stub-model test: a run with `cap` 2 on the seeded queue writes a to-do list, screens two applications and finishes. The stored list has both `done`, and `get_latest_run` returns the list and the summary. The other 23 applications are still `waiting`.
-- [ ] A stub-model test: the queue agent tries a third application on a `cap` 2 run; the tool refuses it, and the application stays `waiting`.
-- [ ] A stub-model test: the screener fails on the first application. The run goes on to the next, the first is back in `waiting` with `attempts` 1, and the queue agent screens it again later in the run.
-- [ ] A stub-model test: an application that fails twice is `left_for_recruiter`, its to-do item is `left_for_recruiter`, and the run still finishes.
-- [ ] A stub-model test: the queue agent finishes after one application on a `cap` 2 run. Code sends it the missed application's id, and it screens it before the run ends.
-- [ ] A stub-model test: a hold and a rejection waiting for sign-off end as `done` on the to-do list; only an application that failed twice is `left_for_recruiter`.
-- [ ] A test: an application left `in_progress` before a run starts is put back with the error "The run stopped before this application was finished", and counted as a failed attempt.
-- [ ] A stub-model test: the queue agent's model raises midway. The run is finished with a summary starting "The run stopped:", and no application is left `in_progress`.
-- [ ] A test: with nothing waiting, `uv run -m agent` prints "No applications are waiting" and no run is started.
-- [ ] Tests for the command line: `uv run -m agent APP-5001` runs the screener alone and prints its report, and no run is started; `--cap 5` sets the cap; with neither, the cap is the number of waiting applications.
-- [ ] A test: no application is decided or released twice in a run that retries one, checked from its steps and its screen.
-- [ ] `npm run check` passes.
+- [x] A test: the queue agent's tools are exactly `list_waiting_applications`, `write_todos` and `screen_application`.
+- [x] A stub-model test: a run with `cap` 2 on the seeded queue writes a to-do list, screens two applications and finishes. The stored list has both `done`, and `get_latest_run` returns the list and the summary. The other 23 applications are still `waiting`.
+- [x] A stub-model test: the queue agent tries a third application on a `cap` 2 run; the tool refuses it, and the application stays `waiting`.
+- [x] A stub-model test: the screener fails on the first application. The run goes on to the next, the first is back in `waiting` with `attempts` 1, and the queue agent screens it again later in the run.
+- [x] A stub-model test: an application that fails twice is `left_for_recruiter`, its to-do item is `left_for_recruiter`, and the run still finishes.
+- [x] A stub-model test: the queue agent finishes after one application on a `cap` 2 run. Code sends it the missed application's id, and it screens it before the run ends.
+- [x] A stub-model test: a hold and a rejection waiting for sign-off end as `done` on the to-do list; only an application that failed twice is `left_for_recruiter`.
+- [x] A test: an application left `in_progress` before a run starts is put back with the error "The run stopped before this application was finished", and counted as a failed attempt.
+- [x] A stub-model test: the queue agent's model raises midway. The run is finished with a summary starting "The run stopped:", and no application is left `in_progress`.
+- [x] A test: with nothing waiting, `uv run -m agent` prints "No applications are waiting" and no run is started.
+- [x] Tests for the command line: `uv run -m agent APP-5001` runs the screener alone and prints its report, and no run is started; `--cap 5` sets the cap; with neither, the cap is the number of waiting applications.
+- [x] A test: no application is decided or released twice in a run that retries one, checked from its steps and its screen.
+- [x] `npm run check` passes.
 
 ## Phase 4: the dashboard
 
@@ -274,7 +274,7 @@ Success criteria:
 - [ ] One live application on OpenRouter: the run reports whether the screen was forced or checked, and the screen is valid.
 - [ ] One live application on Ollama `qwen3.5:9b-32k`: the screen is forced, and valid.
 - [ ] One live application on vLLM: the same. The pod is deleted straight after, and the spend is under $0.30.
-- [ ] `uv run pytest -q scripts/test_benchmark.py` passes with the new counting.
+- [x] `uv run pytest -q scripts/test_benchmark.py` passes with the new counting.
 - [ ] The benchmark on `qwen3.5:9b-32k` gives the share of malformed tool calls and the input tokens per application, in `docs/STATUS.md` next to the pilot's results, which gain an input-tokens column.
 - [ ] `npm run check` passes.
 
