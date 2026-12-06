@@ -15,7 +15,7 @@ export function RunPanel({ run }: Readonly<{ run: Run | null }>) {
       <div className="run-head">
         <h2 id="run-heading">Run</h2>
         <span className="muted">Cap of {run.cap} applications</span>
-        <span className="mono">
+        <span className="mono" role="status">
           {done} of {run.todos.length} done
         </span>
       </div>

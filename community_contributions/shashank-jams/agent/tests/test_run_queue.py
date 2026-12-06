@@ -109,6 +109,32 @@ def test_a_third_application_on_a_cap_of_two_is_refused(backend, make_screen):
     assert steps(backend, third) == []
 
 
+def test_a_to_do_list_longer_than_the_cap_is_refused(backend, make_screen):
+    first, second = waiting(backend)[:2]
+    replies = [
+        todos((first, "to_do"), (second, "to_do")),
+        AIMessage(content="Done."),
+        AIMessage(content="Done again."),
+    ]
+    llm = stub(*replies)
+    main.run_queue(1, llm)
+    assert latest(backend)["todos"] == []
+    assert llm.calls[0][-1].content == "Work the queue. This run's cap is 1."
+    refusal = llm.calls[1][-1].content
+    assert refusal == "Refused: the list has more applications than the run's cap of 1"
+
+
+def test_a_retry_listed_twice_is_within_the_cap(backend):
+    first = waiting(backend)[0]
+    replies = [
+        todos((first, "done"), (first, "to_do")),
+        AIMessage(content="Done."),
+        AIMessage(content="Done again."),
+    ]
+    main.run_queue(1, stub(*replies))
+    assert len(latest(backend)["todos"]) == 2
+
+
 def test_a_failed_application_does_not_stop_the_run_and_is_tried_again(
     backend, make_screen
 ):

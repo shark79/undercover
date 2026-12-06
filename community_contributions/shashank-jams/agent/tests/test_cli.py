@@ -32,3 +32,10 @@ def test_application_ids_run_the_screener_alone_with_no_run(seen, capsys):
     cli.main(["APP-5001", "APP-5002"])
     assert seen == [("screen", "APP-5001"), ("screen", "APP-5002")]
     assert capsys.readouterr().out == "APP-5001: report\nAPP-5002: report\n"
+
+
+def test_a_cap_under_one_is_refused_without_a_traceback(seen, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--cap", "0"])
+    assert "--cap must be at least 1" in capsys.readouterr().err
+    assert seen == []

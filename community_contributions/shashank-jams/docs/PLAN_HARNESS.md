@@ -243,13 +243,13 @@ Shows the run and what the agent read, to the brand in `docs/BRAND.md`.
 
 Success criteria:
 
-- [ ] Vitest tests: the run panel with no run, a run in progress (polling) and a finished run with its summary; the new status; a `read` step; an `error` step in Rose; the decision panel's "back in the queue" and "left for a recruiter" text; both sets of instructions. Coverage stays at 80% or more.
-- [ ] A Playwright test fails an application twice through the API (start, fail, start, fail). The application page follows without a reload: first "Back in the queue", then "Left for a recruiter", with both failed steps in Rose.
-- [ ] A Playwright test plays the queue agent through the API: start a run, write a to-do list, then update it. The queue page shows the list, then shows the items ticked off without a reload.
-- [ ] A Playwright test: `read` steps recorded through the API show on the application page.
-- [ ] A Playwright test: the instructions page shows the same two texts as `/api/instructions`.
-- [ ] Checked in the browser, in light and dark mode, with the Playwright MCP server or screenshots: the run panel's colors match the brand, and no candidate name shows.
-- [ ] `npm run check` passes.
+- [x] Vitest tests: the run panel with no run, a run in progress (polling) and a finished run with its summary; the new status; a `read` step; an `error` step in Rose; the decision panel's "back in the queue" and "left for a recruiter" text; both sets of instructions. Coverage stays at 80% or more.
+- [x] A Playwright test fails an application twice through the API (start, fail, start, fail). The application page follows without a reload: first "Back in the queue", then "Left for a recruiter", with both failed steps in Rose.
+- [x] A Playwright test plays the queue agent through the API: start a run, write a to-do list, then update it. The queue page shows the list, then shows the items ticked off without a reload.
+- [x] A Playwright test: `read` steps recorded through the API show on the application page.
+- [x] A Playwright test: the instructions page shows the same two texts as `/api/instructions`.
+- [x] Checked in the browser, in light and dark mode, with the Playwright MCP server or screenshots: the run panel's colors match the brand, and no candidate name shows.
+- [x] `npm run check` passes.
 
 ## Phase 5: live runs on each server
 
@@ -269,11 +269,11 @@ Confirms the harness with real models, and measures it. Every live run starts fr
 
 Success criteria:
 
-- [ ] After reseeding, `uv run -m agent --cap 5` on the default model works five applications on its own and prints the summary. On the dashboard the to-do list fills in and is ticked off, and each of the five has its steps, including its `read` steps. The other 20 stay `waiting`.
-- [ ] `uv run scripts/evaluate.py` on those five, reported in `docs/STATUS.md`. The other 20 count as no screen.
-- [ ] One live application on OpenRouter: the run reports whether the screen was forced or checked, and the screen is valid.
-- [ ] One live application on Ollama `qwen3.5:9b-32k`: the screen is forced, and valid.
-- [ ] One live application on vLLM: the same. The pod is deleted straight after, and the spend is under $0.30.
+- [x] After reseeding, `uv run -m agent --cap 5` on the default model works five applications on its own and prints the summary. On the dashboard the to-do list fills in and is ticked off, and each of the five has its steps, including its `read` steps. The other 20 stay `waiting`.
+- [x] `uv run scripts/evaluate.py` on those five, reported in `docs/STATUS.md`. The other 20 count as no screen.
+- [x] One live application on OpenRouter: the run reports whether the screen was forced or checked, and the screen is valid.
+- [x] One live application on Ollama `qwen3.5:9b-32k`: the screen is forced, and valid.
+- [x] One live application on vLLM: the same. The pod is deleted straight after, and the spend is under $0.30.
 - [x] `uv run pytest -q scripts/test_benchmark.py` passes with the new counting.
 - [ ] The benchmark on `qwen3.5:9b-32k` gives the share of malformed tool calls and the input tokens per application, in `docs/STATUS.md` next to the pilot's results, which gain an input-tokens column.
 - [ ] `npm run check` passes.

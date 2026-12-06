@@ -68,6 +68,10 @@ def queue_tools(
     @tool
     def write_todos(todos: list[Todo]) -> str:
         """Store the run's to-do list, replacing the last one."""
+        if len({t.application_id for t in todos}) > cap:
+            return (
+                f"Refused: the list has more applications than the run's cap of {cap}"
+            )
         status = {a["application_id"]: a["status"] for a in applications()}
         wrong = [
             t.application_id
@@ -121,7 +125,8 @@ def work(
         system_prompt=instructions,
     )
     config = RunnableConfig(recursion_limit=20 + 8 * count)
-    state = agent.invoke({"messages": [HumanMessage("Work the queue.")]}, config)
+    start = HumanMessage(f"Work the queue. This run's cap is {cap}.")
+    state = agent.invoke({"messages": [start]}, config)
     left = missed(cap, started)
     if left:
         nudge = HumanMessage(

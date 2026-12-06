@@ -8,9 +8,9 @@ Company XYZ is hiring Forward Deployed AI Engineers. Our three recruiters work t
 
 ## The pilot
 
-We want an AI agent, the ResumeScreener Agent, to work the queue the way a recruiter does. For each application it should:
+We want an AI agent, the ResumeScreener Agent, to work the queue the way a recruiter does. One run works the whole waiting queue, or a capped number of applications, or one named application, and ends with a short summary for the recruiters. It plans the run as a to-do list and hands each application to a fresh helper that works that one application. For each application it should:
 
-- read the application, the candidate's history, the job description and the screening rubric
+- read the application and the candidate's history, then find and read the sections of the screening rubric and the job description it needs, rather than whole documents
 - check the four knock-outs, rate the eight criteria and work out the score
 - approve, reject or hold the application
 - explain the decision in two or three sentences, citing the knock-outs or criteria it rests on
@@ -19,15 +19,17 @@ Our goal is to screen applications straight through, as accurately as our recrui
 
 ## What the team needs to see
 
-- The queue, with where each application stands: waiting, in progress, waiting for sign-off or decided.
+- The queue, with where each application stands: waiting, in progress, waiting for sign-off, decided, or left for a recruiter.
+- The current run's to-do list, each application to do, in progress, done or left for a recruiter, and the run's summary once it finishes.
 - Each application in full, with the agent's knock-outs, ratings, score, decision and reasons.
-- What the agent is doing on an application while it works, step by step.
-- The agent's instructions, read only.
+- What the agent is doing on an application while it works, step by step, including which sections of the rubric and the job description it read.
+- The agent's instructions for running the queue and for screening an application, read only.
 
 ## Rules
 
 - A rejection needs a recruiter's sign-off. The agent can reject an application, but the rejection isn't final, and the candidate isn't told, until a recruiter signs off. The system must block releasing the rejection until then, even if the agent tries to release it. The one exception is a rejection on K4, work authorization, which the candidate's own answers decided. For the pilot, releasing a decision only records it as released; no message is sent.
 - Decisions follow the job description and the screening rubric.
+- An application that fails before it is decided goes back in the queue to be tried again; one that fails twice is left for a recruiter. One bad application never stops the run, and no application is decided or released twice.
 - Never use or infer a candidate's age, gender, race, ethnicity, religion, nationality, disability, family status, veteran status or sexual orientation.
 - Our recruiters' own decisions on these applications are in `data/evals/`. We use them to check the agent's work. The agent must never see them.
 

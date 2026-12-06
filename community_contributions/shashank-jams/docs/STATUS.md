@@ -1,29 +1,35 @@
 # Status
 
-The screening pilot is built, as `docs/PLAN.md` describes. Every criterion is met except the free model (below).
+The screening pilot (`docs/PLAN.md`) and the harness (`docs/PLAN_HARNESS.md`) are built.
 
-- `backend/`: FastAPI on port 8100 with a SQLite store (`backend/resumescreener.db`, or the path in `RESUMESCREENER_DB`), seeded from `data/` the first time it starts. To start the queue afresh, stop the backend and delete `backend/resumescreener.db`. It serves the queue, each application, the candidate's history and the recruiters. On every start it moves anything left `in_progress` back to `waiting` with an error step.
-  - Screening: `start_screening`, `submit_screen` (the backend computes the score and whether sign-off is needed), `abandon_screening`, and the agent's steps.
-  - The rules: K4 is worked out from SQ1 and SQ2, and a screen that disagrees, or a non-hold with a blank answer, is refused. A rejection needs a recruiter's sign-off unless the answers fail K4. Release is refused until then, for a hold, and a second time.
-  - The job description, the rubric and the agent's instructions (`backend/instructions.md`), read only.
-  - A screen with an unclear knock-out must be a hold, and an approve must meet the rubric's bar (every knock-out passed, no hold reason, C1 and C3 at 3 or more, a score of 60 or more).
-- `agent/`: the ResumeScreener Agent on `create_agent`. `run(application_id, thread_id)` starts the screen, reads its instructions from the backend, and records each step as it streams. A run that fails or ends without a screen puts the application back to `waiting` with an error step. Its tools are bound to the one application: read the application, the history, the job description and the rubric; calculate the score; submit the screen; release the decision. A refusal from the backend comes back to the model as text.
-  - `uv run -m agent` screens every waiting application in queue order; `uv run -m agent APP-5001` screens one. The backend must be running.
-  - The default model, `openai/gpt-6-luna`, works. `MODEL_NAME=openrouter/free` stalled partway through both runs tried.
-  - `MODEL_BASE_URL` (and `MODEL_API_KEY`) point the agent at any OpenAI-compatible server in place of OpenRouter, such as Ollama (`http://localhost:11434/v1`) or vLLM. The OpenRouter key only ever goes to OpenRouter.
-- `dashboard/`: React, Vite and TypeScript on port 5273, with hash navigation. `api.ts` holds every fetch. The queue (counts by status, then a row per application id) and the application page (answers, resume, cover letter, links, earlier applications, and the screen with knock-outs, ratings, score and rationale). Candidate links are shown as links only for http and https URLs. Each application page also has a steps panel (polled every 2 seconds while the application is waiting or in progress, so a page opened before the agent starts sees the run), a sign-off panel for a rejection waiting for sign-off (recruiters who cannot sign off are shown but disabled, and the backend's refusal message is shown) and a release button, then the release time. `#/instructions` shows the agent's instructions, read only. The Vite proxy target is `BACKEND_PORT` (default 8100).
-- `e2e/`: Playwright tests on their own backend (port 8110, database `e2e/test-results/e2e.db`, deleted at the start of each run) and dashboard (port 5283), so they never touch the dev servers or the real database
-- `scripts/evaluate.py`: compares the stored screens with the recruiters' answer key in `data/evals/decisions.json` (decision, knock-outs, C1 and C3 within one point, score band; a check with no expected value is skipped). `--tiny` limits it to the 5 tiny cases. It is the only code that reads `data/evals/`. Needs the backend running.
+- `backend/`: FastAPI on port 8100 with a SQLite store (`backend/resumescreener.db`, or the path in `RESUMESCREENER_DB`), seeded from `data/` the first time it starts. To start the queue afresh, stop the backend and delete `backend/resumescreener.db`. On every start it fails anything left `in_progress` (counting an attempt) and finishes any unfinished run.
+  - Screening: `start_screening`, `submit_screen` (the backend computes the score and whether sign-off is needed), `fail_screening` (the first failure puts an application back to `waiting`, the second leaves it `left_for_recruiter`), and the agent's steps.
+  - Runs: `start_run` (one at a time, `cap` at least 1), `update_todos`, `finish_run` and `get_latest_run`.
+  - The rules: K4 is worked out from SQ1 and SQ2, and a screen that disagrees, or a non-hold with a blank answer, is refused. A rejection needs a recruiter's sign-off unless the answers fail K4. Release is refused until then, for a hold, and a second time. A screen with an unclear knock-out must be a hold, and an approve must meet the rubric's bar.
+  - Sections of the rubric and the job description at `/api/sections/{id}` (such as `rubric-3`), and the agents' instructions from `backend/instructions/` (`queue.md`, `screen.md`), read only.
+- `agent/`: two agents on `create_agent`.
+  - The queue agent (`agent/main.py`, `run_queue`): tools `list_waiting_applications`, `write_todos` and `screen_application`. It is told the cap, its to-do list may hold no more items than the cap, and `screen_application` refuses a new application past it. Before a run it fails any application left in progress; after the agent finishes it sends it any waiting application it missed within the cap; if it fails, the run is finished with a summary starting "The run stopped:".
+  - The screener (`agent/screener.py`): a fresh agent per application with six tools (`get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen`, `release_decision`) and a step limit of 60. `screen_application` is the one place that catches failures, and its one-line report comes from the backend's record. Each section read is recorded as a `read` step.
+  - `agent/feedback.py` sends back a failed call's exact error and a correct example, and ends the attempt on the same failure twice. `agent/forced.py` produces the screen with the server forcing its schema where it can; the step says `submit_screen (forced)` or `submit_screen (checked)`.
+  - The model (`agent/models.py`): `deepseek/deepseek-v4.1-flash` at low effort by default, or `MODEL_NAME`, with a 120-second timeout and 5 retries. `MODEL_BASE_URL` (and `MODEL_API_KEY`) point the agent at any OpenAI-compatible server, such as Ollama or vLLM. The OpenRouter key only ever goes to OpenRouter.
+- `dashboard/`: React, Vite and TypeScript on port 5273, with hash navigation. `api.ts` holds every fetch.
+  - The queue page: the run panel (the current run's to-do list in the brand's colors and, once finished, its summary, polled every 2 seconds while the run is unfinished), counts by status including "Left for a recruiter", and a row per application id.
+  - The application page: answers, resume, cover letter, links, earlier applications, the screen, where it stands after a failure ("Back in the queue (attempt 1 of 2)" or "Left for a recruiter after two failed attempts"), the steps (each section read shown as "Read", failed attempts in Rose), sign-off and release.
+  - `#/instructions` shows both sets of instructions, read only. The Vite proxy target is `BACKEND_PORT` (default 8100).
+- `e2e/`: Playwright tests on their own backend (port 8110, database `e2e/test-results/e2e.db`, deleted at the start of each run) and dashboard (port 5283), so they never touch the dev servers or the real database.
+- `scripts/evaluate.py`: compares the stored screens with the recruiters' answer key in `data/evals/decisions.json` (decision, knock-outs, C1 and C3 within one point, score band; a check with no expected value is skipped). `--tiny` limits it to the 5 tiny cases. Needs the backend running.
+- `scripts/benchmark.py`: screens the queue through `screen_application` with one model, on its own fresh database, and counts malformed calls and input tokens per application.
 
-## The harness build (in progress)
+## Harness live results (2026-12-05)
 
-Building `docs/PLAN_HARNESS.md`. Done so far:
+- `uv run -m agent --cap 5` on the default model, reseeded: five applications worked on their own in 2 min 23 s, the to-do list filled in and was ticked off on the dashboard, and the other 20 stayed waiting. All five approved and released.
+- `uv run scripts/evaluate.py` on those five: 4 of 5 right on every check (APP-5005 missed its score band); the other 20 count as no screen. The first try, before the queue agent was told its cap, put all 25 on its to-do list and got 2 of 5 right.
+- One application on each server, each with the screen forced and valid:
+  - OpenRouter, default model: APP-5001, approve, 100.0, released, 27 s.
+  - Ollama `qwen3.5:9b-32k`: APP-5002, approve, 87.0, 1 min 42 s.
+  - vLLM `Qwen3.6-35B-A3B` 4-bit on one Runpod RTX PRO 4500: APP-5003, approve, 78.6, released, 55 s. The pod was deleted straight after; it cost $0.14.
 
-- Phase 1, the backend: runs with a to-do list and a summary (one run at a time, `cap` at least 1), sections of the rubric and the job description at `/api/sections/{id}` (such as `rubric-3`), `fail_screening` counting attempts (the second failure leaves an application `left_for_recruiter`), one ratings shape for `/api/score`, and the instructions in `backend/instructions/`. An existing `backend/resumescreener.db` must be deleted once, so it reseeds with the new columns.
-- Phase 2, the screener (`agent/screener.py`): a fresh `create_agent` per application with six tools (`get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen`, `release_decision`), a step limit of 60, and `screen_application` as the one place that catches failures. Its report line comes from the backend's record. `agent/feedback.py` returns a failed call's exact error and an example, and ends the attempt on the same failure twice; `agent/forced.py` has the server force the screen's schema where it can. The model (`agent/models.py`) is `deepseek/deepseek-v4.1-flash` at low effort by default, with a 120-second timeout and 5 retries.
-- Phase 3, the queue agent (`agent/main.py`, `run_queue`): tools `list_waiting_applications`, `write_todos` and `screen_application`; the cap, the missed check, and recovery before and after a run. `uv run -m agent`, `uv run -m agent --cap 5`, and `uv run -m agent APP-5001` (the screener alone, no run). `scripts/benchmark.py` screens through the same path and counts malformed calls and input tokens.
-
-## Results on the dev queue (default model, 2026-11-29)
+## Pilot results on the dev queue (`openai/gpt-6-luna`, the pilot's default, 2026-11-29)
 
 All 25 applications screened: 9 approved and released, 2 rejected on K4 and released, 9 rejections waiting for sign-off, 5 holds.
 
@@ -52,16 +58,27 @@ What it shows, for the harness build:
 From this folder: `uv sync`, `npm install`, then:
 
 - `npm run dev`: the backend on 8100 and the dashboard on http://localhost:5273
-- `uv run -m agent`: screen every waiting application, in queue order
-- `uv run -m agent APP-5001`: screen one application
+- `uv run -m agent`: one run over every waiting application, ending with a summary
+- `uv run -m agent --cap 5`: a run capped at five applications; the rest stay waiting
+- `uv run -m agent APP-5001`: the screener alone on one application, with no run
+- To reseed: stop the backend, delete `backend/resumescreener.db`, start it again
+- The free local model, a 32k-context alias of `qwen3.5:9b-q4_K_M` (Ollama's default context cuts off the rubric):
+  - `printf 'FROM qwen3.5:9b-q4_K_M\nPARAMETER num_ctx 32768\n' > Modelfile.9b`
+  - `ollama create qwen3.5:9b-32k -f Modelfile.9b`
+  - `MODEL_BASE_URL=http://localhost:11434/v1 MODEL_NAME=qwen3.5:9b-32k uv run -m agent --cap 5`
 - `uv run scripts/evaluate.py --tiny` (or without `--tiny`): check the screens against the answer key
 - `MODEL_BASE_URL=http://localhost:11434/v1 MODEL_NAME=qwen3.5:4b-32k uv run -m scripts.benchmark --label "qwen3.5:4b, Ollama" --where "This Mac"`: run the agent over the queue with one model on its own fresh database, scored against the answer key, into `labs/results/`. Add `--hourly-cost` and `--startup-seconds` for a rented GPU.
 - `npm run check`: every check
 
 ## Known limits
 
-- `MODEL_NAME=openrouter/free` stalled partway through both runs tried. The model timeout (120 seconds per read, one retry) doesn't catch a slow stream; restarting the backend puts a stuck application back to `waiting`.
-- Each application is screened once; there is no re-screen and no recruiter review of a hold yet.
+- There is no recruiter review yet of a hold or of an application left for a recruiter, and no re-screen.
+- Applications are screened one at a time.
+- Ctrl-C finishes the run cleanly. A run killed outright (the terminal closed) stays unfinished, and a new run is refused ("A run is unfinished") until the backend restarts, which fails the application it was on and finishes the run.
+- The queue page doesn't notice a new run once it is showing a finished one, until it is reloaded.
+- The model timeout is 120 seconds per read, so a stream that trickles in slower than that never times out; restarting the backend fails a stuck application.
+- If the OpenRouter models list can't be fetched (to see whether the model can force a schema), the attempt fails.
+- The screener's closing reply can contain markdown, shown as plain text in its steps.
 - The resume text isn't masked, so the dashboard and the agent see names and contact lines; the instructions tell the agent to ignore them.
 - In a shell where a Node older than 22.12 comes first on PATH, vitest fails with `ERR_REQUIRE_ESM`. Use Node 26 (`.nvmrc`).
 

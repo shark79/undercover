@@ -12,6 +12,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("ids", nargs="*", help="applications to screen, with no run")
     parser.add_argument("--cap", type=int, help="most applications a run may screen")
     args = parser.parse_args(argv)
+    if args.cap is not None and args.cap < 1:
+        parser.error("--cap must be at least 1")
     if args.ids:
         for application_id in args.ids:
             print(screen_application(application_id))
