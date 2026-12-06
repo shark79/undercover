@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from agent import models
 from backend.main import app
 
 
@@ -30,3 +31,9 @@ def make_screen():
         }
 
     return build
+
+
+@pytest.fixture(autouse=True)
+def no_models_list(monkeypatch):
+    """Keep every test off OpenRouter's models list: no model forces its schema."""
+    monkeypatch.setattr(models, "openrouter_models", lambda: {})
