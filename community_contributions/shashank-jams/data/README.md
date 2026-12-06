@@ -2,6 +2,8 @@
 
 Everything here is invented: the people, the employers and the schools. Amounts are in US dollars.
 
+- `job_description.md`: the role, with an id on every requirement for the agent to cite
+- `screening_rubric.md`: the knock-outs, the weighted criteria, the hold reasons and what a screen records
 - `applications.json`: the screening queue, 25 applications with the resume as raw text and parsed sections
 - `candidates.json`: contact details (personal data) and earlier applications
 - `requisitions.json`: the opening, its terms and its screening questions

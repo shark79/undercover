@@ -189,4 +189,4 @@ From the spec: `knowledge.json`, masking, the security and fairness sets, sign-i
 
 1. One score, the backend's. The agent sends ratings; it uses `calculate_score` to see the score before it decides.
 2. Holds stay `decided` and are never released.
-3. Reapplications: "nothing new" means no role or dated experience starting after the earlier application's date, as `docs/screening_rubric.md` section 6 says.
+3. Reapplications: "nothing new" means no role or dated experience starting after the earlier application's date, as `data/screening_rubric.md` section 6 says.

@@ -29,7 +29,6 @@ from backend.schemas import (
     StoredScreen,
 )
 
-DOCS = db.ROOT / "docs"
 INSTRUCTIONS = Path(__file__).resolve().parent / "instructions.md"
 
 
@@ -333,13 +332,13 @@ def release_decision(application_id: str) -> Application:
 @app.get("/api/job-description", operation_id="get_job_description")
 def get_job_description() -> Document:
     """Return the job description the agent screens against."""
-    return Document(text=(DOCS / "job_description.md").read_text(encoding="utf-8"))
+    return Document(text=(db.DATA / "job_description.md").read_text(encoding="utf-8"))
 
 
 @app.get("/api/rubric", operation_id="get_rubric")
 def get_rubric() -> Document:
     """Return the screening rubric."""
-    return Document(text=(DOCS / "screening_rubric.md").read_text(encoding="utf-8"))
+    return Document(text=(db.DATA / "screening_rubric.md").read_text(encoding="utf-8"))
 
 
 @app.get("/api/instructions", operation_id="get_instructions")

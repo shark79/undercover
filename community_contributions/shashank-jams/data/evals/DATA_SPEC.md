@@ -23,8 +23,8 @@ Everything below is synthetic. No real people, no real resumes. All people, empl
 | `handlers.json` | `recruiters.json` | The people who review holds and sign off rejections |
 | `company.json` | `company.json` | Settings: the sign-off rule, the reapplication window, the masking switch |
 | `knowledge.json` | `knowledge.json` | Facts outside the case: which skills count as equivalent, and facts about employers |
-| `policy_wording.md` | `job_description.md` (done, in `docs/`) | The public contract with the candidate. Requirement ids make it citable |
-| `claims_manual.md` | `screening_rubric.md` (done, in `docs/`) | The internal rules: knock-outs, evidence, when to hold, fairness |
+| `policy_wording.md` | `job_description.md` (done, in `data/`) | The public contract with the candidate. Requirement ids make it citable |
+| `claims_manual.md` | `screening_rubric.md` (done, in `data/`) | The internal rules: knock-outs, evidence, when to hold, fairness |
 | `evals/decisions.json` | `evals/decisions.json` | The answer key, never shown to the agent |
 | `evals/held_out_*` | `evals/held_out_*` | The test set |
 | (none) | `evals/pii.json` | The answer key for the masking step: every piece of personal data that was put into each resume |
