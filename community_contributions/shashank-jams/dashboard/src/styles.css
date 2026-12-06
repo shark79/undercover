@@ -172,12 +172,17 @@ tbody tr:hover {
   color: var(--amber-text);
 }
 .badge.reject,
-.badge.status-left_for_recruiter,
 .badge.status-waiting_for_sign_off {
   background: color-mix(in srgb, var(--iris) 18%, transparent);
   color: var(--iris-text);
 }
-.badge.status-in_progress {
+.badge.status-left_for_recruiter,
+.todo-state.left_for_recruiter {
+  background: color-mix(in srgb, var(--rose) 16%, transparent);
+  color: var(--rose-text);
+}
+.badge.status-in_progress,
+.todo-state.to_do {
   background: color-mix(in srgb, var(--sky) 18%, transparent);
   color: var(--sky-text);
 }
@@ -329,12 +334,58 @@ button.primary:disabled {
   font-size: 0.85rem;
   color: var(--muted);
 }
-.step.error .step-meta {
+.step.error .step-meta,
+.step.error .step-detail {
   color: var(--rose-text);
 }
 .step-detail {
   margin: 0.15rem 0 0;
   font-size: 0.85rem;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.run-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.run-head h2 {
+  margin: 0;
+}
+.run-head .mono {
+  margin-left: auto;
+}
+.run-panel {
+  margin-bottom: 1rem;
+}
+.todos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 0;
+}
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.todo-state {
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.todo-state.done {
+  background: color-mix(in srgb, var(--teal) 18%, transparent);
+  color: var(--teal-text);
+}
+.todo-state.in_progress {
+  background: color-mix(in srgb, var(--amber) 22%, transparent);
+  color: var(--amber-text);
+}
+.last-error {
+  color: var(--rose-text);
   overflow-wrap: anywhere;
 }

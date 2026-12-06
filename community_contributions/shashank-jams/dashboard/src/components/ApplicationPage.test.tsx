@@ -7,6 +7,7 @@ import {
   step,
   stubFetch,
 } from "../test-data";
+import type { Step } from "../types";
 import { ApplicationPage } from "./ApplicationPage";
 
 afterEach(() => {
@@ -26,11 +27,11 @@ const history = [
   },
 ];
 
-function routes(app = application()) {
+function routes(app = application(), steps: Step[] = []) {
   return {
     "GET /applications/APP-5001": app,
     "GET /applications/APP-5001/history": history,
-    "GET /applications/APP-5001/steps": [],
+    "GET /applications/APP-5001/steps": steps,
   };
 }
 
@@ -119,4 +120,60 @@ it("shows the sign-off panel for a pending rejection and the release time after"
   render(<ApplicationPage id="APP-5001" />);
   expect(await screen.findByRole("button", { name: "Sign off" })).toBeDefined();
   expect(screen.queryByRole("button", { name: "Release decision" })).toBeNull();
+});
+
+it("says a failed application is back in the queue, with the last error", async () => {
+  stubFetch(
+    routes(application({ status: "waiting", attempts: 1 }), [
+      step(1, "error", "The first error"),
+      step(2, "error", "The model timed out"),
+    ]),
+  );
+  render(<ApplicationPage id="APP-5001" />);
+  expect(
+    await screen.findByText("Back in the queue (attempt 1 of 2)"),
+  ).toBeDefined();
+  expect(screen.getByTestId("last-error").textContent).toBe(
+    "The model timed out",
+  );
+  expect(screen.queryByText("Not screened yet")).toBeNull();
+});
+
+it("says an application is left for a recruiter after two failed attempts", async () => {
+  stubFetch(
+    routes(application({ status: "left_for_recruiter", attempts: 2 }), [
+      step(1, "error", "The model timed out"),
+    ]),
+  );
+  render(<ApplicationPage id="APP-5001" />);
+  expect(
+    await screen.findByText("Left for a recruiter after two failed attempts"),
+  ).toBeDefined();
+  expect(screen.getByTestId("last-error").textContent).toBe(
+    "The model timed out",
+  );
+});
+
+it("keeps polling a waiting application until it is left for a recruiter", async () => {
+  vi.useFakeTimers();
+  try {
+    let polls = 0;
+    stubFetch({
+      "GET /applications/APP-5001": () => {
+        polls += 1;
+        return polls < 3
+          ? application({ status: "waiting", attempts: 1 })
+          : application({ status: "left_for_recruiter", attempts: 2 });
+      },
+      "GET /applications/APP-5001/history": [],
+      "GET /applications/APP-5001/steps": [step(1, "error", "Failed")],
+    });
+    render(<ApplicationPage id="APP-5001" />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText(/Back in the queue/)).toBeDefined();
+    await act(() => vi.advanceTimersByTimeAsync(4000));
+    expect(screen.getByText(/Left for a recruiter after/)).toBeDefined();
+  } finally {
+    vi.useRealTimers();
+  }
 });

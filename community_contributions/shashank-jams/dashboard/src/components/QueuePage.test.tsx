@@ -1,6 +1,6 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { stubFetch, summary } from "../test-data";
+import { run, stubFetch, summary } from "../test-data";
 import { QueuePage } from "./QueuePage";
 
 afterEach(() => {
@@ -10,6 +10,7 @@ afterEach(() => {
 
 it("lists applications with status, decision and a one-decimal score", async () => {
   stubFetch({
+    "GET /runs/latest": null,
     "GET /applications": [
       summary(),
       summary({
@@ -33,6 +34,7 @@ it("lists applications with status, decision and a one-decimal score", async () 
 
 it("counts applications by status", async () => {
   stubFetch({
+    "GET /runs/latest": null,
     "GET /applications": [
       summary(),
       summary({ application_id: "APP-5002" }),
@@ -49,4 +51,52 @@ it("shows the error when the queue can't load", async () => {
   stubFetch({});
   render(<QueuePage />);
   expect(await screen.findByRole("alert")).toBeDefined();
+});
+
+it("shows the run's to-do list and polls it until the run finishes", async () => {
+  vi.useFakeTimers();
+  try {
+    let polls = 0;
+    const fetchStub = stubFetch({
+      "GET /applications": () => [
+        summary({ status: polls > 0 ? "left_for_recruiter" : "waiting" }),
+      ],
+      "GET /runs/latest": () => {
+        polls += 1;
+        return run({
+          finished_at: polls > 2 ? "2026-11-05T10:05:00+00:00" : null,
+          summary: polls > 2 ? "All done." : null,
+          todos: [
+            {
+              application_id: "APP-5001",
+              state: polls > 1 ? "done" : "in_progress",
+            },
+          ],
+        });
+      },
+    });
+    render(<QueuePage />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getAllByTestId("todo-state")[0]?.textContent).toBe(
+      "In progress",
+    );
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getAllByTestId("todo-state")[0]?.textContent).toBe("Done");
+    expect(
+      screen.getByTestId("count-left_for_recruiter").textContent,
+    ).toContain("1");
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getByText("All done.")).toBeDefined();
+    const calls = fetchStub.mock.calls.length;
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+    expect(fetchStub.mock.calls).toHaveLength(calls);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("shows no run yet when there has been none", async () => {
+  stubFetch({ "GET /applications": [summary()], "GET /runs/latest": null });
+  render(<QueuePage />);
+  expect(await screen.findByText("No run yet")).toBeDefined();
 });

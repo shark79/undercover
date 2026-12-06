@@ -1,4 +1,4 @@
-import { formatTime } from "../format";
+import { formatSection, formatTime } from "../format";
 import type { Step } from "../types";
 
 const kindLabels: Record<Step["kind"], string> = {
@@ -6,6 +6,7 @@ const kindLabels: Record<Step["kind"], string> = {
   tool_call: "Tool call",
   tool_result: "Tool result",
   reply: "Reply",
+  read: "Read",
   error: "Error",
 };
 
@@ -22,7 +23,9 @@ export function StepsPanel({ steps }: Readonly<{ steps: Step[] }>) {
               <span className="step-meta">
                 {kindLabels[s.kind]}, {formatTime(s.at)}
               </span>
-              <pre className="mono step-detail">{s.detail}</pre>
+              <pre className="mono step-detail">
+                {s.kind === "read" ? formatSection(s.detail) : s.detail}
+              </pre>
             </li>
           ))}
         </ol>

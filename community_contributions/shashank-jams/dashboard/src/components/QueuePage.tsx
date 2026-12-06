@@ -1,20 +1,56 @@
-import { listApplications } from "../api";
+import { useCallback, useEffect, useState } from "react";
+import { getLatestRun, listApplications } from "../api";
 import { formatScore, statusLabels } from "../format";
-import type { Status } from "../types";
-import { useLoad } from "../useLoad";
+import type { Run, Status, Summary } from "../types";
 import { ErrorMessage } from "./ErrorMessage";
+import { RunPanel } from "./RunPanel";
 import { DecisionBadge, StatusBadge } from "./StatusBadge";
 
 const statuses = Object.keys(statusLabels) as Status[];
 
+const POLL_MS = 2000;
+
 export function QueuePage() {
-  const { data, error } = useLoad(listApplications, "queue");
+  const [data, setData] = useState<Summary[]>();
+  const [run, setRun] = useState<Run | null>();
+  const [error, setError] = useState<string>();
+
+  const refresh = useCallback(
+    () =>
+      Promise.all([listApplications(), getLatestRun()])
+        .then(([apps, latest]) => {
+          setData(apps);
+          setRun(latest);
+        })
+        .catch((e: unknown) => {
+          setError(e instanceof Error ? e.message : String(e));
+        }),
+    [],
+  );
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  // Poll with no run too, so a page opened before a run starts sees it.
+  const polling = run === null || (run !== undefined && !run.finished_at);
+  useEffect(() => {
+    if (!polling) return;
+    const timer = setInterval(() => {
+      void refresh();
+    }, POLL_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [polling, refresh]);
+
   if (error) return <ErrorMessage message={error} />;
-  if (!data) return <p>Loading the queue</p>;
+  if (!data || run === undefined) return <p>Loading the queue</p>;
 
   return (
     <>
       <h1>Queue</h1>
+      <RunPanel run={run} />
       <div className="counts">
         {statuses.map((status) => (
           <div

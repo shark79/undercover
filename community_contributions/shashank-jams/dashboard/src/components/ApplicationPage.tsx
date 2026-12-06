@@ -3,6 +3,7 @@ import { getApplication, getHistory, getSteps } from "../api";
 import { formatTime, safeUrl } from "../format";
 import type { Application, Step } from "../types";
 import { useLoad } from "../useLoad";
+import { AttemptPanel } from "./AttemptPanel";
 import { ErrorMessage } from "./ErrorMessage";
 import { ReleasePanel } from "./ReleasePanel";
 import { ScreenPanel } from "./ScreenPanel";
@@ -130,10 +131,7 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
           {app.screen ? (
             <ScreenPanel screen={app.screen} />
           ) : (
-            <section className="panel">
-              <h2>Screen</h2>
-              <p>Not screened yet</p>
-            </section>
+            <AttemptPanel application={app} steps={steps} />
           )}
           {app.status === "waiting_for_sign_off" && (
             <SignOffPanel application={app} onChange={setApp} />

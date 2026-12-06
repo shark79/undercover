@@ -28,6 +28,16 @@ export async function post(
 ) {
   const response = await request.post(`${API}${path}`, { data });
   if (!response.ok()) throw new Error(`${path}: ${await response.text()}`);
+  return (await response.json()) as unknown;
+}
+
+export async function put(
+  request: APIRequestContext,
+  path: string,
+  data: object,
+) {
+  const response = await request.put(`${API}${path}`, { data });
+  if (!response.ok()) throw new Error(`${path}: ${await response.text()}`);
 }
 
 // Plays the agent's part: starts an application and, when asked, submits a screen.

@@ -11,7 +11,9 @@ it("labels each status in plain words", () => {
 
 it("labels an application left for a recruiter", () => {
   render(<StatusBadge status="left_for_recruiter" />);
-  expect(screen.getByText("Left for a recruiter")).toBeDefined();
+  expect(screen.getByText("Left for a recruiter").className).toContain(
+    "status-left_for_recruiter",
+  );
 });
 
 it("labels a decision and marks it with its own color class", () => {

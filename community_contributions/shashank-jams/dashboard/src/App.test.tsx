@@ -10,7 +10,11 @@ afterEach(() => {
 });
 
 it("shows that the backend is up, with the queue on the home route", async () => {
-  stubFetch({ "GET /health": {}, "GET /applications": [summary()] });
+  stubFetch({
+    "GET /health": {},
+    "GET /applications": [summary()],
+    "GET /runs/latest": null,
+  });
   render(<App />);
   expect(await screen.findByText("Backend: up")).toBeDefined();
   expect(await screen.findByRole("link", { name: "APP-5001" })).toBeDefined();

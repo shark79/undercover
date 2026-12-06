@@ -3,6 +3,7 @@ import type {
   Instructions,
   PreviousApplication,
   Recruiter,
+  Run,
   Step,
   Summary,
 } from "./types";
@@ -43,3 +44,4 @@ export const signOff = (id: string, recruiterId: string) =>
   });
 export const release = (id: string) =>
   request<Application>(`/applications/${id}/release`, "POST");
+export const getLatestRun = () => request<Run | null>("/runs/latest");

@@ -75,7 +75,7 @@ export interface PreviousApplication {
 export interface Step {
   step_id: number;
   at: string;
-  kind: "start" | "tool_call" | "tool_result" | "reply" | "error";
+  kind: "start" | "tool_call" | "tool_result" | "reply" | "read" | "error";
   detail: string;
 }
 
@@ -89,4 +89,20 @@ export interface Recruiter {
 export interface Instructions {
   queue: string;
   screen: string;
+}
+
+export type TodoState = "to_do" | "in_progress" | "done" | "left_for_recruiter";
+
+export interface Todo {
+  application_id: string;
+  state: TodoState;
+}
+
+export interface Run {
+  run_id: string;
+  cap: number;
+  started_at: string;
+  finished_at: string | null;
+  todos: Todo[];
+  summary: string | null;
 }

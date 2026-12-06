@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { Application, Screen, Step, Summary } from "./types";
+import type { Application, Run, Screen, Step, Summary } from "./types";
 
 // Keys are "METHOD /path"; a function value gets the parsed request body.
 // A Response value is returned as is, to simulate an error.
@@ -92,4 +92,14 @@ export const step = (id: number, kind: Step["kind"], detail: string): Step => ({
   at: "2026-11-05T10:00:00+00:00",
   kind,
   detail,
+});
+
+export const run = (over: Partial<Run> = {}): Run => ({
+  run_id: "run-1",
+  cap: 5,
+  started_at: "2026-11-05T10:00:00+00:00",
+  finished_at: null,
+  todos: [],
+  summary: null,
+  ...over,
 });

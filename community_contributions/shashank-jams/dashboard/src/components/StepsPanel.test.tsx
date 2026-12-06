@@ -28,3 +28,23 @@ it("says when there are no steps", () => {
   render(<StepsPanel steps={[]} />);
   expect(screen.getByText("No steps yet")).toBeDefined();
 });
+
+it("shows a read step as Read with its section in words", () => {
+  render(
+    <StepsPanel
+      steps={[
+        step(1, "read", "rubric-3: Knock-outs"),
+        step(2, "read", "job-description-3: Required"),
+      ]}
+    />,
+  );
+  const items = screen.getAllByRole("listitem");
+  expect(items[0]?.textContent).toContain("Read");
+  expect(items[0]?.textContent).toContain("Rubric 3. Knock-outs");
+  expect(items[1]?.textContent).toContain("Job description 3. Required");
+});
+
+it("marks an error step so it shows in rose", () => {
+  render(<StepsPanel steps={[step(1, "error", "The model timed out")]} />);
+  expect(screen.getByRole("listitem").className).toContain("error");
+});
