@@ -12,7 +12,7 @@ The screening pilot (`docs/PLAN.md`) and the harness (`docs/PLAN_HARNESS.md`) ar
   - `agent/tools.py` holds all nine tools, module-level, taking run state through `context_schema` and `runtime: ToolRuntime[...]` (`ScreenerContext`, `QueueContext`). The tools check no rules: the backend refuses what breaks one.
   - `agent/feedback.py` is the one place a refusal or a malformed call becomes text for the model, with a correct example. The screener's attempt ends on the same failure twice; the queue agent gets the same feedback without that stop.
   - The queue agent (`agent/main.py`, `run_queue`): tools `list_waiting_applications`, `write_todos` and `screen_application`; its first message names the cap. After it finishes, the harness sends it anything in the run's `to_screen`; on any failure, Ctrl-C included, it finishes the run with "The run stopped: …", and the backend fails that run's in-progress application. It never touches an application screened alone in another terminal.
-  - The screener (`agent/screener.py`, `screen_application`): a fresh agent per application with six tools (`get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen`, `release_decision`) and a step limit of 60. Two guards keep any failure from reaching the queue agent: one around the agent's work, one around recording the outcome (failing the attempt, reading the record); either way it returns one report line built from the backend's record. Each section read is recorded as a `read` step.
+  - The screener (`agent/screener.py`, `screen_application`): a fresh agent per application with six tools (`get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen`, `release_decision`) and a step limit of 60. Three guards keep any failure from reaching the queue agent: around the start, around the agent's work, and around settling the outcome. Settling is one atomic call made first (fail the attempt if still in progress; the backend refuses with 409 otherwise, and the record is read), tried twice, so an application is not left in progress to block its run. The report line is built from the backend's record; if settling fails twice it says the outcome could not be recorded. Each section read is recorded as a `read` step.
   - `agent/forced.py` produces the screen with the server forcing its schema where it can; the step says `submit_screen (forced)` or `submit_screen (checked)`. If OpenRouter's models list can't be fetched, the screen is checked, not failed.
   - The model (`agent/models.py`): `deepseek/deepseek-v4.1-flash` at low effort by default, or `MODEL_NAME`, with a 120-second read timeout and 5 retries. `MODEL_BASE_URL` (and `MODEL_API_KEY`) point the agent at any OpenAI-compatible server, such as Ollama or vLLM. The OpenRouter key only ever goes to OpenRouter.
 - `dashboard/`: React, Vite and TypeScript on port 5273, with hash navigation. `api.ts` holds every fetch.
@@ -22,6 +22,14 @@ The screening pilot (`docs/PLAN.md`) and the harness (`docs/PLAN_HARNESS.md`) ar
 - `e2e/`: Playwright tests on their own backend (port 8110, database `e2e/test-results/e2e.db`, deleted at the start of each run) and dashboard (port 5283), so they never touch the dev servers or the real database.
 - `scripts/evaluate.py`: compares the stored screens with the recruiters' answer key in `data/evals/decisions.json` (decision, knock-outs, C1 and C3 within one point, score band; a check with no expected value is skipped). `--tiny` limits it to the 5 tiny cases. Needs the backend running.
 - `scripts/benchmark.py`: screens the queue through `screen_application` with one model, on its own fresh database, and counts malformed calls and input tokens per application.
+
+## After the harness review fixes (2026-12-12)
+
+The fixes for `docs/HUMAN_REVIEW_HARNESS.md` follow `docs/PLAN_HARNESS_FIX.md`, in two stages, each reviewed by the code review agent (`docs/reviews/`). Every review's process gaps were written back into `docs/PROCESS.md`, `docs/CODE_STANDARDS.md` and `.claude/agents/code-review-agent.md`.
+
+- `npm run check`: pytest 136, vitest 39, Playwright 9, all green.
+- Reseeded, `uv run -m agent --cap 5` on the default model: five applications in 3 min 10 s, all approved and released; the run started 5, its to-do list held 5, nothing was left to screen, and 20 stayed waiting. `uv run scripts/evaluate.py`: 4 of 5 right on every check, as before the fixes (APP-5005 misses its score band again).
+- With the goal-style `screen.md`, the screener read all 12 sections in its one batched call, not the six it suggests, so each later model call carries about 1,200 more input tokens.
 
 ## Harness live results (2026-12-05)
 
@@ -81,6 +89,7 @@ From this folder: `uv sync`, `npm install`, then:
 - The queue page doesn't notice a new run once it is showing a finished one, until it is reloaded.
 - The model timeout is 120 seconds per read, so a stream that trickles in slower than that never times out; restarting the backend fails a stuck application.
 - The screener's closing reply can contain markdown, shown as plain text in its steps.
+- If settling an attempt fails twice (the backend down), the application stays in progress until its run finishes or the backend restarts, and the run can start no other application meanwhile.
 - The resume text isn't masked, so the dashboard and the agent see names and contact lines; the instructions tell the agent to ignore them.
 - In a shell where a Node older than 22.12 comes first on PATH, vitest fails with `ERR_REQUIRE_ESM`. Use Node 26 (`.nvmrc`).
 

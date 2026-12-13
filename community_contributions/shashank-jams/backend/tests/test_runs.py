@@ -145,7 +145,7 @@ def test_update_todos_refusals(client):
     left = client.put(path, json=todos(("APP-5001", "left_for_recruiter")))
     assert left.status_code == 422
     assert left.json()["detail"] == (
-        "APP-5001 has not failed twice, so is not left for a recruiter"
+        "APP-5001 has not failed 2 times, so is not left for a recruiter"
     )
     assert client.put(path, json=todos(("APP-5001", "done"))).status_code == 200
 

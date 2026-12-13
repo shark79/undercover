@@ -278,7 +278,11 @@ def test_a_refused_start_records_nothing_and_says_why(backend):
 def test_an_unknown_tool_is_fed_back_too(backend):
     replies = [tool_call("get_rubric"), AIMessage(content="Done.")]
     screener.screen_application(APP, None, stub(*replies))
-    assert results(backend)[0].startswith("Malformed call to get_rubric: ")
+    assert results(backend)[0] == (
+        "Malformed call to get_rubric: there is no such tool; the tools are "
+        "get_screening_input, get_candidate_history, read_sections, calculate_score, "
+        "submit_screen, release_decision"
+    )
 
 
 def test_a_models_list_that_cannot_be_fetched_gives_a_checked_screen(
@@ -296,8 +300,13 @@ def test_a_models_list_that_cannot_be_fetched_gives_a_checked_screen(
     assert any(c.startswith("submit_screen (checked) {") for c in calls)
 
 
-def test_a_backend_error_failing_the_application_returns_a_line(backend, monkeypatch):
+def test_a_backend_error_failing_the_application_is_tried_twice_then_reported(
+    backend, monkeypatch
+):
+    tries = []
+
     def down(application_id, error):
+        tries.append(application_id)
         raise RuntimeError("The backend went away")
 
     monkeypatch.setattr(api, "fail_screening", down)
@@ -305,15 +314,18 @@ def test_a_backend_error_failing_the_application_returns_a_line(backend, monkeyp
     assert (
         report == "APP-5001: the outcome could not be recorded: The backend went away"
     )
+    assert tries == [APP, APP]
     assert application(backend)["status"] == "in_progress"
 
 
-def test_a_backend_error_reading_the_record_returns_a_line(backend, monkeypatch):
+def test_a_backend_error_reading_a_decided_record_returns_a_line(
+    backend, make_screen, monkeypatch
+):
     def down(application_id):
         raise api.Refused(500, "Internal Server Error")
 
     monkeypatch.setattr(api, "get_application", down)
-    report = screener.screen_application(APP, None, FailingModel(messages=iter([])))
+    report = screener.screen_application(APP, None, stub(*screen_script(make_screen())))
     assert report == (
         "APP-5001: the outcome could not be recorded: "
         "Refused (500): Internal Server Error"
@@ -336,9 +348,11 @@ def test_a_backend_error_recording_the_repeated_failure_returns_a_line(
     replies = [refused, tool_call("submit_screen", refused.tool_calls[0]["args"], "2")]
     monkeypatch.setattr(api, "record_step", down)
     report = screener.screen_application(APP, None, stub(*replies))
-    assert (
-        report == "APP-5001: the outcome could not be recorded: The backend went away"
+    assert report == (
+        "APP-5001: back in the queue (attempt 1 of 2): "
+        "The run failed: The backend went away"
     )
+    assert application(backend)["status"] == "waiting"
 
 
 def test_a_backend_error_recording_a_step_fails_the_attempt_not_the_run(

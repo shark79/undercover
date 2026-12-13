@@ -7,6 +7,7 @@ from langchain_core.runnables import RunnableConfig
 
 from agent import api, models, tools
 from agent.feedback import feedback
+from agent.screener import screen_application
 
 NOTHING_WAITING = "No applications are waiting"
 
@@ -23,10 +24,12 @@ def work_queue(
         llm or models.model(),
         tools=tools.QUEUE_TOOLS,
         system_prompt=api.get_instructions()["queue"],
-        middleware=[feedback(stop_on_repeat=False)],
+        middleware=[feedback(tools.QUEUE_TOOLS, stop_on_repeat=False)],
         context_schema=tools.QueueContext,
     )
-    context = tools.QueueContext(run_id, screener_llm)
+    context = tools.QueueContext(
+        run_id, lambda a: screen_application(a, run_id, screener_llm)
+    )
     config = RunnableConfig(recursion_limit=20 + 8 * count)
     start = HumanMessage(f"Work the queue. This run's cap is {cap}.")
     state = agent.invoke({"messages": [start]}, config, context=context)

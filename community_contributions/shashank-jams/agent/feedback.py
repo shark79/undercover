@@ -24,10 +24,12 @@ class RepeatedFailure(Exception):
         self.feedback = feedback
 
 
-def invalid_arguments(tool: BaseTool | None, args: dict[str, object]) -> str | None:
+def invalid_arguments(
+    tool: BaseTool | None, args: dict[str, object], names: list[str]
+) -> str | None:
     """Return what is wrong with a call's arguments, or None if they fit."""
     if tool is None:
-        return "there is no such tool"
+        return f"there is no such tool; the tools are {', '.join(names)}"
     try:
         cast(type[BaseModel], tool.tool_call_schema).model_validate(args)
     except ValidationError as error:
@@ -37,19 +39,22 @@ def invalid_arguments(tool: BaseTool | None, args: dict[str, object]) -> str | N
     return None
 
 
-def feedback(stop_on_repeat: bool) -> AgentMiddleware[Any, Any, Any]:
+def feedback(
+    tools: list[BaseTool], stop_on_repeat: bool
+) -> AgentMiddleware[Any, Any, Any]:
     """Return a middleware for one agent that turns failed calls into feedback.
 
     With `stop_on_repeat`, the same failure twice in a row raises RepeatedFailure.
     """
     last: tuple[str, str] | None = None
+    names = [t.name for t in tools]
 
     @wrap_tool_call
     def give_feedback(request, handler):
         nonlocal last
         call = request.tool_call
         name = call["name"]
-        invalid = invalid_arguments(request.tool, call["args"])
+        invalid = invalid_arguments(request.tool, call["args"], names)
         if invalid:
             error = f"{MALFORMED} {name}: {invalid}"
         else:
@@ -60,7 +65,8 @@ def feedback(stop_on_repeat: bool) -> AgentMiddleware[Any, Any, Any]:
             else:
                 last = None
                 return result
-        content = f"{error}\nA correct call looks like: {TOOL_EXAMPLES.get(name, '')}"
+        example = TOOL_EXAMPLES.get(name)
+        content = f"{error}\nA correct call looks like: {example}" if example else error
         if stop_on_repeat and last == (name, error):
             raise RepeatedFailure(name, error, content)
         last = (name, error)

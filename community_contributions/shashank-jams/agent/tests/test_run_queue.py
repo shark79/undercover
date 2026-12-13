@@ -256,7 +256,7 @@ def test_a_wrong_left_for_recruiter_is_refused_by_the_backend_and_told_to_the_mo
     llm = stub(todos((first, "left_for_recruiter")), AIMessage(content="Done."))
     main.run_queue(1, llm)
     told = llm.calls[1][-1].content
-    assert told.startswith(f"Refused (422): {first} has not failed twice")
+    assert told.startswith(f"Refused (422): {first} has not failed 2 times")
     assert latest(backend)["todos"] == []
 
 
@@ -292,7 +292,7 @@ def test_two_applications_in_one_model_turn_on_a_cap_of_one_start_only_one(
     assert refused[0].startswith(f"{loser}: could not start: ")
 
 
-def test_a_backend_error_recording_one_outcome_is_reported_and_does_not_stop_the_run(
+def test_a_backend_error_reading_one_outcome_is_retried_and_the_run_goes_on(
     backend, make_screen, monkeypatch
 ):
     first, second = waiting(backend)[:2]
@@ -312,10 +312,37 @@ def test_a_backend_error_recording_one_outcome_is_reported_and_does_not_stop_the
     summary = main.run_queue(2, llm, stub(*screens))
     assert summary == "All done."
     told = [m.content for m in llm.calls[2] if m.type == "tool"]
-    assert told[0].startswith(f"{first}: the outcome could not be recorded: The back")
+    assert told[0].startswith(f"{first}: approve, 60.0, released.")
     assert told[1].startswith(f"{second}: approve, 60.0, released.")
     assert application(backend, first)["status"] == "decided"
     assert run_finished(backend)
+
+
+def test_a_failed_screen_whose_settling_fails_once_does_not_block_the_run(
+    backend, make_screen, monkeypatch
+):
+    first, second = waiting(backend)[:2]
+    real = api.fail_screening
+    tries = []
+
+    def flaky(application_id, error):
+        tries.append(application_id)
+        if len(tries) == 1:
+            raise api.Refused(500, "database is locked")
+        return real(application_id, error)
+
+    monkeypatch.setattr(api, "fail_screening", flaky)
+    replies = [
+        screen(first, "a"),
+        screen(second),
+        screen(first, "b"),
+        AIMessage(content="All done."),
+    ]
+    screens = [*screen_script(make_screen()), *screen_script(make_screen())]
+    main.run_queue(2, stub(*replies), FlakyModel(messages=iter(screens), failures=1))
+    assert application(backend, second)["status"] == "decided"
+    body = application(backend, first)
+    assert (body["status"], body["attempts"]) == ("decided", 1)
 
 
 def test_a_queue_agent_that_fails_midway_finishes_the_run(backend):

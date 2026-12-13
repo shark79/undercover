@@ -5,11 +5,11 @@ with. A refusal is raised, and the feedback middleware turns it into text.
 """
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Any
 
 from langchain.tools import ToolRuntime
-from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import InjectedToolArg, tool
 from pydantic import ConfigDict
 
@@ -26,10 +26,10 @@ class ScreenerContext:
 
 @dataclass
 class QueueContext:
-    """What a queue tool needs to know: the run, and the model for its screeners."""
+    """What a queue tool needs to know: the run, and how to screen one application."""
 
     run_id: str
-    screener_llm: BaseChatModel | None
+    screen: Callable[[str], str]
 
 
 class SubmitScreen(Screen):
@@ -116,10 +116,7 @@ def screen_one_application(
     application_id: str, runtime: ToolRuntime[QueueContext]
 ) -> str:
     """Screen one application with a fresh screener; it replies in one line."""
-    from agent.screener import screen_application  # noqa: PLC0415
-
-    context = runtime.context
-    return screen_application(application_id, context.run_id, context.screener_llm)
+    return runtime.context.screen(application_id)
 
 
 SCREENER_TOOLS = [

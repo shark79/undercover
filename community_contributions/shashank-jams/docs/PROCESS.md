@@ -42,7 +42,7 @@ Green checks are not a review. The code review agent (`.claude/agents/code-revie
 - Are the agent's instructions a goal, inputs and a definition of done, with no backend rule restated?
 - Does anything act on more than it owns, such as recovery that touches work another process started?
 
-Save its summary, word for word, to `docs/reviews/<stage>.md`, such as `docs/reviews/HARNESS_FIX_1.md`. Fix every Critical and Important finding before ticking the phase or handing over, then run the agent again on the fixes. A design the plan prescribed is reviewed too: if the plan was wrong, say so and fix the plan.
+Save its summary, word for word, to `docs/reviews/<stage>.md`, such as `docs/reviews/HARNESS_FIX_1.md`. The plan the agent reviews against lives in `docs/` (for fixes after a review, `docs/PLAN_<NAME>_FIX.md`), never only in a scratchpad, which a restart can clear. Fix every Critical and Important finding before ticking the phase or handing over, then run the agent again on the fixes. A design the plan prescribed is reviewed too: if the plan was wrong, say so and fix the plan.
 
 ### Improving with every review
 

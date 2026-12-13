@@ -15,6 +15,7 @@ from agent.forced import forced_screen
 RESULT_LIMIT = 500
 STEP_LIMIT = 60
 NO_SCREEN = "The agent finished without submitting a screen."
+NOT_IN_PROGRESS = 409
 
 
 def label(tool_name: str, route: str | None) -> str:
@@ -48,7 +49,10 @@ def stream_screen(application_id: str, llm: BaseChatModel | None) -> None:
         llm or models.model(),
         tools=tools.SCREENER_TOOLS,
         system_prompt=api.get_instructions()["screen"],
-        middleware=[forced_screen(), feedback(stop_on_repeat=True)],
+        middleware=[
+            forced_screen(),
+            feedback(tools.SCREENER_TOOLS, stop_on_repeat=True),
+        ],
         context_schema=tools.ScreenerContext,
     )
     updates = agent.stream(
@@ -58,22 +62,46 @@ def stream_screen(application_id: str, llm: BaseChatModel | None) -> None:
         stream_mode="updates",
     )
     messages = (m for update in updates for n in update.values() for m in n["messages"])
-    for message in messages:
-        for step in steps(message):
-            api.record_step(application_id, step)
+    try:
+        for message in messages:
+            for step in steps(message):
+                api.record_step(application_id, step)
+    except RepeatedFailure as failure:
+        api.record_step(
+            application_id, {"kind": "tool_result", "detail": failure.feedback}
+        )
+        raise
 
 
-def try_screen(
-    application_id: str, llm: BaseChatModel | None
-) -> tuple[str, str | None]:
-    """Run the screener; return the error it ends on, and feedback to record, if any."""
+def try_screen(application_id: str, llm: BaseChatModel | None) -> str:
+    """Run the screener; return the error it ends on."""
     try:
         stream_screen(application_id, llm)
-    except RepeatedFailure as failure:
-        return f"The run failed: {failure}", failure.feedback
     except Exception as failure:  # noqa: BLE001
-        return f"The run failed: {failure}", None
-    return NO_SCREEN, None
+        return f"The run failed: {failure}"
+    return NO_SCREEN
+
+
+def fail_if_in_progress(application_id: str, error: str) -> dict:
+    """Fail the attempt if the application is still in progress; return the record.
+
+    One atomic call: the backend refuses (409) to fail an application that is no
+    longer in progress, such as one the screener decided.
+    """
+    try:
+        return api.fail_screening(application_id, error)
+    except api.Refused as refusal:
+        if refusal.status != NOT_IN_PROGRESS:
+            raise
+        return api.get_application(application_id)
+
+
+def settle(application_id: str, error: str) -> dict:
+    """Settle the attempt, trying twice: one left in progress blocks its run."""
+    try:
+        return fail_if_in_progress(application_id, error)
+    except Exception:  # noqa: BLE001
+        return fail_if_in_progress(application_id, error)
 
 
 def report(application: dict, error: str) -> str:
@@ -105,6 +133,8 @@ def screen_application(
     This is the one place that catches a failure, so nothing reaches the queue agent:
     an application still in progress goes back in the queue, or is left for a
     recruiter after its last attempt, and a backend error is reported, not raised.
+    If settling the attempt fails twice, the application stays in progress until its
+    run finishes or the backend restarts.
     """
     thread_id = uuid4().hex
     try:
@@ -116,13 +146,8 @@ def screen_application(
         return f"{application_id}: could not start: {refusal.detail}"
     except Exception as failure:  # noqa: BLE001
         return f"{application_id}: could not start: {failure}"
-    error, note = try_screen(application_id, llm)
+    error = try_screen(application_id, llm)
     try:
-        if note:
-            api.record_step(application_id, {"kind": "tool_result", "detail": note})
-        application = api.get_application(application_id)
-        if application["status"] == "in_progress":
-            application = api.fail_screening(application_id, error)
-        return report(application, error)
+        return report(settle(application_id, error), error)
     except Exception as failure:  # noqa: BLE001
         return f"{application_id}: the outcome could not be recorded: {failure}"

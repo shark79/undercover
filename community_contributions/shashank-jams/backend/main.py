@@ -472,7 +472,7 @@ def update_todos(run_id: str, body: UpdateTodos) -> Run:
             ):
                 raise HTTPException(
                     422,
-                    f"{todo.application_id} has not failed twice,"
+                    f"{todo.application_id} has not failed {db.MAX_ATTEMPTS} times,"
                     " so is not left for a recruiter",
                 )
         conn.execute(
