@@ -1,0 +1,44 @@
+{
+  "summary": "AI engineer who builds forecasting and question-answering tools for store teams. Most of my career has been backend and data work, and I now own LLM features from the first sketch to production.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a forecasting copilot with LangChain and Qdrant that answers stock and sales questions for 2,000 store managers.",
+        "Run a weekly check of its answers against 300 graded questions, and review every flagged answer with the merchandising team.",
+        "Deploy the FastAPI service on AWS ECS with GitHub Actions, reading sales data from Databricks.",
+        "Use Cursor daily, and wrote the team's guide to prompt changes."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for the order management product used by 300 shops.",
+        "Cut nightly batch time from four hours to forty minutes by moving the jobs to Databricks.",
+        "Reviewed code and ran design reviews for a team of five."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python reporting tools and REST endpoints for the analytics team.",
+        "Fixed slow queries in the reporting database."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote unit tests and small scripts for the billing service."
+      ]
+    },
+    {
+      "bullets": [
+        "Ran the morning shift and trained new baristas."
+      ]
+    },
+    {
+      "bullets": [
+        "Helped students and staff with laptops, accounts and printers."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

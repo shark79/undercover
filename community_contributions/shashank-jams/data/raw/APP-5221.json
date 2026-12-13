@@ -1,0 +1,44 @@
+{
+  "summary": "Software engineer who came to engineering through customer-facing technical roles. I count all of my time working with software customers as engineering experience.",
+  "roles": [
+    {
+      "bullets": [
+        "Built an LLM product-question assistant with LlamaIndex used by 600 store staff.",
+        "Built the FastAPI service and deploy it on AWS with Docker.",
+        "Worked with the store operations team to collect the questions staff ask most, and added them to the assistant."
+      ]
+    },
+    {
+      "bullets": [
+        "Managed 40 business accounts, ran quarterly reviews and coordinated fixes with the engineering team.",
+        "Configured Salesforce reports and workflows for the account team."
+      ]
+    },
+    {
+      "bullets": [
+        "Worked six months full time on the internal tools team.",
+        "Built Python scripts that cleaned customer data before migrations."
+      ]
+    },
+    {
+      "bullets": [
+        "Onboarded new customers and ran product training sessions.",
+        "Tracked renewals and flagged accounts at risk to the sales team."
+      ]
+    },
+    {
+      "bullets": [
+        "Supervised a team of eight and managed stock and rotas.",
+        "Ran the store's weekly sales reports and the seasonal stock counts."
+      ]
+    },
+    {
+      "bullets": [
+        "Sold furniture and arranged deliveries."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

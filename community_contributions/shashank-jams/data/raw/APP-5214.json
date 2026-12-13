@@ -1,0 +1,48 @@
+{
+  "summary": "AI engineer who has shipped document-processing models and LLM email routing for operations teams, now returning to work after a career break. Comfortable owning a model from the first prototype to production on AWS.",
+  "roles": [
+    {
+      "bullets": [
+        "Built Go and Python services for card dispute handling, processing 50,000 disputes a month.",
+        "Moved the batch jobs onto AWS Lambda, cutting infrastructure cost by about 40%.",
+        "Wrote integration tests and took part in the on-call rotation."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a PyTorch model that extracts fields from scanned invoices, used by 600 finance staff.",
+        "Built an LLM email router with LangChain that sorts incoming supplier emails into 30 queues.",
+        "Ran a monthly accuracy review of both systems against 500 hand-labelled documents.",
+        "Deployed the services with Docker and GitHub Actions on AWS."
+      ]
+    },
+    {
+      "bullets": [
+        "Took on weekend freelance work alongside my full-time role at Glenharrow Systems.",
+        "Built small text-classification models for two local businesses, served through FastAPI.",
+        "Handed each model over with a short guide for the owner."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a Python report that matched lab results to patient appointments for the clinic team.",
+        "Fixed bugs in the appointment reminder service."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote unit tests for the data ingestion service.",
+        "Built a small internal dashboard for job failures."
+      ]
+    },
+    {
+      "bullets": [
+        "Answered customer questions about cards and online banking by phone and chat.",
+        "Wrote help articles that cut repeat calls on the top three issues."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

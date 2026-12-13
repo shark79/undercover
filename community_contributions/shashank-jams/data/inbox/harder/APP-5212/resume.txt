@@ -1,0 +1,34 @@
+Chloe Patel
+Boston, MA | chloe.patel@example.com | +1 617 555 0104 | linkedin.com/in/chloe-patel-5194 | github.com/chloepatel81
+
+SUMMARY
+AI engineer who builds a question-answering assistant for lawyers. I treat every prompt change like a code change, with a bar it has to clear before it ships.
+
+SKILLS
+Python, TypeScript, FastAPI, LangChain, Anthropic API, Elasticsearch, PostgreSQL, Docker, AWS, GitHub Actions, Copilot
+
+EXPERIENCE
+AI Engineer | Tarrowgate Legal | Apr 2024 - Present
+- Built a contract question-answering assistant with LangChain and Elasticsearch retrieval, used by 700 lawyers across four offices.
+- Built a graded set of 800 prompts with expected answers that runs on every pull request and blocks the merge below 90% correct.
+- Review a sample of 100 live answers every week with two senior associates, and add each miss to the graded set.
+- Run the FastAPI service on AWS with GitHub Actions, connected to the document management system.
+
+Software Engineer | Wraybourne Systems | Feb 2021 - Mar 2024
+- Built TypeScript and Python services for the property listings product, handling 3 million searches a day.
+- Rebuilt the search ranking service and cut p95 latency from 900 to 200 milliseconds.
+
+Software Engineer | Nettlefield Software | Jul 2019 - Jan 2021
+- Built Python services for the event ticketing product.
+
+Software Engineering Intern | Yarrowdene Robotics | Jun 2018 - Aug 2018
+- Wrote Python scripts that logged sensor readings from test robots.
+
+Front Desk Associate | Marigold Crest Hotels | Jun 2016 - May 2018
+- Checked guests in and handled bookings at the front desk.
+
+Swim Instructor | Nethervale Leisure Centre | Jun 2014 - May 2016
+- Taught swimming lessons to children and adults.
+
+EDUCATION
+B.S. Computer Science | Ravensholt University | 2019

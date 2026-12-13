@@ -1,0 +1,47 @@
+{
+  "summary": "Senior backend engineer who moved into AI through a part-time ML contract and now builds LLM tools for clinical staff. I work closely with the people who use what I build and stay with it after launch.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a discharge-summary assistant on Azure OpenAI that drafts summaries for 450 nurses, retrieving earlier notes with Azure AI Search.",
+        "Check every release against a graded set of 200 summaries reviewed by senior nurses.",
+        "Run the FastAPI service on AKS with Azure DevOps pipelines, connected to the hospital's patient record system.",
+        "Gathered requirements with the nursing leads on three wards before launch."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java and Spring Boot services for the policy administration product, handling 5 million requests a day.",
+        "Led the move of the services to Docker and Kubernetes, and reviewed code for a team of six.",
+        "Use GitHub Copilot daily."
+      ]
+    },
+    {
+      "bullets": [
+        "Worked about 20 hours a week on this contract, alongside my full-time role at Merrowgate Software.",
+        "Built a scikit-learn document classifier that sorts incoming insurance claims for 120 claims staff.",
+        "Shipped it behind the client's intranet and handed it over with a runbook."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java services for claims intake and the rules that route claims to adjusters.",
+        "Wrote integration tests and set up the team's first CI pipeline."
+      ]
+    },
+    {
+      "bullets": [
+        "Built websites and small PHP back ends for local businesses.",
+        "Moved client sites to managed hosting."
+      ]
+    },
+    {
+      "bullets": [
+        "Sold outdoor equipment and ran the stockroom on weekends."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

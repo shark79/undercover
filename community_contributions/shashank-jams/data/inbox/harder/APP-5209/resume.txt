@@ -1,0 +1,34 @@
+Omar Osei
+San Jose, CA | omar.osei@example.com | +1 408 555 0198 | linkedin.com/in/omar-osei-9512 | github.com/omarosei58
+
+SUMMARY
+AI engineer who spent three years building claims agents at an insurer and has just moved into a forward deployed role, working on site with a client's operations team.
+
+SKILLS
+Python, TypeScript, FastAPI, LangGraph, OpenAI API, pgvector, Docker, Kubernetes, AWS, Langfuse, GitHub Actions, Cursor
+
+EXPERIENCE
+Forward Deployed Engineer | Crandell & Moor Consulting | Sep 2026 - Present
+- Embedded with a logistics client's operations team, scoping and building an exceptions agent with their managers.
+- Run weekly working sessions with the client's leads and own the delivery plan they signed off.
+
+AI Engineer | Sorrelby Insurance | Feb 2023 - Aug 2026
+- Built a claims agent with LangGraph and pgvector that drafts decisions for 800 adjusters.
+- Set up a graded set of 700 claims that gates every release, plus Langfuse tracing and guardrails on personal data.
+- Ran the services on Kubernetes in AWS with GitHub Actions, connected to the policy and payments systems.
+
+Software Engineer | Beckmoor Software | Jan 2020 - Jan 2023
+- Built Python and TypeScript services for the scheduling product, handling 4 million requests a day.
+- Led the move to Docker and Kubernetes.
+
+Junior Developer | Ashpool Digital | Sep 2018 - Dec 2019
+- Built web front ends and REST endpoints for agency clients.
+
+Software Engineering Intern | Merriton Labs | Jun 2018 - Aug 2018
+- Built a small internal tool for tracking test runs.
+
+Restaurant Server | Hartwold Bistro | May 2016 - May 2018
+- Served tables and trained new staff.
+
+EDUCATION
+B.S. Computer Science | Thornvale Institute of Technology | 2018

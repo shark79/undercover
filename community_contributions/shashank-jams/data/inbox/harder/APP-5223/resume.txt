@@ -1,0 +1,36 @@
+Sofia Haddad
+Seattle, WA | sofia.haddad@example.com | +1 206 555 0146 | linkedin.com/in/sofia-haddad-7154 | github.com/sofiahaddad34
+
+SUMMARY
+Senior AI engineer who builds content and claims agents, with a solid backend foundation.
+
+SKILLS
+Python, TypeScript, FastAPI, LangGraph, OpenAI API, Pinecone, Docker, Kubernetes, Azure, Langfuse, GitHub Actions, Cursor
+
+EXPERIENCE
+Senior AI Engineer | Ravelmoor Media | Mar 2024 - Present
+- Built a content-tagging agent with LangGraph and Pinecone that labels 50,000 articles a week for 200 editors.
+- Set up a graded set of 500 articles checked before each release, and Langfuse tracing.
+- Run the services on Kubernetes in Azure with GitHub Actions.
+
+AI Engineer | Wenmoor Insurance | Jan 2022 - Apr 2025
+- Built a claims-triage model and an LLM assistant used by 400 adjusters.
+- Worked full time with the claims operations team on rollout and training.
+- Connected the assistant to the policy system so answers cite the right cover.
+
+Software Engineer | Ilsworth Systems | Feb 2019 - Dec 2021
+- Built Python and TypeScript services for the logistics tracking product, handling 3 million events a day.
+- Moved the services to Docker and Kubernetes, and wrote the team's testing guidelines.
+- Reviewed code for a team of five.
+
+Software Engineering Intern | Carrowfield Labs | Jun 2018 - Aug 2018
+- Built a dashboard for failed builds.
+
+Barista | Fenstone Coffee | Sep 2016 - May 2018
+- Made coffee and trained new staff.
+
+Camp Counselor | Larkspur Outdoor | Jun 2015 - Aug 2016
+- Led outdoor activities for groups of twelve children.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2018

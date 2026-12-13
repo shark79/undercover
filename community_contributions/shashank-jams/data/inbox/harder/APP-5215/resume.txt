@@ -1,0 +1,34 @@
+Kenji Silva
+Seattle, WA | kenji.silva@example.com | +1 206 555 0182 | linkedin.com/in/kenji-silva-8732 | github.com/kenjisilva28
+
+SUMMARY
+Senior backend engineer with a long record in distributed systems, now three months into a full-time AI role after a part-time machine learning contract.
+
+SKILLS
+Python, Java, FastAPI, Spring Boot, OpenAI API, LangChain, Redis, PostgreSQL, Docker, Kubernetes, AWS, Langfuse, Cursor
+
+EXPERIENCE
+AI Engineer | Brenthollow Insurance | Sep 2026 - Present
+- Building a claims summarization assistant with LangChain for 300 adjusters, with Langfuse tracing and a graded set of 200 claims.
+- Deploy it on Kubernetes in AWS.
+
+Senior Backend Engineer | Kilnworth Systems | Jun 2021 - Aug 2026
+- Built Java and Spring Boot services for order management, handling 12 million requests a day.
+- Led the move to Kubernetes and mentored four engineers.
+
+Machine Learning Engineer (part-time contract) | Mardwick Analytics | Mar 2024 - Apr 2025
+- Worked about 20 hours a week on this contract, alongside my full-time role at Kilnworth Systems.
+- Built a lead-scoring model that ranks inbound sales leads for 80 account executives.
+- Shipped it into the client's CRM with a weekly accuracy report.
+
+Software Engineer | Pennick Labs | Feb 2019 - May 2021
+- Built Python services for the analytics product's data ingestion.
+
+Software Engineering Intern | Thornbeck Software | Jun 2018 - Aug 2018
+- Wrote unit tests for the reporting service.
+
+Sales Associate | Marrowby Electronics | Jun 2016 - May 2018
+- Sold laptops and phones, and set them up for customers.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2018

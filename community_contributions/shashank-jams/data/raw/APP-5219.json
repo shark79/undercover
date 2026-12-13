@@ -1,0 +1,43 @@
+{
+  "summary": "Software engineer with AI work in health care and an earlier machine learning contract, applying again with my current role added.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a referral-letter assistant with LangChain and Chroma used by 200 clinic administrators.",
+        "Check each release against 150 graded referral letters, and deploy it on AWS with GitHub Actions."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for the insurance quoting product, handling 1 million quotes a month.",
+        "Moved the quoting services to Docker and GitHub Actions, cutting release time from two days to an hour.",
+        "Reviewed code for a team of six and ran the team's on-call rotation."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a demand-forecasting model shipped to 40 store planners, retrained monthly on new sales data.",
+        "Worked with the planning lead to agree which stores would trial it first."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the reporting product and the export jobs customers rely on each morning.",
+        "Fixed slow queries that had held up the nightly reports."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a dashboard for robot test results."
+      ]
+    },
+    {
+      "bullets": [
+        "Checked out books and helped students find materials."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

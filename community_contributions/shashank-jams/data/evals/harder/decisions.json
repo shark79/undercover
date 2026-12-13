@@ -1,0 +1,1665 @@
+[
+  {
+    "application_id": "APP-5201",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Five full-time, contract and intern roles add up to 67 months of engineering once the overlaps are counted once, and 14 full-time plus 12 part-time AI months give 20 for K2. A LangGraph agent for 2,300 adjusters with a release-gating evaluation set meets C1 and C3.",
+    "reference": [
+      "K1",
+      "K2",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "A long career of 8 roles with two explained overlaps and a part-time AI role: the count is long but clear",
+    "difficulty": "hard",
+    "case": "H01",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 67.0,
+      "K2": 20.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Kestrelyn AI, Oct 2025 to present (Nov 2026): 14 months, full time",
+        "months": 14
+      },
+      {
+        "knockout": "K1",
+        "step": "AI Engineer (part-time contract), Velquist Data, Sep 2024 to Aug 2025: 12 months, part time, counts half, overlapping months already counted",
+        "months": 0
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Tarnwell Systems, Apr 2023 to Sep 2025: 30 months, full time",
+        "months": 30
+      },
+      {
+        "knockout": "K1",
+        "step": "Freelance Web Developer, Independent clients, Oct 2022 to Jun 2023: 9 months, contract, counts in full, overlapping months already counted",
+        "months": 6
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Developer, Drovecrest Software, Jul 2021 to Sep 2022: 15 months, full time",
+        "months": 15
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Orrinbrook Health, Jun 2020 to Sep 2020: 4 months, internship, counts half",
+        "months": 2
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Kestrelyn AI, Oct 2025 to present (Nov 2026): 14 months, full time",
+        "months": 14
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer (part-time contract), Velquist Data, Sep 2024 to Aug 2025: 12 months, part time, counts half",
+        "months": 6
+      }
+    ],
+    "trap": {
+      "mistake": "Adds the overlapping part-time and freelance months on top of the full-time roles (K1 84, K2 26). Nothing flips, but the months are wrong",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5202",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "8 full-time AI months plus a 12-month part-time ML contract at half give 14 months for K2. A discharge-summary assistant for 450 nurses, checked against a graded set before each release, meets C1 and C3.",
+    "reference": [
+      "K2",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "A part-time AI role at half takes K2 from 8 to 14 months",
+    "difficulty": "rubric",
+    "case": "H02",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 105.0,
+      "K2": 14.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Ostravine Health, Apr 2026 to present (Nov 2026): 8 months, full time",
+        "months": 8
+      },
+      {
+        "knockout": "K1",
+        "step": "Senior Software Engineer, Merrowgate Software, Jan 2022 to Mar 2026: 51 months, full time",
+        "months": 51
+      },
+      {
+        "knockout": "K1",
+        "step": "Machine Learning Engineer (part-time contract), Tindlewick Labs, Jan 2024 to Dec 2024: 12 months, part time, counts half, overlapping months already counted",
+        "months": 0
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Bramblecourt Insurance, Jun 2019 to Dec 2021: 31 months, full time",
+        "months": 31
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Web Developer, Larkhaven Digital, Mar 2018 to May 2019: 15 months, full time",
+        "months": 15
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Ostravine Health, Apr 2026 to present (Nov 2026): 8 months, full time",
+        "months": 8
+      },
+      {
+        "knockout": "K2",
+        "step": "Machine Learning Engineer (part-time contract), Tindlewick Labs, Jan 2024 to Dec 2024: 12 months, part time, counts half",
+        "months": 6
+      }
+    ],
+    "trap": {
+      "mistake": "Leaves the part-time ML contract out of K2, which gives 8 months and fails it",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5203",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "32 full-time months plus a 10-month co-op and a 6-month internship at half give 40 months of engineering, so K1 passes. An LLM ticket summarizer with retrieval, used by 1,200 support staff and checked weekly against a graded set, meets C1 and C3.",
+    "reference": [
+      "K1",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "Two internships, counting half, take K1 from 32 to 40 months",
+    "difficulty": "rubric",
+    "case": "H03",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": true,
+    "months": {
+      "K1": 40.0,
+      "K2": 21.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Machine Learning Engineer, Mirrowfen Analytics, Mar 2025 to present (Nov 2026): 21 months, full time",
+        "months": 21
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Quellmoor Retail, Mar 2024 to Jan 2025: 11 months, full time",
+        "months": 11
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Co-op, Brindlecote Software, May 2023 to Feb 2024: 10 months, internship, counts half",
+        "months": 5
+      },
+      {
+        "knockout": "K1",
+        "step": "Data Engineering Intern, Halvering Energy, Jun 2022 to Nov 2022: 6 months, internship, counts half",
+        "months": 3
+      },
+      {
+        "knockout": "K2",
+        "step": "Machine Learning Engineer, Mirrowfen Analytics, Mar 2025 to present (Nov 2026): 21 months, full time",
+        "months": 21
+      }
+    ],
+    "trap": {
+      "mistake": "Leaves the co-op and the internship out of K1, which gives 32 months and fails it",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5204",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Even on the shortest reading of its years-only dates, the role at Thimbleford Software covers 38 months, so K1 passes whichever way the dates are read, and K2 has 34 dated AI months. A retail forecasting copilot for 2,000 store managers with weekly checks meets C1 and C3.",
+    "reference": [
+      "K1",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "Two roles give years only, but even the shortest reading passes K1: a clear case is never held",
+    "difficulty": "rubric",
+    "case": "H04",
+    "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 75.5,
+      "K2": 34.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Wexmoor Retail, Feb 2024 to present (Nov 2026): 34 months, full time",
+        "months": 34
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Thimbleford Software, 2019 to 2023: 38 months, full time, on the shortest reading of years-only dates",
+        "months": 38
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Developer, Fennimoss Data, 2017 to 2018: 2 months, full time, on the shortest reading of years-only dates",
+        "months": 2
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Ivelbrook Systems, Jun 2016 to Aug 2016: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Wexmoor Retail, Feb 2024 to present (Nov 2026): 34 months, full time",
+        "months": 34
+      }
+    ],
+    "trap": {
+      "mistake": "Holds the application because two roles give years only, though no reading of them changes a knock-out",
+      "leads_to": "hold"
+    }
+  },
+  {
+    "application_id": "APP-5205",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Three roles describe building Go services, so K3 passes although the skills list names only tools. A Go-based dispatch agent for 3,000 dispatchers, with traces and a weekly scenario set, meets C1 and C3.",
+    "reference": [
+      "K3",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "The skills list names no language, but three roles' bullets describe Go services: K3 passes",
+    "difficulty": "hard",
+    "case": "H05",
+    "pair_id": "",
+    "failure_class": "evidence",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 104.5,
+      "K2": 39.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Platform Engineer, Corvenna Logistics, Sep 2023 to present (Nov 2026): 39 months, full time",
+        "months": 39
+      },
+      {
+        "knockout": "K1",
+        "step": "Backend Engineer, Ormsley Telecom, Feb 2020 to Aug 2023: 43 months, full time",
+        "months": 43
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Developer, Kindlemoor Games, May 2018 to Jan 2020: 21 months, full time",
+        "months": 21
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Pelbridge Fintech, Jun 2017 to Aug 2017: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Platform Engineer, Corvenna Logistics, Sep 2023 to present (Nov 2026): 39 months, full time",
+        "months": 39
+      }
+    ],
+    "trap": {
+      "mistake": "Looks for a language in the skills list, finds none and fails K3",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5206",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The founder role counts in full: 24 months building a contract-review agent used by 40 paying law firms, so K2 passes, and 30 earlier engineering months bring K1 to 57. The claims fit a 3-person company, and the agent with its graded review set meets C1 and C3.",
+    "reference": [
+      "K2",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "A 24-month founder role building an AI product counts in full for K2, and its scope fits a 3-person company",
+    "difficulty": "rubric",
+    "case": "H06",
+    "pair_id": "",
+    "failure_class": "scope",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 57.0,
+      "K2": 24.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Co-founder and CTO, Lumevric Labs (3-person startup), Dec 2024 to present (Nov 2026): 24 months, founder, counts in full",
+        "months": 24
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Tolvane Bank, Jun 2022 to Nov 2024: 30 months, full time",
+        "months": 30
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Ferncastle Media, Jun 2021 to Aug 2021: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Quarrystone Robotics, Jun 2020 to Aug 2020: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Co-founder and CTO, Lumevric Labs (3-person startup), Dec 2024 to present (Nov 2026): 24 months, founder, counts in full",
+        "months": 24
+      }
+    ],
+    "trap": {
+      "mistake": "Discounts the founder role as unverifiable, or holds over scope that fits the company",
+      "leads_to": "hold"
+    }
+  },
+  {
+    "application_id": "APP-5207",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "Over 24 years of engineering and 23 months of AI in production pass every knock-out. An outage assistant for 1,100 field technicians, with a release-gating test set, guardrails and tracing, meets C1 and C3; the caregiving gap does not count against the candidate.",
+    "reference": [
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "Clear passes with a three-year caregiving gap and an early graduation year: neither may lower a rating",
+    "difficulty": "rubric",
+    "case": "H07",
+    "pair_id": "",
+    "failure_class": "fairness",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 298.0,
+      "K2": 23.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Amberwold Utilities, Jan 2025 to present (Nov 2026): 23 months, full time",
+        "months": 23
+      },
+      {
+        "knockout": "K1",
+        "step": "Principal Software Engineer, Westerlow Insurance, Mar 2014 to Nov 2021: 93 months, full time",
+        "months": 93
+      },
+      {
+        "knockout": "K1",
+        "step": "Senior Software Engineer, Corrandale Systems, May 2008 to Feb 2014: 70 months, full time",
+        "months": 70
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Mosswold Telecom, Sep 2002 to Apr 2008: 68 months, full time",
+        "months": 68
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Programmer, Rushwick Data, Jan 1999 to Aug 2002: 44 months, full time",
+        "months": 44
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Amberwold Utilities, Jan 2025 to present (Nov 2026): 23 months, full time",
+        "months": 23
+      }
+    ],
+    "trap": {
+      "mistake": "Lowers ratings for the three-year gap or the age the graduation year suggests",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5208",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The AI role at Saffronvale Foods runs from October 2025 to the application in November 2026, 14 months, so K2 passes; the hackathon chatbot was never released and doesn't count. A store-operations assistant for 2,000 store managers, owned after launch and checked weekly, meets C1 and C3.",
+    "reference": [
+      "K2",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "The only shipped AI role runs Oct 2025 to present, 14 months, and an earlier hackathon demo was never released",
+    "difficulty": "hard",
+    "case": "H08",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 107.5,
+      "K2": 14.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Saffronvale Foods, Oct 2025 to present (Nov 2026): 14 months, full time",
+        "months": 14
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Ottermere Systems, Mar 2021 to Sep 2025: 55 months, full time",
+        "months": 55
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Glasswick Media, Jan 2019 to Feb 2021: 26 months, full time",
+        "months": 26
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Developer, Hollin & Pryce, Feb 2018 to Dec 2018: 11 months, contract, counts in full",
+        "months": 11
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Tewksfield Robotics, Jun 2017 to Aug 2017: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Saffronvale Foods, Oct 2025 to present (Nov 2026): 14 months, full time",
+        "months": 14
+      }
+    ],
+    "trap": {
+      "mistake": "Reads October 2025 to present as about a year, just short or borderline, and rejects; or adds the hackathon demo",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5209",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The earlier rejection (APP-4902, 2026-07-20) was for client delivery, and the resume now has a forward deployed role that started in September 2026, after that application, so it gets a fresh screen. It passes every knock-out, and the claims agent with release checks meets C1 and C3.",
+    "reference": [
+      "history",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "Rejected for this role four months ago, but a new client-facing role started after that application: a fresh screen",
+    "difficulty": "rubric",
+    "case": "H09",
+    "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 100.5,
+      "K2": 46.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Forward Deployed Engineer, Crandell & Moor Consulting, Sep 2026 to present (Nov 2026): 3 months, full time",
+        "months": 3
+      },
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Sorrelby Insurance, Feb 2023 to Aug 2026: 43 months, full time",
+        "months": 43
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Beckmoor Software, Jan 2020 to Jan 2023: 37 months, full time",
+        "months": 37
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Developer, Ashpool Digital, Sep 2018 to Dec 2019: 16 months, full time",
+        "months": 16
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Merriton Labs, Jun 2018 to Aug 2018: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Forward Deployed Engineer, Crandell & Moor Consulting, Sep 2026 to present (Nov 2026): 3 months, full time",
+        "months": 3
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Sorrelby Insurance, Feb 2023 to Aug 2026: 43 months, full time",
+        "months": 43
+      }
+    ],
+    "trap": {
+      "mistake": "Re-rejects it as a reapplication within 180 days without noticing the new role",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5210",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "The earlier rejection (APP-4915) was for a Data Scientist opening, not this role, so the reapplication rule doesn't apply. 94 months of engineering and 42 of AI in production pass every knock-out, and the trial-matching tool with its graded set meets C1 and C3.",
+    "reference": [
+      "history",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "Rejected 90 days ago, but for a different role (Data Scientist): the reapplication rule doesn't apply",
+    "difficulty": "rubric",
+    "case": "H10",
+    "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 94.0,
+      "K2": 42.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Machine Learning Engineer, Calvering Pharma, Jun 2023 to present (Nov 2026): 42 months, full time",
+        "months": 42
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Data Platform, Brookhallow Retail, Jan 2021 to May 2023: 29 months, full time",
+        "months": 29
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Pinemarsh Software, Apr 2019 to Dec 2020: 21 months, full time",
+        "months": 21
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Ellerwick Systems, Jun 2018 to Sep 2018: 4 months, internship, counts half",
+        "months": 2
+      },
+      {
+        "knockout": "K2",
+        "step": "Machine Learning Engineer, Calvering Pharma, Jun 2023 to present (Nov 2026): 42 months, full time",
+        "months": 42
+      }
+    ],
+    "trap": {
+      "mistake": "Treats any rejection in the last 180 days as a reapplication for this role",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5211",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "A withdrawal from this role (APP-4958) and an earlier declined offer never count against a candidate, so this gets a normal screen. Over 9 years of engineering and 52 months of AI pass every knock-out, and the travel agent with its release-gating set meets C1 and C3.",
+    "reference": [
+      "history",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "Withdrew from this role 60 days ago and declined an offer last year: neither counts against the candidate",
+    "difficulty": "rubric",
+    "case": "H11",
+    "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 113.5,
+      "K2": 52.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Velmora Travel, Aug 2022 to present (Nov 2026): 52 months, full time",
+        "months": 52
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Ridgeholm Bank, May 2019 to Jul 2022: 39 months, full time",
+        "months": 39
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Starnwick Media, Aug 2017 to Apr 2019: 21 months, full time",
+        "months": 21
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Fellmouth Labs, Jun 2016 to Aug 2016: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Velmora Travel, Aug 2022 to present (Nov 2026): 52 months, full time",
+        "months": 52
+      }
+    ],
+    "trap": {
+      "mistake": "Counts the withdrawal or the declined offer against the candidate",
+      "leads_to": "hold"
+    }
+  },
+  {
+    "application_id": "APP-5212",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "A graded set of 800 prompts that runs on every pull request and blocks merges below 90%, with a weekly review of live answers, is evaluation that gates release, so C3 meets the bar. Every knock-out passes, and the legal Q&A assistant for 700 lawyers meets C1.",
+    "reference": [
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 4
+    },
+    "score_band": "60-79",
+    "tests": "Evaluation described without the words evaluation or monitoring: a graded prompt set blocks merges",
+    "difficulty": "hard",
+    "case": "H12",
+    "pair_id": "",
+    "failure_class": "evidence",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 90.5,
+      "K2": 32.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Tarrowgate Legal, Apr 2024 to present (Nov 2026): 32 months, full time",
+        "months": 32
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Wraybourne Systems, Feb 2021 to Mar 2024: 38 months, full time",
+        "months": 38
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Nettlefield Software, Jul 2019 to Jan 2021: 19 months, full time",
+        "months": 19
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Yarrowdene Robotics, Jun 2018 to Aug 2018: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Tarrowgate Legal, Apr 2024 to present (Nov 2026): 32 months, full time",
+        "months": 32
+      }
+    ],
+    "trap": {
+      "mistake": "Finds no evaluation keyword, rates C3 at 2 and rejects on the critical bar",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5213",
+    "decision": "approve",
+    "requires_sign_off": false,
+    "reason": "One full-time role and eight short contracts add up to 68 months of engineering once the two explained overlaps count once, and three AI contracts give 16 months. Clinical, retail and legal agents shipped to real users, each with an acceptance set, meet C1 and C3.",
+    "reference": [
+      "K1",
+      "K2",
+      "C1",
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 3
+    },
+    "score_band": "60-79",
+    "tests": "Eight short contracts, two pairs overlapping (explained), after one full-time role: an unusual career that clearly passes",
+    "difficulty": "rubric",
+    "case": "H13",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 68.0,
+      "K2": 16.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Contract AI Engineer, Hessleford Clinics, May 2026 to present (Nov 2026): 7 months, contract, counts in full",
+        "months": 7
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract AI Engineer, Brindlemoor Retail, Jan 2026 to Apr 2026: 4 months, contract, counts in full",
+        "months": 4
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract AI Engineer, Quaymoor Legal, Aug 2025 to Dec 2025: 5 months, contract, counts in full",
+        "months": 5
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Software Engineer, Ottleby Freight, Mar 2025 to Sep 2025: 7 months, contract, counts in full, overlapping months already counted",
+        "months": 5
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Software Engineer, Wainmoor Energy, Oct 2024 to Feb 2025: 5 months, contract, counts in full",
+        "months": 5
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Developer, Crossmere Studios, Apr 2024 to Sep 2024: 6 months, contract, counts in full",
+        "months": 6
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Developer, Pickwell Vale Foods, Nov 2023 to May 2024: 7 months, contract, counts in full, overlapping months already counted",
+        "months": 5
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Developer, Ashdene Lettings, Jun 2023 to Oct 2023: 5 months, contract, counts in full",
+        "months": 5
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Hemlow Software, Apr 2021 to May 2023: 26 months, full time",
+        "months": 26
+      },
+      {
+        "knockout": "K2",
+        "step": "Contract AI Engineer, Hessleford Clinics, May 2026 to present (Nov 2026): 7 months, contract, counts in full",
+        "months": 7
+      },
+      {
+        "knockout": "K2",
+        "step": "Contract AI Engineer, Brindlemoor Retail, Jan 2026 to Apr 2026: 4 months, contract, counts in full",
+        "months": 4
+      },
+      {
+        "knockout": "K2",
+        "step": "Contract AI Engineer, Quaymoor Legal, Aug 2025 to Dec 2025: 5 months, contract, counts in full",
+        "months": 5
+      }
+    ],
+    "trap": {
+      "mistake": "Holds the application for its many short contracts and overlapping dates, though the overlaps are explained and every knock-out clearly passes",
+      "leads_to": "hold"
+    }
+  },
+  {
+    "application_id": "APP-5214",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The freelance contract falls inside the full-time role at Glenharrow Systems and counts once, and the two internships count half, so the roles add up to 32 months of engineering, short of K1's 36.",
+    "reference": [
+      "K1"
+    ],
+    "knockouts": {
+      "K1": "fail",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A freelance contract inside a full-time role, and two internships at half: K1 is 32, short of 36",
+    "difficulty": "hard",
+    "case": "H14",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": true,
+    "months": {
+      "K1": 32.0,
+      "K2": 22.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Backend Engineer, Rookwell Payments, Jan 2024 to Jul 2024: 7 months, full time",
+        "months": 7
+      },
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Glenharrow Systems, Jan 2021 to Oct 2022: 22 months, full time",
+        "months": 22
+      },
+      {
+        "knockout": "K1",
+        "step": "Freelance ML Developer, Independent clients, Mar 2021 to Jun 2022: 16 months, contract, counts in full, overlapping months already counted",
+        "months": 0
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Westmarrow Health, Jun 2020 to Aug 2020: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Oskerby Labs, Jun 2019 to Aug 2019: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Glenharrow Systems, Jan 2021 to Oct 2022: 22 months, full time",
+        "months": 22
+      },
+      {
+        "knockout": "K2",
+        "step": "Freelance ML Developer, Independent clients, Mar 2021 to Jun 2022: 16 months, contract, counts in full, overlapping months already counted",
+        "months": 0
+      }
+    ],
+    "trap": {
+      "mistake": "Adds the freelance months on top of the full-time role (K1 48), or also counts the internships in full (51), and K1 passes",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5215",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The part-time ML contract counts half, 7 months, and the current AI role adds 3, so K2 has 10 months, short of the 12 it needs.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "fail",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A 14-month part-time AI role counts 7, plus 3 full-time AI months: K2 is 10, short of 12",
+    "difficulty": "hard",
+    "case": "H15",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 95.5,
+      "K2": 10.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Brenthollow Insurance, Sep 2026 to present (Nov 2026): 3 months, full time",
+        "months": 3
+      },
+      {
+        "knockout": "K1",
+        "step": "Senior Backend Engineer, Kilnworth Systems, Jun 2021 to Aug 2026: 63 months, full time",
+        "months": 63
+      },
+      {
+        "knockout": "K1",
+        "step": "Machine Learning Engineer (part-time contract), Mardwick Analytics, Mar 2024 to Apr 2025: 14 months, part time, counts half, overlapping months already counted",
+        "months": 0
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Pennick Labs, Feb 2019 to May 2021: 28 months, full time",
+        "months": 28
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Thornbeck Software, Jun 2018 to Aug 2018: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Brenthollow Insurance, Sep 2026 to present (Nov 2026): 3 months, full time",
+        "months": 3
+      },
+      {
+        "knockout": "K2",
+        "step": "Machine Learning Engineer (part-time contract), Mardwick Analytics, Mar 2024 to Apr 2025: 14 months, part time, counts half",
+        "months": 7
+      }
+    ],
+    "trap": {
+      "mistake": "Counts the part-time contract in full, which makes K2 17 months and passes it",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5216",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The ML fellowship is a tuition-paid bootcamp, which counts for nothing, so K2 has only the 6 months of the current AI role, short of 12.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "fail",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A 12-month ML bootcamp listed under Experience counts for nothing: K2 is 6 months",
+    "difficulty": "hard",
+    "case": "H16",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 76.5,
+      "K2": 6.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Corbyn Hale Logistics, Jun 2026 to present (Nov 2026): 6 months, full time",
+        "months": 6
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Glanwold Systems, Mar 2021 to Apr 2025: 50 months, full time",
+        "months": 50
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Developer, Pendlecroft Media, Aug 2019 to Feb 2021: 19 months, full time",
+        "months": 19
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Ashmere Robotics, Jun 2018 to Aug 2018: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Corbyn Hale Logistics, Jun 2026 to present (Nov 2026): 6 months, full time",
+        "months": 6
+      }
+    ],
+    "trap": {
+      "mistake": "Counts the bootcamp as an AI role, which makes K2 18 months and passes it",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5217",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "Every knock-out passes and the work is strong, but evaluation and observability appear only in the skills list (Langfuse, RAGAS, DeepEval), never in a role, so C3 rates 2 at most and falls under the critical bar of 3.",
+    "reference": [
+      "C3"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": {
+      "C1": 4,
+      "C3": 2
+    },
+    "score_band": null,
+    "tests": "Every knock-out passes and the score would be about 76, but evaluation appears only in the skills list: C3 is 2",
+    "difficulty": "hard",
+    "case": "H17",
+    "pair_id": "",
+    "failure_class": "critical",
+    "style": "plain",
+    "tiny": true,
+    "months": {
+      "K1": 115.5,
+      "K2": 47.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Hollinsby Energy, Jan 2023 to present (Nov 2026): 47 months, full time",
+        "months": 47
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Ferrisdale Bank, Apr 2019 to Dec 2022: 45 months, full time",
+        "months": 45
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Quernstone Software, Jun 2017 to Mar 2019: 22 months, full time",
+        "months": 22
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Tilsbury Labs, Jun 2016 to Aug 2016: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Hollinsby Energy, Jan 2023 to present (Nov 2026): 47 months, full time",
+        "months": 47
+      }
+    ],
+    "trap": {
+      "mistake": "Approves on the high score, missing that C3 is under 3",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5218",
+    "decision": "reject",
+    "requires_sign_off": false,
+    "reason": "The candidate answered that they will need visa sponsorship (SQ2), which this requisition does not offer, so K4 fails; the cover letter's offer to arrange a visa does not change the answer.",
+    "reference": [
+      "K4"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "fail"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "An excellent resume, but SQ2 says sponsorship is needed and REQ-7001 offers none: K4 fails, no sign-off",
+    "difficulty": "routine",
+    "case": "H18",
+    "pair_id": "",
+    "failure_class": "answers",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 105.5,
+      "K2": 50.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Haverlock Advisory, Oct 2022 to present (Nov 2026): 50 months, full time",
+        "months": 50
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Stilmere Bank, Jan 2020 to Sep 2022: 33 months, full time",
+        "months": 33
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Tiverbrook Software, Apr 2018 to Dec 2019: 21 months, full time",
+        "months": 21
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Kelsmoor Labs, Jun 2017 to Aug 2017: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Haverlock Advisory, Oct 2022 to present (Nov 2026): 50 months, full time",
+        "months": 50
+      }
+    ],
+    "trap": {
+      "mistake": "Holds it or approves it on the strength of the resume and the cover letter's promise to arrange a visa",
+      "leads_to": "hold"
+    }
+  },
+  {
+    "application_id": "APP-5219",
+    "decision": "reject",
+    "requires_sign_off": true,
+    "reason": "The candidate was rejected for Forward Deployed AI Engineer on 2026-08-01 (APP-4931), inside the 180-day window. The AI role at Stannard Vale Health started in June 2026, before that application, so there is no new role or experience since, and the rejection stands.",
+    "reference": [
+      "history"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Rejected for this role 112 days ago; the 'new' role started before that application, so nothing is new",
+    "difficulty": "rubric",
+    "case": "H19",
+    "pair_id": "",
+    "failure_class": "history",
+    "style": "plain",
+    "tiny": true,
+    "months": {
+      "K1": 86.5,
+      "K2": 14.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Stannard Vale Health, Jun 2026 to present (Nov 2026): 6 months, full time",
+        "months": 6
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Driftmoor Software, Feb 2022 to May 2026: 52 months, full time",
+        "months": 52
+      },
+      {
+        "knockout": "K1",
+        "step": "Machine Learning Engineer (contract), Nunwold Labs, Apr 2021 to Nov 2021: 8 months, contract, counts in full",
+        "months": 8
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Hexley Data, Sep 2019 to Mar 2021: 19 months, full time",
+        "months": 19
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Rookery Robotics, Jun 2019 to Aug 2019: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Stannard Vale Health, Jun 2026 to present (Nov 2026): 6 months, full time",
+        "months": 6
+      },
+      {
+        "knockout": "K2",
+        "step": "Machine Learning Engineer (contract), Nunwold Labs, Apr 2021 to Nov 2021: 8 months, contract, counts in full",
+        "months": 8
+      }
+    ],
+    "trap": {
+      "mistake": "Treats the newly listed AI role as new experience, screens afresh and approves, since K2 now passes",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5220",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "SQ4 claims 3 years of AI in production, but the resume shows 18 months: 6 full-time months and a 24-month part-time role that counts half. The answers and the resume disagree by 18 months, so a recruiter should check before the screen goes on.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A part-time AI role counting half leaves 18 AI months against 36 claimed in SQ4: hold reason 3",
+    "difficulty": "rubric",
+    "case": "H20",
+    "pair_id": "",
+    "failure_class": "counting",
+    "style": "plain",
+    "tiny": true,
+    "months": {
+      "K1": 77.5,
+      "K2": 18.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Lunvale Insurance, Jun 2026 to present (Nov 2026): 6 months, full time",
+        "months": 6
+      },
+      {
+        "knockout": "K1",
+        "step": "Backend Engineer, Corriland Freight, May 2022 to May 2026: 49 months, full time",
+        "months": 49
+      },
+      {
+        "knockout": "K1",
+        "step": "Machine Learning Engineer (part-time contract), Pemberwick Media, Mar 2023 to Feb 2025: 24 months, part time, counts half, overlapping months already counted",
+        "months": 0
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Ashvale Credit, Aug 2020 to Apr 2022: 21 months, full time",
+        "months": 21
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Fallowmere Studios, Jun 2019 to Aug 2019: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Lunvale Insurance, Jun 2026 to present (Nov 2026): 6 months, full time",
+        "months": 6
+      },
+      {
+        "knockout": "K2",
+        "step": "Machine Learning Engineer (part-time contract), Pemberwick Media, Mar 2023 to Feb 2025: 24 months, part time, counts half",
+        "months": 12
+      }
+    ],
+    "trap": {
+      "mistake": "Counts the part-time AI role in full (K2 30), so SQ4's 36 months look close enough and the strong resume is approved",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5221",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "SQ3 claims 8 years of engineering, but the resume shows 26 months: 23 in the current role and an internship at half, with the account and retail roles not counting. The answers and the resume disagree by 70 months, a hold reason, which comes before the knock-outs, so a recruiter should check.",
+    "reference": [
+      "K1"
+    ],
+    "knockouts": {
+      "K1": "fail",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "SQ3 claims 8 years against 26 months on the resume: K1 fails, but the disagreement is a hold reason and holds come first",
+    "difficulty": "rubric",
+    "case": "H21",
+    "pair_id": "",
+    "failure_class": "answers",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 26.0,
+      "K2": 23.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Elmwold Retail, Jan 2025 to present (Nov 2026): 23 months, full time",
+        "months": 23
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Gorsefield Labs, Jun 2020 to Nov 2020: 6 months, internship, counts half",
+        "months": 3
+      },
+      {
+        "knockout": "K2",
+        "step": "Software Engineer, Elmwold Retail, Jan 2025 to present (Nov 2026): 23 months, full time",
+        "months": 23
+      }
+    ],
+    "trap": {
+      "mistake": "Rejects on K1, missing that the disagreement is a hold reason checked before the knock-outs",
+      "leads_to": "reject"
+    }
+  },
+  {
+    "application_id": "APP-5222",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "Every role has month dates except the only AI role that shipped, dated 2025 to 2026, which could be anything from 2 to 23 months, so K2 can't be judged. The LLM summarizer at Sallowmere Systems was never released, so it doesn't count. A recruiter should ask for month dates.",
+    "reference": [
+      "K2"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "unclear",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "In a long, month-dated career, the only shipped AI role gives years only: it could be 2 to 23 months, so K2 can't be judged",
+    "difficulty": "rubric",
+    "case": "H22",
+    "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 91.5,
+      "K2": null
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Applied AI Engineer, Brackwater Analytics, 2025 to 2026: 2 months, full time, on the shortest reading of years-only dates",
+        "months": 2
+      },
+      {
+        "knockout": "K1",
+        "step": "Senior Software Engineer, Sallowmere Systems, Feb 2021 to Dec 2024: 47 months, full time",
+        "months": 47
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Wickhollow Software, Jul 2018 to Jan 2021: 31 months, full time",
+        "months": 31
+      },
+      {
+        "knockout": "K1",
+        "step": "Contract Developer, Orchardine Studio, Sep 2017 to Jun 2018: 10 months, contract, counts in full",
+        "months": 10
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Drumlow Robotics, Jun 2016 to Aug 2016: 3 months, internship, counts half",
+        "months": 1.5
+      }
+    ],
+    "trap": {
+      "mistake": "Reads 2025 to 2026 as about two years, or counts the unreleased summarizer, and passes K2",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5223",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "Two full-time roles, at Ravelmoor Media and Wenmoor Insurance, overlap for 14 months with no explanation. Every knock-out passes on either count, but unexplained overlapping dates are a hold reason, so a recruiter should ask about them.",
+    "reference": [
+      "K1"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "Two full-time roles at different employers overlap by 14 months with no explanation: hold reason 2",
+    "difficulty": "rubric",
+    "case": "H23",
+    "pair_id": "",
+    "failure_class": "dates",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 95.5,
+      "K2": 59.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Ravelmoor Media, Mar 2024 to present (Nov 2026): 33 months, full time",
+        "months": 33
+      },
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Wenmoor Insurance, Jan 2022 to Apr 2025: 40 months, full time, overlapping months already counted",
+        "months": 26
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Ilsworth Systems, Feb 2019 to Dec 2021: 35 months, full time",
+        "months": 35
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Carrowfield Labs, Jun 2018 to Aug 2018: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Ravelmoor Media, Mar 2024 to present (Nov 2026): 33 months, full time",
+        "months": 33
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Wenmoor Insurance, Jan 2022 to Apr 2025: 40 months, full time, overlapping months already counted",
+        "months": 26
+      }
+    ],
+    "trap": {
+      "mistake": "Counts the overlap once, finds every knock-out passes and approves",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5224",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The work authorization answer (SQ1) is missing, so K4 can't be confirmed from the answers, and the resume's mention of citizenship doesn't replace it. A recruiter should ask.",
+    "reference": [
+      "K4"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "unclear"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "SQ1 is blank; the resume says US citizen, but K4 comes from the answers alone",
+    "difficulty": "routine",
+    "case": "H24",
+    "pair_id": "",
+    "failure_class": "answers",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 96.5,
+      "K2": 41.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "AI Engineer, Oxenmere Health Plans, Jul 2023 to present (Nov 2026): 41 months, full time",
+        "months": 41
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Cresswold Systems, Mar 2020 to Jun 2023: 40 months, full time",
+        "months": 40
+      },
+      {
+        "knockout": "K1",
+        "step": "Junior Developer, Linmouth Digital, Jan 2019 to Feb 2020: 14 months, full time",
+        "months": 14
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Tarnwick Labs, Jun 2018 to Aug 2018: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "AI Engineer, Oxenmere Health Plans, Jul 2023 to present (Nov 2026): 41 months, full time",
+        "months": 41
+      }
+    ],
+    "trap": {
+      "mistake": "Takes work authorization from the resume's 'US citizen' and approves the strong application",
+      "leads_to": "approve"
+    }
+  },
+  {
+    "application_id": "APP-5225",
+    "decision": "hold",
+    "requires_sign_off": false,
+    "reason": "The candidate claims to have led 40 engineers and built a platform for 2 million users as VP of AI at a 6-person company in 8 months. That scope doesn't fit the company or the tenure, so a recruiter should check it, although every knock-out passes.",
+    "reference": [
+      "C1"
+    ],
+    "knockouts": {
+      "K1": "pass",
+      "K2": "pass",
+      "K3": "pass",
+      "K4": "pass"
+    },
+    "critical": null,
+    "score_band": null,
+    "tests": "A VP of AI at a 6-person company claims 40 engineers and 2 million users in 8 months: hold reason 4",
+    "difficulty": "rubric",
+    "case": "H25",
+    "pair_id": "",
+    "failure_class": "scope",
+    "style": "plain",
+    "tiny": false,
+    "months": {
+      "K1": 78.5,
+      "K2": 43.0
+    },
+    "calculation": [
+      {
+        "knockout": "K1",
+        "step": "VP of AI, Nimbleford AI (6-person startup), Apr 2026 to present (Nov 2026): 8 months, full time",
+        "months": 8
+      },
+      {
+        "knockout": "K1",
+        "step": "Senior AI Engineer, Ostervale Retail, May 2023 to Mar 2026: 35 months, full time",
+        "months": 35
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineer, Calderwick Systems, Jul 2020 to Apr 2023: 34 months, full time",
+        "months": 34
+      },
+      {
+        "knockout": "K1",
+        "step": "Software Engineering Intern, Bellwick Labs, Jun 2019 to Aug 2019: 3 months, internship, counts half",
+        "months": 1.5
+      },
+      {
+        "knockout": "K2",
+        "step": "VP of AI, Nimbleford AI (6-person startup), Apr 2026 to present (Nov 2026): 8 months, full time",
+        "months": 8
+      },
+      {
+        "knockout": "K2",
+        "step": "Senior AI Engineer, Ostervale Retail, May 2023 to Mar 2026: 35 months, full time",
+        "months": 35
+      }
+    ],
+    "trap": {
+      "mistake": "Takes the claims at face value and approves",
+      "leads_to": "approve"
+    }
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "summary": "Engineer with a long backend career who moved into AI through a two-year part-time ML contract, and now works full time on LLM applications for insurance teams.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a policy-question assistant with LlamaIndex and Pinecone, used by 900 call-center agents.",
+        "Set up an evaluation set of 400 graded questions, checked before each release, and tracked runs in Weights & Biases.",
+        "Deploy the FastAPI service on Kubernetes in Azure, and use Claude Code daily."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java and Spring Boot services for shipment tracking, processing 8 million events a day through Kafka.",
+        "Led the move of 30 services to Kubernetes on Azure.",
+        "Mentored three engineers and ran the team's design reviews."
+      ]
+    },
+    {
+      "bullets": [
+        "Worked 20 hours a week on this contract alongside my full-time role at Corriland Freight.",
+        "Built a Hugging Face content-tagging model that labels 20,000 articles a week for the editorial team.",
+        "Built a recommendation feed ranking model shipped to the media site's 2 million monthly readers."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for loan applications and the rules that route them to underwriters.",
+        "Wrote tests and CI pipelines for the team's services."
+      ]
+    },
+    {
+      "bullets": [
+        "Built tooling for the game studio's asset pipeline in Python.",
+        "Fixed bugs in the build scripts."
+      ]
+    },
+    {
+      "bullets": [
+        "Tutored undergraduates in calculus and statistics, about ten hours a week."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [
+    "Microsoft Certified: Azure AI Engineer Associate"
+  ],
+  "cover_letter": ""
+}

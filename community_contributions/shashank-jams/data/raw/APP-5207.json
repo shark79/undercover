@@ -1,0 +1,44 @@
+{
+  "summary": "Principal engineer with a long career in insurance and telecom systems, back at work after three years caring for a parent. I now lead LLM work for field teams, and I enjoy mentoring and working with the people on the ground.",
+  "roles": [
+    {
+      "bullets": [
+        "Built an outage assistant with LangGraph and Azure AI Search that guides 1,100 field technicians through repairs.",
+        "Set up a graded test set of 500 repair questions that gates every release, input and output guardrails, and Langfuse tracing on every step.",
+        "Run the services on Kubernetes in Azure, connected to the asset management and work order systems.",
+        "Worked with the field operations managers to decide what the assistant may recommend."
+      ]
+    },
+    {
+      "bullets": [
+        "Led the design of the policy platform's Java services, used by 3,000 agents and handling 10 million requests a day.",
+        "Moved the platform from on-premise servers to Azure over two years with no lost data.",
+        "Mentored eight engineers and chaired the architecture review board."
+      ]
+    },
+    {
+      "bullets": [
+        "Built C# and .NET services for the customer billing system.",
+        "Introduced automated deployment and cut release time from a month to a week."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java services for call routing and network provisioning."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote reporting programs and maintained the batch jobs for client data feeds."
+      ]
+    },
+    {
+      "bullets": [
+        "Ran lab sessions for first-year students learning to program."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

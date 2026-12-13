@@ -1,0 +1,35 @@
+Leo Adeyemi
+New York, NY | leo.adeyemi@example.com | +1 212 555 0160 | linkedin.com/in/leo-adeyemi-1369 | github.com/leoadeyemi42
+
+SUMMARY
+AI engineer and US citizen who builds member-support agents at a health insurer, with a backend background in claims systems.
+
+SKILLS
+Python, Java, FastAPI, LangChain, OpenAI API, Qdrant, Docker, Kubernetes, AWS, Langfuse, GitHub Actions, Copilot
+
+EXPERIENCE
+AI Engineer | Oxenmere Health Plans | Jul 2023 - Present
+- Built a member-support agent with LangChain and Qdrant that answers coverage questions for 1.5 million members.
+- Set up a graded set of 700 questions checked before each release, guardrails on medical advice, and Langfuse tracing.
+- Run the services on Kubernetes in AWS, connected to the claims and eligibility systems.
+
+Software Engineer | Cresswold Systems | Mar 2020 - Jun 2023
+- Built Java services for claims processing, handling 300,000 claims a day.
+- Led the move of the claims services to Kubernetes, and reviewed code for a team of seven.
+- Worked with the claims operations managers on the rules that route claims to reviewers.
+
+Junior Developer | Linmouth Digital | Jan 2019 - Feb 2020
+- Built web front ends and REST endpoints for client sites.
+- Set up automated deployments for the agency's twelve largest clients.
+
+Software Engineering Intern | Tarnwick Labs | Jun 2018 - Aug 2018
+- Wrote tests for the scheduling service.
+
+Pharmacy Assistant | Greyfield Pharmacy | Jun 2016 - May 2018
+- Filled prescriptions and handled insurance questions at the counter.
+
+Lifeguard | Brookmere Pools | Jun 2014 - May 2016
+- Lifeguarded and taught swimming.
+
+EDUCATION
+B.S. Computer Science | Ravensholt University | 2018

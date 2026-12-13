@@ -1,0 +1,42 @@
+{
+  "summary": "Co-founder and CTO of a three-person legal AI startup, where I built and run the product myself. Before that I built payment services at a bank. I am looking to work directly with enterprise clients again.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a contract-review agent with LangGraph and Weaviate that 40 law firms pay for, reviewing about 6,000 contracts a month.",
+        "Keep a graded set of 400 contract clauses that every model or prompt change must pass before release.",
+        "Run the FastAPI back end on AWS Lambda with GitHub Actions, connected to the firms' document management systems.",
+        "Onboard each firm myself, scoping their review rules with the partners, and use Claude Code daily."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for card payments, handling 1.5 million transactions a day.",
+        "Added contract tests between services that caught breaking changes before release."
+      ]
+    },
+    {
+      "bullets": [
+        "Built annotation spreadsheets and organized recordings for a speech study."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a Python tool that tagged video clips for the editorial team."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote tests for the robot simulation software."
+      ]
+    },
+    {
+      "bullets": [
+        "Led campus tours for prospective students and families."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

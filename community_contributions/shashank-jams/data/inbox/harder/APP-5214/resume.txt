@@ -1,0 +1,40 @@
+Aisha Rahman
+New York, NY | aisha.rahman@example.com | +1 212 555 0129 | linkedin.com/in/aisha-rahman-2774 | github.com/aisharahman65
+
+SUMMARY
+AI engineer who has shipped document-processing models and LLM email routing for operations teams, now returning to work after a career break. Comfortable owning a model from the first prototype to production on AWS.
+
+SKILLS
+Python, Go, FastAPI, PyTorch, OpenAI API, LangChain, PostgreSQL, Docker, AWS Lambda, GitHub Actions
+
+EXPERIENCE
+Backend Engineer | Rookwell Payments | Jan 2024 - Jul 2024
+- Built Go and Python services for card dispute handling, processing 50,000 disputes a month.
+- Moved the batch jobs onto AWS Lambda, cutting infrastructure cost by about 40%.
+- Wrote integration tests and took part in the on-call rotation.
+
+AI Engineer | Glenharrow Systems | Jan 2021 - Oct 2022
+- Built a PyTorch model that extracts fields from scanned invoices, used by 600 finance staff.
+- Built an LLM email router with LangChain that sorts incoming supplier emails into 30 queues.
+- Ran a monthly accuracy review of both systems against 500 hand-labelled documents.
+- Deployed the services with Docker and GitHub Actions on AWS.
+
+Freelance ML Developer | Independent clients | Mar 2021 - Jun 2022
+- Took on weekend freelance work alongside my full-time role at Glenharrow Systems.
+- Built small text-classification models for two local businesses, served through FastAPI.
+- Handed each model over with a short guide for the owner.
+
+Software Engineering Intern | Westmarrow Health | Jun 2020 - Aug 2020
+- Built a Python report that matched lab results to patient appointments for the clinic team.
+- Fixed bugs in the appointment reminder service.
+
+Software Engineering Intern | Oskerby Labs | Jun 2019 - Aug 2019
+- Wrote unit tests for the data ingestion service.
+- Built a small internal dashboard for job failures.
+
+Customer Support Specialist | Thistlemere Bank | Sep 2017 - May 2019
+- Answered customer questions about cards and online banking by phone and chat.
+- Wrote help articles that cut repeat calls on the top three issues.
+
+EDUCATION
+B.S. Information Systems | Calder State University | 2020

@@ -1,0 +1,42 @@
+{
+  "summary": "Backend engineer who took a year out to retrain in machine learning through a full-time bootcamp, and now builds LLM tools at a logistics company.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a shipment-exception assistant with LangChain and Pinecone used by 150 operations staff.",
+        "Deploy it on AWS with GitHub Actions."
+      ]
+    },
+    {
+      "bullets": [
+        "Completed a twelve-month, tuition-paid, full-time machine learning cohort of 30 students.",
+        "Built capstone projects on fine-tuning Hugging Face models and a retrieval chatbot, presented at demo day.",
+        "Trained PyTorch models on course data sets and wrote up the results for the cohort."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for the freight booking product, handling 2 million requests a day.",
+        "Reviewed code and ran the team's release process."
+      ]
+    },
+    {
+      "bullets": [
+        "Built web pages and REST endpoints for the publishing tools."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote Python test scripts for the robot controllers."
+      ]
+    },
+    {
+      "bullets": [
+        "Cooked on the line and ran the evening prep."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

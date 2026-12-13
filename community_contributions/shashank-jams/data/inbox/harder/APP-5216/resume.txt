@@ -1,0 +1,34 @@
+Grace Castillo
+Jersey City, NJ | grace.castillo@example.com | +1 201 555 0128 | linkedin.com/in/grace-castillo-1266 | github.com/gracecastillo79
+
+SUMMARY
+Backend engineer who took a year out to retrain in machine learning through a full-time bootcamp, and now builds LLM tools at a logistics company.
+
+SKILLS
+Python, TypeScript, FastAPI, PyTorch, Hugging Face, OpenAI API, LangChain, Pinecone, Docker, AWS, GitHub Actions, Copilot
+
+EXPERIENCE
+AI Engineer | Corbyn Hale Logistics | Jun 2026 - Present
+- Built a shipment-exception assistant with LangChain and Pinecone used by 150 operations staff.
+- Deploy it on AWS with GitHub Actions.
+
+ML Engineering Fellow | Deepbridge ML Bootcamp | May 2025 - Apr 2026
+- Completed a twelve-month, tuition-paid, full-time machine learning cohort of 30 students.
+- Built capstone projects on fine-tuning Hugging Face models and a retrieval chatbot, presented at demo day.
+- Trained PyTorch models on course data sets and wrote up the results for the cohort.
+
+Software Engineer | Glanwold Systems | Mar 2021 - Apr 2025
+- Built TypeScript and Python services for the freight booking product, handling 2 million requests a day.
+- Reviewed code and ran the team's release process.
+
+Junior Developer | Pendlecroft Media | Aug 2019 - Feb 2021
+- Built web pages and REST endpoints for the publishing tools.
+
+Software Engineering Intern | Ashmere Robotics | Jun 2018 - Aug 2018
+- Wrote Python test scripts for the robot controllers.
+
+Line Cook | Copperpot Kitchen | May 2016 - May 2018
+- Cooked on the line and ran the evening prep.
+
+EDUCATION
+B.S. Computer Science | Marrowfield State University | 2019

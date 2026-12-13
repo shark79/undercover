@@ -1,0 +1,36 @@
+Ines Mensah
+Jersey City, NJ | ines.mensah@example.com | +1 201 555 0181 | linkedin.com/in/ines-mensah-9901 | github.com/inesmensah11
+
+SUMMARY
+Platform engineer who writes Go services at scale and now runs an LLM agent that helps dispatchers plan routes. I like hard reliability problems and working next to the operations teams who rely on the system.
+
+SKILLS
+Kafka, gRPC, Terraform, Kubernetes, PostgreSQL, pgvector, Redis, OpenAI API, Prometheus, Grafana, Langfuse, Google Cloud, Cursor
+
+EXPERIENCE
+AI Platform Engineer | Corvenna Logistics | Sep 2023 - Present
+- Built a dispatch agent in Go on the OpenAI API that plans and rebooks routes for 3,000 dispatchers, retrieving past dispatch notes from pgvector.
+- Wrote the agent's tool layer in Go, calling the routing, fleet and weather services over gRPC.
+- Trace every agent run in Langfuse, and replay a set of 500 dispatch scenarios each week before changes ship.
+- Run the services on Kubernetes in Google Cloud with Terraform, and worked with the dispatch leads on what the agent may change.
+
+Backend Engineer | Ormsley Telecom | Feb 2020 - Aug 2023
+- Built Go microservices for number porting and billing, handling 40,000 requests a second at peak.
+- Moved the services from virtual machines to Kubernetes, with Prometheus and Grafana dashboards for each one.
+- Ran design reviews for the team and wrote its on-call guide.
+
+Software Developer | Kindlemoor Games | May 2018 - Jan 2020
+- Built Go game servers for real-time multiplayer matches with up to 200,000 players online.
+- Cut match start time in half by reworking the matchmaking queue in Redis.
+
+Software Engineering Intern | Pelbridge Fintech | Jun 2017 - Aug 2017
+- Wrote Go scripts that checked payment files before they reached the bank.
+
+Network Technician | Brenmoor Cable | Jul 2015 - May 2017
+- Installed and configured routers and cable modems for business customers.
+
+Warehouse Associate | Dunlowe Supply | Jun 2014 - Jun 2015
+- Picked and packed orders, and ran the forklift on the night shift.
+
+EDUCATION
+B.S. Electrical Engineering | Pinecrest University | 2017

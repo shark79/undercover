@@ -1,0 +1,42 @@
+{
+  "summary": "VP of AI at an early-stage startup, where I lead the company's AI platform. Before that I built recommendation and support agents at a large retailer.",
+  "roles": [
+    {
+      "bullets": [
+        "Led a team of 40 engineers building the company's AI platform, now serving 2 million users.",
+        "Set the AI strategy and roadmap, and built the agent framework the whole company uses.",
+        "Raised the platform's reliability to 99.99% while cutting model costs by 70%."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a customer-support agent with LangGraph and Pinecone used by 1,000 support staff.",
+        "Set up a graded set of 400 conversations checked before each release, and Langfuse tracing.",
+        "Ran the services on Kubernetes in AWS with GitHub Actions."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for the order tracking product."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote tests for the warehouse robot software."
+      ]
+    },
+    {
+      "bullets": [
+        "Tutored students in calculus."
+      ]
+    },
+    {
+      "bullets": [
+        "Sold clothing and ran the stockroom."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

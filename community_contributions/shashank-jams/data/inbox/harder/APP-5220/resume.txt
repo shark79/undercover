@@ -1,0 +1,41 @@
+Isaac Adeyemi
+Brooklyn, NY | isaac.adeyemi@example.com | +1 718 555 0178 | linkedin.com/in/isaac-adeyemi-9260 | github.com/isaacadeyemi58
+
+SUMMARY
+Engineer with a long backend career who moved into AI through a two-year part-time ML contract, and now works full time on LLM applications for insurance teams.
+
+SKILLS
+Python, Java, FastAPI, Spring Boot, Hugging Face, OpenAI API, LlamaIndex, Pinecone, Kafka, Docker, Kubernetes, Azure, Weights & Biases, Claude Code
+
+EXPERIENCE
+AI Engineer | Lunvale Insurance | Jun 2026 - Present
+- Built a policy-question assistant with LlamaIndex and Pinecone, used by 900 call-center agents.
+- Set up an evaluation set of 400 graded questions, checked before each release, and tracked runs in Weights & Biases.
+- Deploy the FastAPI service on Kubernetes in Azure, and use Claude Code daily.
+
+Backend Engineer | Corriland Freight | May 2022 - May 2026
+- Built Java and Spring Boot services for shipment tracking, processing 8 million events a day through Kafka.
+- Led the move of 30 services to Kubernetes on Azure.
+- Mentored three engineers and ran the team's design reviews.
+
+Machine Learning Engineer (part-time contract) | Pemberwick Media | Mar 2023 - Feb 2025
+- Worked 20 hours a week on this contract alongside my full-time role at Corriland Freight.
+- Built a Hugging Face content-tagging model that labels 20,000 articles a week for the editorial team.
+- Built a recommendation feed ranking model shipped to the media site's 2 million monthly readers.
+
+Software Engineer | Ashvale Credit | Aug 2020 - Apr 2022
+- Built Python services for loan applications and the rules that route them to underwriters.
+- Wrote tests and CI pipelines for the team's services.
+
+Software Engineering Intern | Fallowmere Studios | Jun 2019 - Aug 2019
+- Built tooling for the game studio's asset pipeline in Python.
+- Fixed bugs in the build scripts.
+
+Math Tutor | Marrowfield State University | Sep 2017 - May 2019
+- Tutored undergraduates in calculus and statistics, about ten hours a week.
+
+EDUCATION
+B.S. Mathematics | Marrowfield State University | 2020
+
+CERTIFICATIONS
+Microsoft Certified: Azure AI Engineer Associate

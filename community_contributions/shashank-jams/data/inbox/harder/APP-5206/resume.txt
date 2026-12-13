@@ -1,0 +1,34 @@
+Kenji Castillo
+Brooklyn, NY | kenji.castillo@example.com | +1 718 555 0147 | linkedin.com/in/kenji-castillo-5423 | github.com/kenjicastillo53
+
+SUMMARY
+Co-founder and CTO of a three-person legal AI startup, where I built and run the product myself. Before that I built payment services at a bank. I am looking to work directly with enterprise clients again.
+
+SKILLS
+Python, TypeScript, FastAPI, LangGraph, Anthropic API, Weaviate, PostgreSQL, AWS Lambda, Docker, GitHub Actions, Claude Code
+
+EXPERIENCE
+Co-founder and CTO | Lumevric Labs (3-person startup) | Dec 2024 - Present
+- Built a contract-review agent with LangGraph and Weaviate that 40 law firms pay for, reviewing about 6,000 contracts a month.
+- Keep a graded set of 400 contract clauses that every model or prompt change must pass before release.
+- Run the FastAPI back end on AWS Lambda with GitHub Actions, connected to the firms' document management systems.
+- Onboard each firm myself, scoping their review rules with the partners, and use Claude Code daily.
+
+Software Engineer | Tolvane Bank | Jun 2022 - Nov 2024
+- Built Python and TypeScript services for card payments, handling 1.5 million transactions a day.
+- Added contract tests between services that caught breaking changes before release.
+
+Undergraduate Research Assistant, Linguistics Lab | Pinecrest University | Sep 2021 - May 2022
+- Built annotation spreadsheets and organized recordings for a speech study.
+
+Software Engineering Intern | Ferncastle Media | Jun 2021 - Aug 2021
+- Built a Python tool that tagged video clips for the editorial team.
+
+Software Engineering Intern | Quarrystone Robotics | Jun 2020 - Aug 2020
+- Wrote tests for the robot simulation software.
+
+Campus Tour Guide | Pinecrest University | Sep 2018 - May 2019
+- Led campus tours for prospective students and families.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2022

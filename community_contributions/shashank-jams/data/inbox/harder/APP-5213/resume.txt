@@ -1,0 +1,45 @@
+Amara Romero
+Raleigh, NC | amara.romero@example.com | +1 919 555 0176 | linkedin.com/in/amara-romero-9964 | github.com/amararomero68
+
+SUMMARY
+Contract engineer who left a full-time job to work on short projects for clients, first web and back-end work and now AI agents. I like getting dropped into a new team and shipping something real within a few months.
+
+SKILLS
+Python, TypeScript, FastAPI, Next.js, LangGraph, OpenAI API, Chroma, PostgreSQL, Docker, Google Cloud Run, Vertex AI, GitHub Actions, Cursor
+
+EXPERIENCE
+Contract AI Engineer | Hessleford Clinics | May 2026 - Present
+- Built a patient-intake agent with LangGraph and Chroma that 90 clinic receptionists use to triage appointment requests.
+- Agreed an acceptance set of 150 intake requests with the clinic managers, checked before each release.
+- Deployed it on Google Cloud Run with GitHub Actions.
+
+Contract AI Engineer | Brindlemoor Retail | Jan 2026 - Apr 2026
+- Built a product-question assistant on Vertex AI for 400 store staff, connected to the stock system.
+- Ran a graded set of 100 questions before go-live and handed over the checks to the client's team.
+
+Contract AI Engineer | Quaymoor Legal | Aug 2025 - Dec 2025
+- Built a document-drafting agent for 60 paralegals with the OpenAI API and a Next.js review screen.
+- Started this contract while finishing the last two months of the Ottleby Freight contract, at reduced hours.
+
+Contract Software Engineer | Ottleby Freight | Mar 2025 - Sep 2025
+- Built FastAPI services for shipment tracking and the integration with carriers' APIs.
+
+Contract Software Engineer | Wainmoor Energy | Oct 2024 - Feb 2025
+- Built Python services that load meter readings into the billing system.
+
+Contract Developer | Crossmere Studios | Apr 2024 - Sep 2024
+- Built a Next.js booking site and its PostgreSQL back end.
+
+Contract Developer | Pickwell Vale Foods | Nov 2023 - May 2024
+- Built ordering tools for wholesale customers.
+- Overlapped the first two months of the Crossmere Studios contract while handing over, at reduced hours.
+
+Contract Developer | Ashdene Lettings | Jun 2023 - Oct 2023
+- Built a lettings management site for a property agency.
+
+Software Engineer | Hemlow Software | Apr 2021 - May 2023
+- Built TypeScript and Python services for the scheduling product.
+- Wrote tests and reviewed code for a team of five.
+
+EDUCATION
+B.S. Information Technology | Calder State University | 2021

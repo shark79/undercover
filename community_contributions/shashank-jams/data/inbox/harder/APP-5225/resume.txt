@@ -1,0 +1,34 @@
+Arjun Duarte
+Raleigh, NC | arjun.duarte@example.com | +1 919 555 0184 | linkedin.com/in/arjun-duarte-8905 | github.com/arjunduarte92
+
+SUMMARY
+VP of AI at an early-stage startup, where I lead the company's AI platform. Before that I built recommendation and support agents at a large retailer.
+
+SKILLS
+Python, TypeScript, FastAPI, LangGraph, OpenAI API, Pinecone, Docker, Kubernetes, AWS, Langfuse, GitHub Actions, Cursor
+
+EXPERIENCE
+VP of AI | Nimbleford AI (6-person startup) | Apr 2026 - Present
+- Led a team of 40 engineers building the company's AI platform, now serving 2 million users.
+- Set the AI strategy and roadmap, and built the agent framework the whole company uses.
+- Raised the platform's reliability to 99.99% while cutting model costs by 70%.
+
+Senior AI Engineer | Ostervale Retail | May 2023 - Mar 2026
+- Built a customer-support agent with LangGraph and Pinecone used by 1,000 support staff.
+- Set up a graded set of 400 conversations checked before each release, and Langfuse tracing.
+- Ran the services on Kubernetes in AWS with GitHub Actions.
+
+Software Engineer | Calderwick Systems | Jul 2020 - Apr 2023
+- Built Python and TypeScript services for the order tracking product.
+
+Software Engineering Intern | Bellwick Labs | Jun 2019 - Aug 2019
+- Wrote tests for the warehouse robot software.
+
+Math Tutor | Pinecrest University | Sep 2017 - May 2019
+- Tutored students in calculus.
+
+Retail Associate | Grovemere Outfitters | Jun 2015 - Aug 2017
+- Sold clothing and ran the stockroom.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2020

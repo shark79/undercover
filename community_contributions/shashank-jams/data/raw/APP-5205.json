@@ -1,0 +1,44 @@
+{
+  "summary": "Platform engineer who writes Go services at scale and now runs an LLM agent that helps dispatchers plan routes. I like hard reliability problems and working next to the operations teams who rely on the system.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a dispatch agent in Go on the OpenAI API that plans and rebooks routes for 3,000 dispatchers, retrieving past dispatch notes from pgvector.",
+        "Wrote the agent's tool layer in Go, calling the routing, fleet and weather services over gRPC.",
+        "Trace every agent run in Langfuse, and replay a set of 500 dispatch scenarios each week before changes ship.",
+        "Run the services on Kubernetes in Google Cloud with Terraform, and worked with the dispatch leads on what the agent may change."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go microservices for number porting and billing, handling 40,000 requests a second at peak.",
+        "Moved the services from virtual machines to Kubernetes, with Prometheus and Grafana dashboards for each one.",
+        "Ran design reviews for the team and wrote its on-call guide."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go game servers for real-time multiplayer matches with up to 200,000 players online.",
+        "Cut match start time in half by reworking the matchmaking queue in Redis."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote Go scripts that checked payment files before they reached the bank."
+      ]
+    },
+    {
+      "bullets": [
+        "Installed and configured routers and cable modems for business customers."
+      ]
+    },
+    {
+      "bullets": [
+        "Picked and packed orders, and ran the forklift on the night shift."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

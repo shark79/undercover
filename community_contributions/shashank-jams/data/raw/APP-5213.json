@@ -1,0 +1,59 @@
+{
+  "summary": "Contract engineer who left a full-time job to work on short projects for clients, first web and back-end work and now AI agents. I like getting dropped into a new team and shipping something real within a few months.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a patient-intake agent with LangGraph and Chroma that 90 clinic receptionists use to triage appointment requests.",
+        "Agreed an acceptance set of 150 intake requests with the clinic managers, checked before each release.",
+        "Deployed it on Google Cloud Run with GitHub Actions."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a product-question assistant on Vertex AI for 400 store staff, connected to the stock system.",
+        "Ran a graded set of 100 questions before go-live and handed over the checks to the client's team."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a document-drafting agent for 60 paralegals with the OpenAI API and a Next.js review screen.",
+        "Started this contract while finishing the last two months of the Ottleby Freight contract, at reduced hours."
+      ]
+    },
+    {
+      "bullets": [
+        "Built FastAPI services for shipment tracking and the integration with carriers' APIs."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services that load meter readings into the billing system."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a Next.js booking site and its PostgreSQL back end."
+      ]
+    },
+    {
+      "bullets": [
+        "Built ordering tools for wholesale customers.",
+        "Overlapped the first two months of the Crossmere Studios contract while handing over, at reduced hours."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a lettings management site for a property agency."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for the scheduling product.",
+        "Wrote tests and reviewed code for a team of five."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

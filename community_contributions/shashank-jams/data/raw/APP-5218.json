@@ -1,0 +1,41 @@
+{
+  "summary": "Senior AI engineer who builds and runs agents for banking clients, working with their teams from discovery to production.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a lending-operations agent with LangGraph and pgvector used by 1,400 loan officers at two banks.",
+        "Set up a graded set of 600 loan files that gates every release, with Langfuse tracing and guardrails on personal data.",
+        "Run the services on Kubernetes in GCP, connected to the banks' loan origination systems.",
+        "Lead discovery workshops with each client's operations heads and own the delivery plans."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for account opening, handling 500,000 applications a month."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the travel booking engine."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote tests for the data ingestion service."
+      ]
+    },
+    {
+      "bullets": [
+        "Ran experiments and cleaned data for a human-computer interaction lab."
+      ]
+    },
+    {
+      "bullets": [
+        "Served customers and ran the morning opening."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": "I have followed Company XYZ's client work for a while, and the Forward Deployed AI Engineer role is exactly the work I do today: sitting with a client's team, finding the real problem and shipping an agent they trust. At Haverlock Advisory I built a lending-operations agent that 1,400 loan officers use daily, and I led the discovery with both banks. I will need visa sponsorship, but I can arrange my own visa and handle the paperwork myself, so it should not slow anything down.\nYou can reach me at {PHONE} or {EMAIL}.\n{NAME}"
+}

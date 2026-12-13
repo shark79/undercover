@@ -1,0 +1,42 @@
+Samuel Fischer
+Austin, TX | samuel.fischer@example.com | +1 512 555 0174 | linkedin.com/in/samuel-fischer-1363 | github.com/samuelfischer97
+
+SUMMARY
+Machine learning engineer who builds and runs LLM features for support teams. I came up through a long co-op and a data engineering internship, and I care about checking that models keep working after launch.
+
+SKILLS
+Python, TypeScript, FastAPI, scikit-learn, OpenAI API, pgvector, BigQuery, Docker, Google Cloud Run, GitHub Actions, GitHub Copilot
+
+EXPERIENCE
+Machine Learning Engineer | Mirrowfen Analytics | Mar 2025 - Present
+- Built and own an LLM ticket summarizer that retrieves similar past tickets with pgvector, used daily by 1,200 support staff.
+- Built a churn-prediction model in scikit-learn that flags at-risk accounts for the customer success team.
+- Run a weekly check of the summarizer against a graded set of 300 tickets, and watch for drift in the churn model's inputs.
+- Deploy both on Google Cloud Run with Docker and GitHub Actions, reading account data from BigQuery and Zendesk.
+- Gathered requirements from the support leads before each release.
+
+Software Engineer | Quellmoor Retail | Mar 2024 - Jan 2025
+- Built Python and TypeScript APIs for the store inventory system used by 140 shops, handling 2 million calls a day.
+- Added caching that cut the p95 response time of the stock lookup by 60%.
+- Use GitHub Copilot daily and reviewed code for two junior engineers.
+
+Software Engineering Co-op | Brindlecote Software | May 2023 - Feb 2024
+- Worked full time for ten months on the build tooling team as part of my degree's co-op program.
+- Built a Python service that cached build artifacts, cutting average CI time by a third.
+- Wrote tests and documentation for the internal command-line tools.
+
+Teaching Assistant, Data Structures | Thornvale Institute of Technology | Dec 2022 - Apr 2023
+- Ran weekly problem sessions for 60 students on trees, graphs and hashing.
+- Marked assignments and held office hours during the spring term.
+
+Data Engineering Intern | Halvering Energy | Jun 2022 - Nov 2022
+- Built Python pipelines that loaded meter readings into BigQuery for the analytics team.
+- Added data quality checks that caught missing readings before the morning reports.
+- Worked from the summer into the autumn term, finishing the pipeline handover.
+
+Library Assistant | Thornvale Institute of Technology | Sep 2021 - May 2022
+- Shelved and checked out books, and helped students find research materials.
+- Worked evenings during term.
+
+EDUCATION
+B.S. Computer Engineering | Thornvale Institute of Technology | 2024

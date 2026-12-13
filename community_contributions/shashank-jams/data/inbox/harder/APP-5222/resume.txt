@@ -1,0 +1,41 @@
+Marcus Morgan
+Seattle, WA | marcus.morgan@example.com | +1 206 555 0141 | linkedin.com/in/marcus-morgan-1735 | github.com/marcusmorgan87
+
+SUMMARY
+Senior engineer with a long career in C# and .NET who moved into applied AI, building retrieval assistants on Azure. Currently between roles and looking for client-facing AI work.
+
+SKILLS
+Python, C#, .NET, FastAPI, OpenAI API, Semantic Kernel, Azure AI Search, SQL Server, Docker, Azure DevOps
+
+EXPERIENCE
+Applied AI Engineer | Brackwater Analytics | 2025 - 2026
+- Built a retrieval assistant with Semantic Kernel and Azure AI Search that answers procurement questions for 1,500 staff.
+- Set up a graded test set of 250 questions run before each release, and monitored answer quality in production.
+- Deployed the FastAPI service with Docker and Azure DevOps pipelines.
+
+Senior Software Engineer | Sallowmere Systems | Feb 2021 - Dec 2024
+- Built C# and .NET services for the warehouse management product used by 400 sites.
+- Prototyped an LLM summarizer for support tickets that was demoed to leadership but never released.
+- Led the move from on-premise SQL Server to Azure SQL, with no customer downtime.
+- Ran code reviews and design reviews for a team of nine.
+
+Software Engineer | Wickhollow Software | Jul 2018 - Jan 2021
+- Built .NET APIs for the scheduling product and the integrations with customers' HR systems.
+- Wrote automated tests that raised coverage of the core services from 40% to 75%.
+
+Contract Developer | Orchardine Studio | Sep 2017 - Jun 2018
+- Built a C# booking system for a chain of design studios.
+- Handed over the system with documentation and two training sessions.
+
+Software Engineering Intern | Drumlow Robotics | Jun 2016 - Aug 2016
+- Wrote Python test scripts for the robot arm controller.
+- Fixed bugs in the calibration tool.
+
+Lab Technician | Pellwick Biotech | Jun 2015 - May 2016
+- Prepared samples and ran routine assays in the quality-control lab.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2017
+
+CERTIFICATIONS
+Microsoft Certified: Azure Developer Associate

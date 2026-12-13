@@ -1,0 +1,34 @@
+Arjun Adeyemi
+Denver, CO | arjun.adeyemi@example.com | +1 303 555 0193 | linkedin.com/in/arjun-adeyemi-5729 | github.com/arjunadeyemi28
+
+SUMMARY
+Senior AI engineer who builds agents for field engineering teams, with a long background in high-volume distributed systems at a bank.
+
+SKILLS
+Python, Go, FastAPI, LangGraph, OpenAI API, Weaviate, Kafka, Kubernetes, Argo CD, AWS, Snowflake, Langfuse, RAGAS, DeepEval, Cursor
+
+EXPERIENCE
+Senior AI Engineer | Hollinsby Energy | Jan 2023 - Present
+- Built a maintenance-planning agent with LangGraph and Weaviate used by 1,800 field engineers across three regions.
+- Built the pipelines that ship new prompts and models through Argo CD to Kubernetes in AWS.
+- Connected the agent to the asset register in Snowflake and the work order system through Kafka events.
+- Worked with the regional maintenance leads to scope each new use case, and use Cursor daily.
+
+Software Engineer | Ferrisdale Bank | Apr 2019 - Dec 2022
+- Built Go and Python services for real-time payments, handling 20,000 transactions a second at peak.
+- Designed the sharding scheme that let the ledger grow tenfold without downtime.
+
+Software Engineer | Quernstone Software | Jun 2017 - Mar 2019
+- Built Python services for the subscription billing product.
+
+Software Engineering Intern | Tilsbury Labs | Jun 2016 - Aug 2016
+- Built a small Python tool for lab inventory.
+
+Peer Mentor | Pinecrest University | Sep 2014 - May 2016
+- Mentored first-year students in study skills.
+
+Bookstore Clerk | Loamhurst Books | Jun 2012 - Aug 2014
+- Shelved books and ran the till.
+
+EDUCATION
+B.S. Computer Science | Pinecrest University | 2016

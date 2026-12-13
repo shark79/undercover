@@ -1,0 +1,42 @@
+{
+  "summary": "AI engineer who spent three years building claims agents at an insurer and has just moved into a forward deployed role, working on site with a client's operations team.",
+  "roles": [
+    {
+      "bullets": [
+        "Embedded with a logistics client's operations team, scoping and building an exceptions agent with their managers.",
+        "Run weekly working sessions with the client's leads and own the delivery plan they signed off."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a claims agent with LangGraph and pgvector that drafts decisions for 800 adjusters.",
+        "Set up a graded set of 700 claims that gates every release, plus Langfuse tracing and guardrails on personal data.",
+        "Ran the services on Kubernetes in AWS with GitHub Actions, connected to the policy and payments systems."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and TypeScript services for the scheduling product, handling 4 million requests a day.",
+        "Led the move to Docker and Kubernetes."
+      ]
+    },
+    {
+      "bullets": [
+        "Built web front ends and REST endpoints for agency clients."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a small internal tool for tracking test runs."
+      ]
+    },
+    {
+      "bullets": [
+        "Served tables and trained new staff."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

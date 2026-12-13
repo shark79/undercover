@@ -351,6 +351,8 @@ def build(case: dict, prose: dict) -> tuple[dict, dict, dict, list[dict]]:
         "failure_class": case["failure_class"],
         "style": case["style"],
         "tiny": case["tiny"],
+        # The harder set adds the long calculation and its tempting mistake, like UnderCover's harder claims.
+        **{key: expect[key] for key in ("months", "calculation", "trap") if key in expect},
     }
     spans = pii_spans({"resume.text": resume, "cover_letter": cover}, person)
     return candidate, decision, {"application_id": case["id"], "spans": spans}, [eeo(case)]

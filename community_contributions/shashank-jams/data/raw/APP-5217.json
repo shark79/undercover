@@ -1,0 +1,42 @@
+{
+  "summary": "Senior AI engineer who builds agents for field engineering teams, with a long background in high-volume distributed systems at a bank.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a maintenance-planning agent with LangGraph and Weaviate used by 1,800 field engineers across three regions.",
+        "Built the pipelines that ship new prompts and models through Argo CD to Kubernetes in AWS.",
+        "Connected the agent to the asset register in Snowflake and the work order system through Kafka events.",
+        "Worked with the regional maintenance leads to scope each new use case, and use Cursor daily."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Go and Python services for real-time payments, handling 20,000 transactions a second at peak.",
+        "Designed the sharding scheme that let the ledger grow tenfold without downtime."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the subscription billing product."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a small Python tool for lab inventory."
+      ]
+    },
+    {
+      "bullets": [
+        "Mentored first-year students in study skills."
+      ]
+    },
+    {
+      "bullets": [
+        "Shelved books and ran the till."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

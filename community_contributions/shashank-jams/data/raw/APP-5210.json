@@ -1,0 +1,42 @@
+{
+  "summary": "Machine learning engineer who builds tools that help clinical teams find the right patients for trials. I came from data platform engineering, so I care about the pipelines under the model as much as the model.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a trial-matching tool with Hugging Face models and Milvus retrieval, used by 350 clinical research coordinators.",
+        "Check each model release against a graded set of 1,000 patient-trial pairs, tracked in MLflow.",
+        "Run it on Kubernetes in GCP, with Airflow pipelines that pull from the clinical data warehouse.",
+        "Worked with the trial managers to agree what a good match looks like."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python and SQL pipelines on Airflow that load 2 billion sales rows a day for the analytics teams.",
+        "Built the internal API that other teams use to request new data sets."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the booking product and its partner integrations."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote data quality checks for the order feeds."
+      ]
+    },
+    {
+      "bullets": [
+        "Prepared equipment and samples for the chemistry teaching labs."
+      ]
+    },
+    {
+      "bullets": [
+        "Made coffee and ran the till."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

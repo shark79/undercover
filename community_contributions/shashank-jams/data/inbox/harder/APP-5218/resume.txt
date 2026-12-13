@@ -1,0 +1,33 @@
+Maya Chen
+New York, NY | maya.chen@example.com | +1 212 555 0132 | linkedin.com/in/maya-chen-1838 | github.com/mayachen76
+
+SUMMARY
+Senior AI engineer who builds and runs agents for banking clients, working with their teams from discovery to production.
+
+SKILLS
+Python, TypeScript, FastAPI, LangGraph, Anthropic API, pgvector, Docker, Kubernetes, GCP, Langfuse, GitHub Actions, Claude Code
+
+EXPERIENCE
+Senior AI Engineer | Haverlock Advisory | Oct 2022 - Present
+- Built a lending-operations agent with LangGraph and pgvector used by 1,400 loan officers at two banks.
+- Set up a graded set of 600 loan files that gates every release, with Langfuse tracing and guardrails on personal data.
+- Run the services on Kubernetes in GCP, connected to the banks' loan origination systems.
+- Lead discovery workshops with each client's operations heads and own the delivery plans.
+
+Software Engineer | Stilmere Bank | Jan 2020 - Sep 2022
+- Built Python and TypeScript services for account opening, handling 500,000 applications a month.
+
+Software Engineer | Tiverbrook Software | Apr 2018 - Dec 2019
+- Built Python services for the travel booking engine.
+
+Software Engineering Intern | Kelsmoor Labs | Jun 2017 - Aug 2017
+- Wrote tests for the data ingestion service.
+
+Research Assistant | Thornvale Institute of Technology | Sep 2016 - May 2017
+- Ran experiments and cleaned data for a human-computer interaction lab.
+
+Cafe Assistant | Honeyridge Cafe | Sep 2014 - Jun 2016
+- Served customers and ran the morning opening.
+
+EDUCATION
+M.S. Computer Science | Thornvale Institute of Technology | 2018

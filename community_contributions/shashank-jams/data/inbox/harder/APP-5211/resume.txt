@@ -1,0 +1,34 @@
+Grace Silva
+Brooklyn, NY | grace.silva@example.com | +1 718 555 0149 | linkedin.com/in/grace-silva-6378 | github.com/gracesilva89
+
+SUMMARY
+Senior AI engineer who builds booking and support agents for a travel company. I withdrew from an earlier application for family reasons and am glad to be applying again.
+
+SKILLS
+Python, Java, FastAPI, LangGraph, OpenAI API, Pinecone, Kafka, Docker, Kubernetes (EKS), AWS, Langfuse, Cursor
+
+EXPERIENCE
+Senior AI Engineer | Velmora Travel | Aug 2022 - Present
+- Built a rebooking agent with LangGraph and Pinecone that handles 30,000 disrupted trips a month for 1.2 million customers.
+- Set up a graded set of 900 trips that gates every release, guardrails on refunds, and Langfuse tracing.
+- Run the services on EKS with Kafka events from the booking and payments systems.
+- Work with the customer operations leads on which cases the agent may settle on its own.
+
+Software Engineer | Ridgeholm Bank | May 2019 - Jul 2022
+- Built Java services for card payments, handling 6 million transactions a day.
+- Reviewed code for a team of eight and ran the team's incident reviews.
+
+Software Engineer | Starnwick Media | Aug 2017 - Apr 2019
+- Built Python services for the video recommendation pipeline.
+
+Software Engineering Intern | Fellmouth Labs | Jun 2016 - Aug 2016
+- Built a small dashboard for failed jobs.
+
+Peer Tutor | Westbrook Institute of Technology | Sep 2015 - May 2016
+- Tutored first-year students in programming.
+
+Bookstore Associate | Grantwold Books | Jun 2013 - Aug 2015
+- Ran the till and the online orders.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2017

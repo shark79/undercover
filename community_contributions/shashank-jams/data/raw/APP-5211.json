@@ -1,0 +1,42 @@
+{
+  "summary": "Senior AI engineer who builds booking and support agents for a travel company. I withdrew from an earlier application for family reasons and am glad to be applying again.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a rebooking agent with LangGraph and Pinecone that handles 30,000 disrupted trips a month for 1.2 million customers.",
+        "Set up a graded set of 900 trips that gates every release, guardrails on refunds, and Langfuse tracing.",
+        "Run the services on EKS with Kafka events from the booking and payments systems.",
+        "Work with the customer operations leads on which cases the agent may settle on its own."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java services for card payments, handling 6 million transactions a day.",
+        "Reviewed code for a team of eight and ran the team's incident reviews."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the video recommendation pipeline."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a small dashboard for failed jobs."
+      ]
+    },
+    {
+      "bullets": [
+        "Tutored first-year students in programming."
+      ]
+    },
+    {
+      "bullets": [
+        "Ran the till and the online orders."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

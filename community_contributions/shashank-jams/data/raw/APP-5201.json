@@ -1,0 +1,64 @@
+{
+  "summary": "AI engineer who came to software from operations and teaching, with several years of backend work before moving into production LLM systems. I like owning a system after launch, and working with the people who use it.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a claims-triage agent with LangGraph that routes and drafts first responses for 2,300 adjusters at two insurance clients.",
+        "Set up an offline evaluation set of 600 graded claims that gates every release, and Langfuse tracing on every agent step.",
+        "Run the FastAPI services on EKS with GitHub Actions pipelines, and own the on-call rotation for the agent.",
+        "Connected the agent to the clients' policy data in Snowflake so drafts cite the right cover."
+      ]
+    },
+    {
+      "bullets": [
+        "Worked evenings, about 20 hours a week, alongside my full-time role at Tarnwell Systems.",
+        "Built a retrieval search over 40,000 contracts with pgvector and an OpenAI model, used by 300 legal staff.",
+        "Shipped it behind the client's single sign-on and handed it over with a runbook."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java and Spring Boot payment services handling 3 million transactions a day.",
+        "Moved the services into Docker with GitHub Actions pipelines, cutting release time from a week to a day.",
+        "Reviewed code for a team of seven and wrote the team's testing guidelines."
+      ]
+    },
+    {
+      "bullets": [
+        "Built booking and payment websites for small businesses in TypeScript and Python.",
+        "Wound down the last three months of client work after joining Tarnwell Systems, finishing two handovers.",
+        "Set up hosting, backups and simple monitoring for each client."
+      ]
+    },
+    {
+      "bullets": [
+        "Built internal Python tools and REST endpoints for the reporting product.",
+        "Fixed slow database queries, halving the load time of the busiest reports.",
+        "Wrote unit tests and joined code reviews."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a Python script that cleaned appointment data before it loaded into the warehouse.",
+        "Paired with a senior engineer on bug fixes in the scheduling service."
+      ]
+    },
+    {
+      "bullets": [
+        "Ran weekly lab sessions for 40 first-year students learning Python.",
+        "Marked assignments and held office hours."
+      ]
+    },
+    {
+      "bullets": [
+        "Scheduled deliveries for a regional warehouse and kept the dispatch spreadsheets up to date.",
+        "Trained two new coordinators on the dispatch process."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [
+    "AWS Certified Developer, Associate"
+  ],
+  "cover_letter": ""
+}

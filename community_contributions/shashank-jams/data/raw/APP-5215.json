@@ -1,0 +1,42 @@
+{
+  "summary": "Senior backend engineer with a long record in distributed systems, now three months into a full-time AI role after a part-time machine learning contract.",
+  "roles": [
+    {
+      "bullets": [
+        "Building a claims summarization assistant with LangChain for 300 adjusters, with Langfuse tracing and a graded set of 200 claims.",
+        "Deploy it on Kubernetes in AWS."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Java and Spring Boot services for order management, handling 12 million requests a day.",
+        "Led the move to Kubernetes and mentored four engineers."
+      ]
+    },
+    {
+      "bullets": [
+        "Worked about 20 hours a week on this contract, alongside my full-time role at Kilnworth Systems.",
+        "Built a lead-scoring model that ranks inbound sales leads for 80 account executives.",
+        "Shipped it into the client's CRM with a weekly accuracy report."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the analytics product's data ingestion."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote unit tests for the reporting service."
+      ]
+    },
+    {
+      "bullets": [
+        "Sold laptops and phones, and set them up for customers."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}

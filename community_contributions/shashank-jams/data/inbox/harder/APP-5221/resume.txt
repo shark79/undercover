@@ -1,0 +1,36 @@
+Chloe Chen
+Raleigh, NC | chloe.chen@example.com | +1 919 555 0137 | linkedin.com/in/chloe-chen-1174 | github.com/chloechen60
+
+SUMMARY
+Software engineer who came to engineering through customer-facing technical roles. I count all of my time working with software customers as engineering experience.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, LlamaIndex, Docker, AWS, Salesforce, GitHub Copilot
+
+EXPERIENCE
+Software Engineer | Elmwold Retail | Jan 2025 - Present
+- Built an LLM product-question assistant with LlamaIndex used by 600 store staff.
+- Built the FastAPI service and deploy it on AWS with Docker.
+- Worked with the store operations team to collect the questions staff ask most, and added them to the assistant.
+
+Technical Account Manager | Brightwold Telecom | Mar 2021 - Dec 2024
+- Managed 40 business accounts, ran quarterly reviews and coordinated fixes with the engineering team.
+- Configured Salesforce reports and workflows for the account team.
+
+Software Engineering Intern | Gorsefield Labs | Jun 2020 - Nov 2020
+- Worked six months full time on the internal tools team.
+- Built Python scripts that cleaned customer data before migrations.
+
+Customer Success Manager | Tallowmere Software | Jan 2019 - May 2020
+- Onboarded new customers and ran product training sessions.
+- Tracked renewals and flagged accounts at risk to the sales team.
+
+Retail Supervisor | Penhollow Stores | Jun 2016 - Dec 2018
+- Supervised a team of eight and managed stock and rotas.
+- Ran the store's weekly sales reports and the seasonal stock counts.
+
+Sales Associate | Dovecote Home | Jan 2015 - May 2016
+- Sold furniture and arranged deliveries.
+
+EDUCATION
+B.A. Business Administration | Marrowfield State University | 2015

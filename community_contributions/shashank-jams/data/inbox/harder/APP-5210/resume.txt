@@ -1,0 +1,34 @@
+Sofia Reyes
+Raleigh, NC | sofia.reyes@example.com | +1 919 555 0112 | linkedin.com/in/sofia-reyes-9980 | github.com/sofiareyes28
+
+SUMMARY
+Machine learning engineer who builds tools that help clinical teams find the right patients for trials. I came from data platform engineering, so I care about the pipelines under the model as much as the model.
+
+SKILLS
+Python, SQL, FastAPI, PyTorch, Hugging Face, OpenAI API, Milvus, Airflow, Docker, Kubernetes, GCP, MLflow, GitHub Copilot
+
+EXPERIENCE
+Machine Learning Engineer | Calvering Pharma | Jun 2023 - Present
+- Built a trial-matching tool with Hugging Face models and Milvus retrieval, used by 350 clinical research coordinators.
+- Check each model release against a graded set of 1,000 patient-trial pairs, tracked in MLflow.
+- Run it on Kubernetes in GCP, with Airflow pipelines that pull from the clinical data warehouse.
+- Worked with the trial managers to agree what a good match looks like.
+
+Software Engineer, Data Platform | Brookhallow Retail | Jan 2021 - May 2023
+- Built Python and SQL pipelines on Airflow that load 2 billion sales rows a day for the analytics teams.
+- Built the internal API that other teams use to request new data sets.
+
+Software Engineer | Pinemarsh Software | Apr 2019 - Dec 2020
+- Built Python services for the booking product and its partner integrations.
+
+Software Engineering Intern | Ellerwick Systems | Jun 2018 - Sep 2018
+- Wrote data quality checks for the order feeds.
+
+Lab Assistant | Calder State University | Sep 2016 - May 2018
+- Prepared equipment and samples for the chemistry teaching labs.
+
+Barista | Hearthmoor Coffee | Jun 2015 - Aug 2016
+- Made coffee and ran the till.
+
+EDUCATION
+B.S. Computer Science | Calder State University | 2018

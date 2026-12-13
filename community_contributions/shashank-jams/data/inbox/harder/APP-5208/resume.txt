@@ -1,0 +1,36 @@
+Kenji Iyer
+New York, NY | kenji.iyer@example.com | +1 212 555 0170 | linkedin.com/in/kenji-iyer-6228 | github.com/kenjiiyer81
+
+SUMMARY
+Software engineer who moved into a full-time AI role after years of backend work. I built and now own an assistant that store managers use every day, and I care about it working on a Monday morning, not just in a demo.
+
+SKILLS
+Python, TypeScript, FastAPI, OpenAI API, LlamaIndex, Elasticsearch, Docker, Kubernetes, AWS, GitHub Actions, Claude Code
+
+EXPERIENCE
+AI Engineer | Saffronvale Foods | Oct 2025 - Present
+- Built and own a store-operations assistant with LlamaIndex and Elasticsearch, used daily by 2,000 store managers.
+- Run a weekly check of its answers against 250 graded questions from the operations team, and fix the worst misses first.
+- Deploy the FastAPI service on Kubernetes in AWS with GitHub Actions, reading from the store systems and the HR rota.
+- Use Claude Code daily.
+
+Software Engineer | Ottermere Systems | Mar 2021 - Sep 2025
+- Built TypeScript and Python services for the media asset library used by 60 newsrooms.
+- Built a chatbot demo with the OpenAI API at a company hackathon; it won a prize but was never released.
+- Cut storage cost by a third by moving cold assets to cheaper tiers.
+
+Software Engineer | Glasswick Media | Jan 2019 - Feb 2021
+- Built Python services for the video transcoding pipeline.
+- Wrote the team's first integration tests.
+
+Contract Developer | Hollin & Pryce | Feb 2018 - Dec 2018
+- Built a stock and ordering system for a furniture maker.
+
+Software Engineering Intern | Tewksfield Robotics | Jun 2017 - Aug 2017
+- Wrote Python test scripts for the warehouse robot controllers.
+
+Bank Teller | Graymarsh Credit Union | Jul 2015 - May 2017
+- Served customers at the counter and balanced the cash drawer each day.
+
+EDUCATION
+B.S. Computer Science | Westbrook Institute of Technology | 2017

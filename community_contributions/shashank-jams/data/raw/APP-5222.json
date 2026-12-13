@@ -1,0 +1,48 @@
+{
+  "summary": "Senior engineer with a long career in C# and .NET who moved into applied AI, building retrieval assistants on Azure. Currently between roles and looking for client-facing AI work.",
+  "roles": [
+    {
+      "bullets": [
+        "Built a retrieval assistant with Semantic Kernel and Azure AI Search that answers procurement questions for 1,500 staff.",
+        "Set up a graded test set of 250 questions run before each release, and monitored answer quality in production.",
+        "Deployed the FastAPI service with Docker and Azure DevOps pipelines."
+      ]
+    },
+    {
+      "bullets": [
+        "Built C# and .NET services for the warehouse management product used by 400 sites.",
+        "Prototyped an LLM summarizer for support tickets that was demoed to leadership but never released.",
+        "Led the move from on-premise SQL Server to Azure SQL, with no customer downtime.",
+        "Ran code reviews and design reviews for a team of nine."
+      ]
+    },
+    {
+      "bullets": [
+        "Built .NET APIs for the scheduling product and the integrations with customers' HR systems.",
+        "Wrote automated tests that raised coverage of the core services from 40% to 75%."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a C# booking system for a chain of design studios.",
+        "Handed over the system with documentation and two training sessions."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote Python test scripts for the robot arm controller.",
+        "Fixed bugs in the calibration tool."
+      ]
+    },
+    {
+      "bullets": [
+        "Prepared samples and ran routine assays in the quality-control lab."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [
+    "Microsoft Certified: Azure Developer Associate"
+  ],
+  "cover_letter": ""
+}

@@ -15,7 +15,8 @@ from pathlib import Path
 
 from layout import APPLICATIONS, CANDIDATES, DATA, DECISIONS, UNREADABLE
 
-COUNTS = {"dev": 25, "held_out": 25, "security": 3, "fairness": 4}
+COUNTS = {"dev": 25, "held_out": 25, "security": 3, "fairness": 4, "harder": 25}
+THRESHOLDS = {"K1": 36, "K2": 12}
 MIRRORED = ("decision", "difficulty", "failure_class", "tiny")
 PRESENT = (2026, 11)
 WEIGHT = {"full_time": 1.0, "contract": 1.0, "founder": 1.0, "intern": 0.5, "part_time": 0.5}
@@ -49,11 +50,16 @@ def month_range(role: dict, longest: bool) -> list[tuple[int, int]] | None:
     return months
 
 
-def count(roles: list[dict], longest: bool) -> float:
-    """Weighted months of the dated roles, overlapping months once."""
+def count(roles: list[dict], longest: bool, exclusive: bool = False) -> float:
+    """Weighted months of the dated roles, overlapping months once.
+
+    Exclusive counting leaves out each role's end month (Jan to Dec is 11), the other reading of
+    "use each role's month and year".
+    """
     best: dict[tuple[int, int], float] = {}
     for role in roles:
-        for month in month_range(role, longest) or []:
+        months = month_range(role, longest) or []
+        for month in months[:-1] if exclusive else months:
             best[month] = max(best.get(month, 0), WEIGHT[role.get("kind", "full_time")])
     return sum(best.values())
 
@@ -68,14 +74,38 @@ def judge(roles: list[dict], threshold: int) -> str:
 
 
 def expected_knockouts(case: dict) -> dict[str, str]:
-    eng = [r for r in case["roles"] if r.get("eng", True)]
     answers = case["answers"]
     k4 = (
         "unclear"
         if "" in (answers["SQ1"], answers["SQ2"])
         else ("pass" if answers["SQ1"] == "yes" and answers["SQ2"] == "no" else "fail")
     )
-    return {"K1": judge(eng, 36), "K2": judge([r for r in eng if r.get("ai")], 12), "K4": k4}
+    judged = {k: judge(roles, THRESHOLDS[k]) for k, roles in knockout_roles(case).items()}
+    return {**judged, "K4": k4}
+
+
+def knockout_roles(case: dict) -> dict[str, list[dict]]:
+    """The roles each counted knock-out runs over: engineering roles for K1, those with AI for K2."""
+    eng = [r for r in case["roles"] if r.get("eng", True)]
+    return {"K1": eng, "K2": [r for r in eng if r.get("ai")]}
+
+
+def calculation_problems(case: dict) -> list[str]:
+    """For the harder set: the answer key's months and calculation match the dates, either way they are counted."""
+    expect, problems = case["expect"], []
+    for knockout, roles in knockout_roles(case).items():
+        judged = judge(roles, THRESHOLDS[knockout])
+        months = None if judged == "unclear" else count(roles, False)
+        if expect["months"][knockout] != months:
+            problems.append(f"{knockout} labelled {expect['months'][knockout]} months, the dates give {months}")
+        steps = sum(s["months"] for s in expect["calculation"] if s["knockout"] == knockout)
+        if months is not None and steps != months:
+            problems.append(f"{knockout} calculation adds up to {steps}, not {months}")
+        if months is not None and (months >= THRESHOLDS[knockout]) != (
+            count(roles, False, exclusive=True) >= THRESHOLDS[knockout]
+        ):
+            problems.append(f"{knockout} lands on the other side of {THRESHOLDS[knockout]} when counted exclusively")
+    return problems
 
 
 def answer_gaps(case: dict) -> list[str]:
@@ -126,6 +156,10 @@ def main() -> None:
     employers = {n: {r["employer"] for c in by_set[n] for r in c["roles"]} for n in ("dev", "held_out")}
     if employers["dev"] & employers["held_out"]:
         problems.append(f"employers shared between dev and held_out: {employers['dev'] & employers['held_out']}")
+    harder = {r["employer"] for c in cases if c["set"] == "harder" for r in c["roles"]}
+    others = {r["employer"] for c in cases if c["set"] != "harder" for r in c["roles"]}
+    if harder & others:
+        problems.append(f"employers shared between harder and the other sets: {harder & others}")
 
     for case in cases:
         cid = case["id"]
@@ -156,6 +190,8 @@ def main() -> None:
                     problems.append(f"{cid}: parsed dates {got['start']}..{got['end']} for {want['title']}")
             for problem in answer_gaps(case):
                 problems.append(f"{cid}: {problem}")
+            if case["set"] == "harder":
+                problems += [f"{cid}: {problem}" for problem in calculation_problems(case)]
             for knockout, value in expected_knockouts(case).items():
                 if case["expect"]["knockouts"][knockout] != value:
                     problems.append(

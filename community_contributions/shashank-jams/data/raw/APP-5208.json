@@ -1,0 +1,44 @@
+{
+  "summary": "Software engineer who moved into a full-time AI role after years of backend work. I built and now own an assistant that store managers use every day, and I care about it working on a Monday morning, not just in a demo.",
+  "roles": [
+    {
+      "bullets": [
+        "Built and own a store-operations assistant with LlamaIndex and Elasticsearch, used daily by 2,000 store managers.",
+        "Run a weekly check of its answers against 250 graded questions from the operations team, and fix the worst misses first.",
+        "Deploy the FastAPI service on Kubernetes in AWS with GitHub Actions, reading from the store systems and the HR rota.",
+        "Use Claude Code daily."
+      ]
+    },
+    {
+      "bullets": [
+        "Built TypeScript and Python services for the media asset library used by 60 newsrooms.",
+        "Built a chatbot demo with the OpenAI API at a company hackathon; it won a prize but was never released.",
+        "Cut storage cost by a third by moving cold assets to cheaper tiers."
+      ]
+    },
+    {
+      "bullets": [
+        "Built Python services for the video transcoding pipeline.",
+        "Wrote the team's first integration tests."
+      ]
+    },
+    {
+      "bullets": [
+        "Built a stock and ordering system for a furniture maker."
+      ]
+    },
+    {
+      "bullets": [
+        "Wrote Python test scripts for the warehouse robot controllers."
+      ]
+    },
+    {
+      "bullets": [
+        "Served customers at the counter and balanced the cash drawer each day."
+      ]
+    }
+  ],
+  "projects": [],
+  "certifications": [],
+  "cover_letter": ""
+}
