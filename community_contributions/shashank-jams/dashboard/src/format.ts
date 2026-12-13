@@ -54,9 +54,9 @@ export function safeUrl(url: string) {
 
 export const todoLabels: Record<TodoState, string> = {
   to_do: "To do",
-  in_progress: "In progress",
+  in_progress: statusLabels.in_progress,
   done: "Done",
-  left_for_recruiter: "Left for a recruiter",
+  left_for_recruiter: statusLabels.left_for_recruiter,
 };
 
 // "rubric-3: Knock-outs" becomes "Rubric 3. Knock-outs".

@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--cap must be at least 1")
     if args.ids:
         for application_id in args.ids:
-            print(screen_application(application_id))
+            print(screen_application(application_id, None))
     else:
         print(run_queue(args.cap))
 

@@ -147,7 +147,7 @@ it("says an application is left for a recruiter after two failed attempts", asyn
   );
   render(<ApplicationPage id="APP-5001" />);
   expect(
-    await screen.findByText("Left for a recruiter after two failed attempts"),
+    await screen.findByText("Left for a recruiter after 2 failed attempts"),
   ).toBeDefined();
   expect(screen.getByTestId("last-error").textContent).toBe(
     "The model timed out",

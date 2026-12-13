@@ -53,6 +53,7 @@ export interface Application {
   submitted_on: string;
   status: Status;
   attempts: number;
+  max_attempts: number;
   screening_answers: Answer[];
   resume_text: string;
   cover_letter: string;

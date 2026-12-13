@@ -19,6 +19,7 @@ def test_queue_is_seeded_in_order(client):
 def test_get_application(client):
     body = client.get("/api/applications/APP-5001").json()
     assert body["requisition_id"] == "REQ-7001"
+    assert body["max_attempts"] == db.MAX_ATTEMPTS
     assert body["resume_text"]
     assert body["screen"] is None
     assert body["sign_off"] is None

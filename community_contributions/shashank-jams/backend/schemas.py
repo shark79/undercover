@@ -84,6 +84,7 @@ class Application(BaseModel):
     submitted_on: str
     status: Status
     attempts: int
+    max_attempts: int
     screening_answers: list[Answer]
     resume_text: str
     cover_letter: str
@@ -182,6 +183,8 @@ class Run(BaseModel):
     finished_at: str | None
     todos: list[Todo]
     summary: str | None
+    started: list[str]
+    to_screen: list[str]
 
 
 class StartRun(BaseModel):

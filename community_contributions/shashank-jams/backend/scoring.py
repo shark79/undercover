@@ -22,6 +22,11 @@ def score(ratings: dict[str, int]) -> float:
     return round(sum(WEIGHTS[c] * ratings[c] / 5 for c in WEIGHTS), 1)
 
 
+def ratings_of(ratings: dict[str, dict]) -> dict[str, int]:
+    """Return just the rating for each criterion."""
+    return {c: r["rating"] for c, r in ratings.items()}
+
+
 def k4(answers: list[Answer]) -> Outcome:
     """Work authorization from SQ1 and SQ2: a blank answer is unclear."""
     given = {a.question_id: a.answer.strip().lower() for a in answers}

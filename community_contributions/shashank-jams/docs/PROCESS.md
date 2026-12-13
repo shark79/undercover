@@ -16,6 +16,7 @@ When asked to plan, as in "Please plan the screening pilot", write the plan to `
 
 - Split the work into phases, usually 5 or 6, each building on the last.
 - Give each phase detailed success criteria that you can verify yourself: tests that pass, commands and their output, API calls and their responses, and pages you check in the browser with the Playwright MCP server. Write each one as a checkbox.
+- Say where each business rule is enforced (the backend, per `docs/CODE_STANDARDS.md`), and for each failure the spec says must not spread, which calls are on its path and what happens when each one fails. Give each of those a success criterion with a stub-model test that makes that call fail.
 - Then stop and wait until you are asked to implement the plan.
 
 ## Implementing
@@ -24,10 +25,32 @@ When asked to implement the plan, as in "Please implement the plan for the scree
 
 1. Build it, with tests.
 2. Check every success criterion and fix whatever fails.
-3. Tick off its criteria in `docs/PLAN.md` and update `docs/STATUS.md`.
-4. Commit. The pre-commit hook runs the checks; if it fails, fix the problem and commit again.
+3. Review it: run the code review agent, as below, and fix what it finds.
+4. Tick off its criteria in `docs/PLAN.md` and update `docs/STATUS.md`.
+5. Commit. The pre-commit hook runs the checks; if it fails, fix the problem and commit again.
 
 When the last phase is done, run `npm run check` and report the results.
+
+## Reviewing
+
+Green checks are not a review. The code review agent (`.claude/agents/code-review-agent.md`) reviews every stage of a build: after each phase, after each round of review fixes, and before handing work over. It only reads: it never writes or changes a file. The agent type is registered only when the coding agent starts in this folder; otherwise dispatch an agent type whose tools are read-only (Read, Grep, Glob and Skill, such as `security-auditor`), told to read and follow `.claude/agents/code-review-agent.md`. Write the stage's diff to a file in your scratchpad, and give the agent the stage, the plan or brief it follows and that file's path. It loads `superpowers:requesting-code-review`, reads the changes against `docs/SPEC.md`, `docs/CODE_STANDARDS.md` and the plan, and answers each question with the place in the code:
+
+- Where is each business rule enforced? Anything deterministic checked only in an agent's tool, a prompt or the dashboard moves to the backend.
+- For each failure the spec says must not spread, what happens when each call on its path fails, including the cleanup and reporting after the error? Is there a test that makes each one fail?
+- Is any logic, wording, limit or backend path written twice? Is error text matched as a string anywhere?
+- Do the agent's tools sit in one module, apart from the harness?
+- Are the agent's instructions a goal, inputs and a definition of done, with no backend rule restated?
+- Does anything act on more than it owns, such as recovery that touches work another process started?
+
+Save its summary, word for word, to `docs/reviews/<stage>.md`, such as `docs/reviews/HARNESS_FIX_1.md`. Fix every Critical and Important finding before ticking the phase or handing over, then run the agent again on the fixes. A design the plan prescribed is reviewed too: if the plan was wrong, say so and fix the plan.
+
+### Improving with every review
+
+Every review, the agent's or a person's (such as `docs/HUMAN_REVIEW_HARNESS.md`), also improves the process, so the same class of mistake is caught earlier next time:
+
+1. For each Critical or Important finding, ask which rule or review question should have caught it. The agent reports this under "Process gaps".
+2. If none did, add one: a rule in `docs/CODE_STANDARDS.md`, a question above, a "Check" line in `.claude/agents/code-review-agent.md`, or a step in this file. Write it for the class of mistake, keep it to a line, and merge it with an existing rule rather than piling up near-duplicates.
+3. Commit those changes with the fixes, and say in the hand-over what was added and why.
 
 ## Rules
 

@@ -5,7 +5,7 @@ from itertools import count
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from agent import api, main
+from agent import api, main, tools
 from agent.tests.stubs import (
     FailingModel,
     FlakyModel,
@@ -52,12 +52,16 @@ def screen(application_id, call_id=None):
     )
 
 
+def run_finished(backend):
+    return latest(backend)["finished_at"]
+
+
 def latest(backend):
     return backend.get("/api/runs/latest").json()
 
 
 def test_the_queue_agents_tools_are_exactly_these():
-    names = [t.name for t in main.queue_tools("run", 2, set(), None)]
+    names = [t.name for t in tools.QUEUE_TOOLS]
     assert names == ["list_waiting_applications", "write_todos", "screen_application"]
 
 
@@ -121,7 +125,10 @@ def test_a_to_do_list_longer_than_the_cap_is_refused(backend, make_screen):
     assert latest(backend)["todos"] == []
     assert llm.calls[0][-1].content == "Work the queue. This run's cap is 1."
     refusal = llm.calls[1][-1].content
-    assert refusal == "Refused: the list has more applications than the run's cap of 1"
+    assert refusal.startswith(
+        "Refused (422): The list has more applications than the run's cap of 1\n"
+        "A correct call looks like: write_todos("
+    )
 
 
 def test_a_retry_listed_twice_is_within_the_cap(backend):
@@ -224,17 +231,91 @@ def test_a_missed_application_still_not_screened_is_named_in_the_summary(backend
     assert "APP-5001" in summary.split("\n")[1]
 
 
-def test_an_application_left_in_progress_is_put_back_before_a_run(backend):
+def test_an_application_started_alone_stays_in_progress_through_a_whole_run(
+    backend, make_screen
+):
     backend.post("/api/applications/APP-5003/start", json={"thread_id": "t0"})
-    replies = [AIMessage(content="Done."), AIMessage(content="Done again.")]
-    main.run_queue(1, stub(*replies))
+    replies = [screen("APP-5001"), AIMessage(content="Done.")]
+    main.run_queue(1, stub(*replies), stub(*screen_script(make_screen())))
     body = application(backend, "APP-5003")
-    assert (body["status"], body["attempts"]) == ("waiting", 1)
-    assert steps(backend, "APP-5003")[-1] == {
-        **steps(backend, "APP-5003")[-1],
-        "kind": "error",
-        "detail": "The run stopped before this application was finished",
-    }
+    assert (body["status"], body["attempts"]) == ("in_progress", 0)
+    assert not [s for s in steps(backend, "APP-5003") if s["kind"] == "error"]
+    assert application(backend, "APP-5001")["status"] == "decided"
+
+
+def test_a_run_that_is_unfinished_is_not_started_again(backend):
+    backend.post("/api/runs", json={"cap": 1})
+    with pytest.raises(api.Refused, match="A run is unfinished"):
+        main.run_queue(1, stub())
+
+
+def test_a_wrong_left_for_recruiter_is_refused_by_the_backend_and_told_to_the_model(
+    backend,
+):
+    first = waiting(backend)[0]
+    llm = stub(todos((first, "left_for_recruiter")), AIMessage(content="Done."))
+    main.run_queue(1, llm)
+    told = llm.calls[1][-1].content
+    assert told.startswith(f"Refused (422): {first} has not failed twice")
+    assert latest(backend)["todos"] == []
+
+
+def test_the_same_refusal_twice_does_not_stop_the_queue_agent(backend):
+    first, second = waiting(backend)[:2]
+    plan = [(first, "to_do"), (second, "to_do")]
+    replies = [todos(*plan), todos(*plan), AIMessage(content="Done.")]
+    summary = main.run_queue(1, stub(*replies, AIMessage(content="Done again.")))
+    assert not summary.startswith("The run stopped")
+    assert summary.startswith("Done.") or summary.startswith("Done again.")
+
+
+def test_two_applications_in_one_model_turn_on_a_cap_of_one_start_only_one(
+    backend, make_screen
+):
+    first, second = waiting(backend)[:2]
+    both = AIMessage(
+        content="",
+        tool_calls=[
+            {"name": "screen_application", "args": {"application_id": a}, "id": a}
+            for a in (first, second)
+        ],
+    )
+    llm = stub(both, AIMessage(content="Done."))
+    main.run_queue(1, llm, stub(*screen_script(make_screen())))
+    statuses = {a: application(backend, a)["status"] for a in (first, second)}
+    assert sorted(statuses.values()) == ["decided", "waiting"]
+    loser = next(a for a, status in statuses.items() if status == "waiting")
+    assert steps(backend, loser) == []
+    replies = [m.content for m in llm.calls[1] if m.type == "tool"]
+    refused = [r for r in replies if "could not start" in r]
+    assert len(refused) == 1
+    assert refused[0].startswith(f"{loser}: could not start: ")
+
+
+def test_a_backend_error_recording_one_outcome_is_reported_and_does_not_stop_the_run(
+    backend, make_screen, monkeypatch
+):
+    first, second = waiting(backend)[:2]
+    real = api.get_application
+    seen = []
+
+    def flaky(application_id):
+        seen.append(application_id)
+        if len(seen) == 1:
+            raise RuntimeError("The backend hiccuped")
+        return real(application_id)
+
+    monkeypatch.setattr(api, "get_application", flaky)
+    replies = [screen(first), screen(second), AIMessage(content="All done.")]
+    llm = stub(*replies)
+    screens = [*screen_script(make_screen()), *screen_script(make_screen())]
+    summary = main.run_queue(2, llm, stub(*screens))
+    assert summary == "All done."
+    told = [m.content for m in llm.calls[2] if m.type == "tool"]
+    assert told[0].startswith(f"{first}: the outcome could not be recorded: The back")
+    assert told[1].startswith(f"{second}: approve, 60.0, released.")
+    assert application(backend, first)["status"] == "decided"
+    assert run_finished(backend)
 
 
 def test_a_queue_agent_that_fails_midway_finishes_the_run(backend):
@@ -279,8 +360,7 @@ def test_nothing_waiting_starts_no_run(backend):
 
 
 def test_the_waiting_list_has_the_id_the_date_and_the_attempts(backend):
-    tool = main.queue_tools("run", 1, set(), None)[0]
-    listed = json.loads(tool.invoke({}))
+    listed = json.loads(tools.list_waiting_applications.invoke({}))
     assert listed[0] == {
         "application_id": "APP-5001",
         "submitted_on": application(backend, "APP-5001")["submitted_on"],

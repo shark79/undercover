@@ -26,6 +26,7 @@ from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.language_models import BaseChatModel
 
 from agent import api, models
+from agent.feedback import MALFORMED
 from agent.screener import screen_application
 from backend import db
 from backend.main import app
@@ -50,22 +51,20 @@ def tool_counts(steps: list[dict[str, Any]]) -> dict[str, int]:
     results = [s["detail"] for s in steps if s["kind"] == "tool_result"]
     return {
         "tool_calls": sum(s["kind"] == "tool_call" for s in steps),
-        "tool_errors": sum(r.startswith("Malformed call to") for r in results),
-        "refusals": sum(r.startswith("Refused (") for r in results),
+        "tool_errors": sum(r.startswith(MALFORMED) for r in results),
+        "refusals": sum(r.startswith(f"{api.REFUSAL} (") for r in results),
     }
 
 
-def screen_one(
-    client: TestClient, expected: dict[str, Any], llm: BaseChatModel | None
-) -> dict[str, Any]:
+def screen_one(expected: dict[str, Any], llm: BaseChatModel | None) -> dict[str, Any]:
     """Screen one application with the agent, and score it against the answer key."""
     application_id = expected["application_id"]
     start = time.perf_counter()
     with get_usage_metadata_callback() as usage:
-        screen_application(application_id, llm)
+        screen_application(application_id, None, llm)
     seconds = round(time.perf_counter() - start, 1)
-    screen = client.get(f"/api/applications/{application_id}").json()["screen"]
-    steps = client.get(f"/api/applications/{application_id}/steps").json()
+    screen = api.get_application(application_id)["screen"]
+    steps = api.list_steps(application_id)
     error = ""
     if screen is None:
         errors = [s["detail"] for s in steps if s["kind"] == "error"]
@@ -98,7 +97,7 @@ def benchmark(
     api.backend = lambda: nullcontext(client)  # pyright: ignore[reportAttributeAccessIssue]
     rows = []
     for expected in key:
-        row = screen_one(client, expected, llm)
+        row = screen_one(expected, llm)
         print(
             f"{row['application_id']}  {row['decision']:<9} {row['seconds']:>6}s  "
             f"{row['input_tokens']:>7} in  "

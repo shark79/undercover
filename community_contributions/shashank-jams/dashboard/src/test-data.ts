@@ -62,6 +62,7 @@ export const application = (over: Partial<Application> = {}): Application => ({
   submitted_on: "2026-03-02",
   status: "waiting",
   attempts: 0,
+  max_attempts: 2,
   screening_answers: [{ question_id: "SQ1", answer: "yes" }],
   resume_text: "Senior engineer. Built LLM apps.",
   cover_letter: "I would like to join.",

@@ -3,10 +3,11 @@ import re
 from contextlib import nullcontext
 from itertools import count
 
+import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-from agent import api, models, screener
+from agent import api, models, screener, tools
 from agent.tests.stubs import FailingModel, screen_script, stub, tool_call
 from backend import documents
 from backend.schemas import Screen
@@ -42,7 +43,7 @@ def application(backend):
 
 
 def test_the_screeners_tools_are_exactly_these():
-    names = [t.name for t in screener.tools_for(APP)]
+    names = [t.name for t in tools.SCREENER_TOOLS]
     assert names == [
         "get_screening_input",
         "get_candidate_history",
@@ -57,7 +58,7 @@ def test_the_first_model_call_holds_only_the_instructions_and_one_message(
     backend, make_screen
 ):
     llm = stub(*screen_script(make_screen()))
-    screener.screen_application(APP, llm)
+    screener.screen_application(APP, None, llm)
     first = llm.calls[0]
     assert [type(m) for m in first] == [SystemMessage, HumanMessage]
     assert first[0].content == backend.get("/api/instructions").json()["screen"]
@@ -73,7 +74,7 @@ def test_the_contents_at_the_end_of_the_instructions_match_the_sections(backend)
 
 
 def test_a_full_screen_reads_three_sections_in_one_call(backend, make_screen):
-    screener.screen_application(APP, stub(*screen_script(make_screen())))
+    screener.screen_application(APP, None, stub(*screen_script(make_screen())))
     body = application(backend)
     assert body["status"] == "decided"
     assert body["released_at"]
@@ -93,7 +94,7 @@ def test_an_unknown_section_comes_back_as_a_refusal_and_reads_nothing(
         tool_call("read_sections", {"ids": ["rubric-3", "rubric-99"]}),
         AIMessage(content="Done."),
     ]
-    screener.screen_application(APP, stub(*replies))
+    screener.screen_application(APP, None, stub(*replies))
     assert results(backend)[0].startswith("Refused (404)")
     assert not [s for s in steps(backend) if s["kind"] == "read"]
 
@@ -102,14 +103,14 @@ def test_the_report_comes_from_the_stored_screen_not_the_models_text(
     backend, make_screen
 ):
     replies = screen_script(make_screen(), rationale="I rejected this one.")
-    report = screener.screen_application(APP, stub(*replies))
+    report = screener.screen_application(APP, None, stub(*replies))
     assert report == (
         "APP-5001: approve, 60.0, released. The candidate meets the bar on C1 and C3."
     )
 
 
 def test_submit_and_release_reply_with_one_short_line(backend, make_screen):
-    screener.screen_application(APP, stub(*screen_script(make_screen())))
+    screener.screen_application(APP, None, stub(*screen_script(make_screen())))
     found = results(backend)
     assert found[4] == "Accepted: approve, score 60.0, ready to release"
     assert found[5] == "Released"
@@ -117,7 +118,7 @@ def test_submit_and_release_reply_with_one_short_line(backend, make_screen):
 
 def test_a_rejection_reports_waiting_for_sign_off(backend, make_screen):
     replies = screen_script(make_screen("reject"))
-    report = screener.screen_application(APP, stub(*replies))
+    report = screener.screen_application(APP, None, stub(*replies))
     assert report.startswith("APP-5001: reject, 60.0, waiting for sign-off.")
     assert results(backend)[4] == "Accepted: reject, score 60.0, waiting for sign-off"
     assert results(backend)[5].startswith("Refused (409)")
@@ -125,14 +126,14 @@ def test_a_rejection_reports_waiting_for_sign_off(backend, make_screen):
 
 def test_a_hold_reports_a_hold_for_a_recruiter(backend, make_screen):
     report = screener.screen_application(
-        APP, stub(*screen_script(make_screen("hold"), release=False))
+        APP, None, stub(*screen_script(make_screen("hold"), release=False))
     )
     assert report.startswith("APP-5001: hold, 60.0, a hold for a recruiter.")
 
 
 def test_an_approve_that_was_never_released_says_so(backend, make_screen):
     replies = screen_script(make_screen(), release=False)
-    report = screener.screen_application(APP, stub(*replies))
+    report = screener.screen_application(APP, None, stub(*replies))
     assert report.startswith("APP-5001: approve, 60.0, not released.")
 
 
@@ -145,7 +146,7 @@ def own_and_forced(make_screen):
 def test_a_forcing_server_replaces_the_models_screen(backend, forcing, make_screen):
     own, forced = own_and_forced(make_screen)
     llm = stub(*screen_script(own, release=False), forced=[forced])
-    screener.screen_application(APP, llm)
+    screener.screen_application(APP, None, llm)
     assert application(backend)["screen"]["score"] == 60.0
     calls = [s["detail"] for s in steps(backend) if s["kind"] == "tool_call"]
     assert any(c.startswith("submit_screen (forced) {") for c in calls)
@@ -158,7 +159,7 @@ def test_a_forcing_server_replaces_the_models_screen(backend, forcing, make_scre
 def test_a_server_that_cannot_force_uses_the_models_own_screen(backend, make_screen):
     own, forced = own_and_forced(make_screen)
     llm = stub(*screen_script(own, release=False), forced=[forced])
-    screener.screen_application(APP, llm)
+    screener.screen_application(APP, None, llm)
     assert application(backend)["screen"]["score"] == 20.0
     calls = [s["detail"] for s in steps(backend) if s["kind"] == "tool_call"]
     assert any(c.startswith("submit_screen (checked) {") for c in calls)
@@ -171,7 +172,7 @@ def test_a_server_that_rejects_the_schema_falls_back_to_the_models_screen(
     own, _ = own_and_forced(make_screen)
     forced = [RuntimeError("response_format is not supported")]
     llm = stub(*screen_script(own, release=False), forced=forced)
-    report = screener.screen_application(APP, llm)
+    report = screener.screen_application(APP, None, llm)
     assert report.startswith("APP-5001: reject, 20.0, waiting for sign-off")
     assert application(backend)["attempts"] == 0
     calls = [s["detail"] for s in steps(backend) if s["kind"] == "tool_call"]
@@ -188,7 +189,7 @@ def test_a_malformed_call_gets_the_error_and_an_example_without_the_arguments(
         tool_call("calculate_score", {"ratings": good}, "2"),
         AIMessage(content="Done."),
     ]
-    screener.screen_application(APP, stub(*replies))
+    screener.screen_application(APP, None, stub(*replies))
     first, second = results(backend)[:2]
     assert first.startswith("Malformed call to calculate_score: ")
     assert "ratings.C1.rating: " in first
@@ -206,7 +207,7 @@ def test_a_refused_screen_gets_the_backends_message_and_an_example(
         tool_call("submit_screen", make_screen("reject"), "2"),
         AIMessage(content="Rejected."),
     ]
-    screener.screen_application(APP, stub(*replies))
+    screener.screen_application(APP, None, stub(*replies))
     first = results(backend)[0]
     assert first.startswith("Refused (422): ")
     assert "A correct call looks like: " in first
@@ -216,7 +217,7 @@ def test_a_refused_screen_gets_the_backends_message_and_an_example(
 def test_the_same_refusal_twice_ends_the_attempt(backend, make_screen):
     refused = tool_call("submit_screen", make_screen("reject", k4="fail"))
     replies = [refused, tool_call("submit_screen", refused.tool_calls[0]["args"], "2")]
-    report = screener.screen_application(APP, stub(*replies))
+    report = screener.screen_application(APP, None, stub(*replies))
     body = application(backend)
     assert (body["status"], body["attempts"]) == ("waiting", 1)
     assert "twice in a row" in steps(backend)[-1]["detail"]
@@ -229,7 +230,7 @@ def test_a_screener_that_never_submits_hits_the_step_limit(backend):
     forever = (tool_call("get_screening_input", call_id=str(i)) for i in count())
     llm = stub()
     llm.messages = forever
-    screener.screen_application("APP-5002", llm)
+    screener.screen_application("APP-5002", None, llm)
     body = backend.get("/api/applications/APP-5002").json()
     assert (body["status"], body["attempts"]) == ("waiting", 1)
     last = backend.get("/api/applications/APP-5002/steps").json()[-1]
@@ -238,18 +239,16 @@ def test_a_screener_that_never_submits_hits_the_step_limit(backend):
 
 
 def test_a_model_that_raises_is_caught_and_the_application_goes_back(backend):
-    report = screener.screen_application(APP, FailingModel(messages=iter([])))
+    report = screener.screen_application(APP, None, FailingModel(messages=iter([])))
     assert application(backend)["status"] == "waiting"
     assert steps(backend)[-1]["detail"] == "The run failed: The model timed out"
     assert report == (
         "APP-5001: back in the queue (attempt 1 of 2): "
         "The run failed: The model timed out"
     )
-    again = screener.screen_application(APP, FailingModel(messages=iter([])))
+    again = screener.screen_application(APP, None, FailingModel(messages=iter([])))
     assert application(backend)["status"] == "left_for_recruiter"
-    assert again.startswith(
-        "APP-5001: left for a recruiter after two failed attempts: "
-    )
+    assert again.startswith("APP-5001: left for a recruiter after 2 failed attempts: ")
 
 
 def test_a_failure_after_the_screen_was_accepted_leaves_the_screen(
@@ -260,7 +259,7 @@ def test_a_failure_after_the_screen_was_accepted_leaves_the_screen(
         raise RuntimeError("The model timed out")
 
     report = screener.screen_application(
-        APP, stub(*[]).model_copy(update={"messages": script()})
+        APP, None, stub(*[]).model_copy(update={"messages": script()})
     )
     body = application(backend)
     assert (body["status"], body["attempts"]) == ("decided", 0)
@@ -271,12 +270,115 @@ def test_a_failure_after_the_screen_was_accepted_leaves_the_screen(
 def test_a_refused_start_records_nothing_and_says_why(backend):
     backend.post(f"{BASE}/start", json={"thread_id": "t0"})
     before = steps(backend)
-    report = screener.screen_application(APP, stub())
+    report = screener.screen_application(APP, None, stub())
     assert report.startswith("APP-5001: could not start: ")
     assert steps(backend) == before
 
 
 def test_an_unknown_tool_is_fed_back_too(backend):
     replies = [tool_call("get_rubric"), AIMessage(content="Done.")]
-    screener.screen_application(APP, stub(*replies))
+    screener.screen_application(APP, None, stub(*replies))
     assert results(backend)[0].startswith("Malformed call to get_rubric: ")
+
+
+def test_a_models_list_that_cannot_be_fetched_gives_a_checked_screen(
+    backend, make_screen, monkeypatch
+):
+    def down():
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(models, "openrouter_models", down)
+    llm = stub(*screen_script(make_screen()), forced=[])
+    report = screener.screen_application(APP, None, llm)
+    assert report.startswith("APP-5001: approve, 60.0, released.")
+    assert application(backend)["attempts"] == 0
+    calls = [s["detail"] for s in steps(backend) if s["kind"] == "tool_call"]
+    assert any(c.startswith("submit_screen (checked) {") for c in calls)
+
+
+def test_a_backend_error_failing_the_application_returns_a_line(backend, monkeypatch):
+    def down(application_id, error):
+        raise RuntimeError("The backend went away")
+
+    monkeypatch.setattr(api, "fail_screening", down)
+    report = screener.screen_application(APP, None, FailingModel(messages=iter([])))
+    assert (
+        report == "APP-5001: the outcome could not be recorded: The backend went away"
+    )
+    assert application(backend)["status"] == "in_progress"
+
+
+def test_a_backend_error_reading_the_record_returns_a_line(backend, monkeypatch):
+    def down(application_id):
+        raise api.Refused(500, "Internal Server Error")
+
+    monkeypatch.setattr(api, "get_application", down)
+    report = screener.screen_application(APP, None, FailingModel(messages=iter([])))
+    assert report == (
+        "APP-5001: the outcome could not be recorded: "
+        "Refused (500): Internal Server Error"
+    )
+
+
+def test_a_backend_error_recording_the_repeated_failure_returns_a_line(
+    backend, make_screen, monkeypatch
+):
+    real = api.record_step
+    seen = []
+
+    def down(application_id, step):
+        seen.append(step["detail"])
+        if step["detail"].startswith("Refused (422)") and len(seen) > 3:
+            raise RuntimeError("The backend went away")
+        return real(application_id, step)
+
+    refused = tool_call("submit_screen", make_screen("reject", k4="fail"))
+    replies = [refused, tool_call("submit_screen", refused.tool_calls[0]["args"], "2")]
+    monkeypatch.setattr(api, "record_step", down)
+    report = screener.screen_application(APP, None, stub(*replies))
+    assert (
+        report == "APP-5001: the outcome could not be recorded: The backend went away"
+    )
+
+
+def test_a_backend_error_recording_a_step_fails_the_attempt_not_the_run(
+    backend, monkeypatch
+):
+    def down(application_id, step):
+        raise RuntimeError("The backend went away")
+
+    monkeypatch.setattr(api, "record_step", down)
+    report = screener.screen_application(APP, None, stub(AIMessage(content="Done.")))
+    assert report == (
+        "APP-5001: back in the queue (attempt 1 of 2): "
+        "The run failed: The backend went away"
+    )
+
+
+def test_a_backend_that_cannot_be_reached_at_the_start_returns_a_line(
+    backend, monkeypatch
+):
+    def down(application_id, thread_id):
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(api, "start_screening", down)
+    report = screener.screen_application(APP, None, stub())
+    assert report == "APP-5001: could not start: no route"
+
+
+def test_a_run_start_that_is_refused_says_why(backend):
+    report = screener.screen_application(APP, "no-such-run", stub())
+    assert report == "APP-5001: could not start: No run no-such-run"
+
+
+def test_a_refused_tool_call_reaches_the_model_as_text_not_an_exception(
+    backend, make_screen
+):
+    llm = stub(
+        tool_call("submit_screen", make_screen("reject", k4="fail")),
+        AIMessage(content="Done."),
+    )
+    screener.screen_application(APP, None, llm)
+    told = llm.calls[1][-1].content
+    assert told.startswith("Refused (422): ")
+    assert told.endswith(tools.TOOL_EXAMPLES["submit_screen"])

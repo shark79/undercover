@@ -8,9 +8,9 @@ export function AttemptPanel({
   const lastError = steps.findLast((s) => s.kind === "error");
   let message = "Not screened yet";
   if (application.attempts > 0 && application.status === "waiting")
-    message = `Back in the queue (attempt ${application.attempts.toString()} of 2)`;
+    message = `Back in the queue (attempt ${application.attempts.toString()} of ${application.max_attempts.toString()})`;
   if (application.status === "left_for_recruiter")
-    message = "Left for a recruiter after two failed attempts";
+    message = `Left for a recruiter after ${application.max_attempts.toString()} failed attempts`;
   return (
     <section className="panel">
       <h2>Screen</h2>

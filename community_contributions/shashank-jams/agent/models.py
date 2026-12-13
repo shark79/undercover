@@ -16,20 +16,24 @@ MODEL_TIMEOUT_SECONDS = 120
 MODEL_RETRIES = 5
 
 
+def model_name() -> str:
+    """Return the model in MODEL_NAME, or the default."""
+    return os.getenv("MODEL_NAME") or DEFAULT_MODEL
+
+
 def model() -> ChatOpenAI:
     """Return the model in MODEL_NAME, or DeepSeek V4.1 Flash.
 
     MODEL_BASE_URL points at any OpenAI-compatible server, such as Ollama or vLLM.
     """
-    name = os.getenv("MODEL_NAME")
     base_url = os.getenv("MODEL_BASE_URL")
     # The OpenRouter key only ever goes to OpenRouter.
     key = (os.getenv("MODEL_API_KEY") or "none") if base_url else None
     return ChatOpenAI(
-        model=name or DEFAULT_MODEL,
+        model=model_name(),
         base_url=base_url or OPENROUTER_BASE_URL,
         api_key=SecretStr(key or os.environ["OPENROUTER_API_KEY"]),
-        reasoning_effort=None if name else "low",
+        reasoning_effort=None if os.getenv("MODEL_NAME") else "low",
         timeout=MODEL_TIMEOUT_SECONDS,
         max_retries=MODEL_RETRIES,
     )
@@ -47,5 +51,8 @@ def forces_schema() -> bool:
     """Say whether the model's server can force a reply to match a JSON schema."""
     if os.getenv("MODEL_BASE_URL"):
         return True
-    listed = openrouter_models().get(os.getenv("MODEL_NAME") or DEFAULT_MODEL, [])
+    try:
+        listed = openrouter_models().get(model_name(), [])
+    except httpx.HTTPError:
+        return False
     return "structured_outputs" in listed

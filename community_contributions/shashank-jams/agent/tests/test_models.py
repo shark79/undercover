@@ -81,3 +81,17 @@ def test_the_models_list_is_fetched_once_without_a_key(monkeypatch):
     assert seen[0][0] == "https://openrouter.ai/api/v1/models"
     assert "headers" not in seen[0][1]
     real_listing.cache_clear()
+
+
+def test_a_models_list_that_cannot_be_fetched_does_not_force_the_schema(monkeypatch):
+    def down():
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(models, "openrouter_models", down)
+    assert models.forces_schema() is False
+
+
+def test_model_name_is_the_one_default(monkeypatch):
+    assert models.model_name() == models.DEFAULT_MODEL
+    monkeypatch.setenv("MODEL_NAME", "other/model")
+    assert models.model_name() == "other/model"

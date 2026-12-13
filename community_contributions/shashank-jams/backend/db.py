@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS applications (
     status TEXT NOT NULL,
     record TEXT NOT NULL,
     released_at TEXT,
-    attempts INTEGER NOT NULL DEFAULT 0
+    attempts INTEGER NOT NULL DEFAULT 0,
+    run_id TEXT
 );
 CREATE TABLE IF NOT EXISTS screens (
     application_id TEXT PRIMARY KEY,
@@ -49,7 +50,8 @@ CREATE TABLE IF NOT EXISTS runs (
     started_at TEXT NOT NULL,
     finished_at TEXT,
     todos TEXT NOT NULL DEFAULT '[]',
-    summary TEXT
+    summary TEXT,
+    started TEXT NOT NULL DEFAULT '[]'
 );
 """
 
@@ -84,11 +86,16 @@ def requisitions() -> dict[str, Any]:
 
 @contextmanager
 def connection() -> Iterator[sqlite3.Connection]:
-    """Open the database, commit on success and close it."""
+    """Open the database in one transaction holding the write lock, commit on success.
+
+    Taking the lock first means every check-then-write is atomic, whichever
+    endpoint writes the rows.
+    """
     conn = sqlite3.connect(os.getenv("RESUMESCREENER_DB") or DEFAULT_DB)
     conn.row_factory = sqlite3.Row
     try:
         with conn:
+            conn.execute("BEGIN IMMEDIATE")
             yield conn
     finally:
         conn.close()

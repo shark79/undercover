@@ -12,7 +12,7 @@ def seen(monkeypatch):
     monkeypatch.setattr(
         cli,
         "screen_application",
-        lambda i: calls.append(("screen", i)) or f"{i}: report",
+        lambda i, run: calls.append(("screen", i, run)) or f"{i}: report",
     )
     return calls
 
@@ -30,7 +30,7 @@ def test_cap_sets_the_cap(seen):
 
 def test_application_ids_run_the_screener_alone_with_no_run(seen, capsys):
     cli.main(["APP-5001", "APP-5002"])
-    assert seen == [("screen", "APP-5001"), ("screen", "APP-5002")]
+    assert seen == [("screen", "APP-5001", None), ("screen", "APP-5002", None)]
     assert capsys.readouterr().out == "APP-5001: report\nAPP-5002: report\n"
 
 

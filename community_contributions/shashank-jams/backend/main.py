@@ -35,6 +35,7 @@ from backend.schemas import (
     UpdateTodos,
 )
 
+RUN_UNFINISHED = "The run stopped before this application was finished"
 INSTRUCTIONS = Path(__file__).resolve().parent / "instructions"
 
 
@@ -131,6 +132,7 @@ def application(conn: sqlite3.Connection, application_id: str) -> Application:
         submitted_on=row["submitted_on"],
         status=row["status"],
         attempts=row["attempts"],
+        max_attempts=db.MAX_ATTEMPTS,
         screening_answers=record["screening_answers"],
         resume_text=record["resume"]["text"],
         cover_letter=record["cover_letter"],
@@ -216,16 +218,63 @@ def get_screening_input(application_id: str) -> ScreeningInput:
     )
 
 
+def in_progress_in(conn: sqlite3.Connection, run_id: str) -> list[str]:
+    """Return the run's applications that are in progress."""
+    rows = conn.execute(
+        "SELECT application_id FROM applications"
+        " WHERE run_id = ? AND status = 'in_progress'",
+        (run_id,),
+    ).fetchall()
+    return [r["application_id"] for r in rows]
+
+
+def begin(
+    conn: sqlite3.Connection, application_id: str, thread_id: str, run_id: str | None
+) -> Application:
+    """Move a waiting application to in progress, for a run or alone."""
+    require_status(row_for(conn, application_id), "waiting")
+    conn.execute(
+        "UPDATE applications SET status = 'in_progress', run_id = ?"
+        " WHERE application_id = ?",
+        (run_id, application_id),
+    )
+    db.add_step(conn, application_id, "start", f"Started screening, thread {thread_id}")
+    return application(conn, application_id)
+
+
 @app.post("/api/applications/{application_id}/start", operation_id="start_screening")
 def start_screening(application_id: str, body: StartScreening) -> Application:
-    """Move a waiting application to in progress."""
+    """Move a waiting application to in progress, outside any run."""
     with db.connection() as conn:
-        require_status(row_for(conn, application_id), "waiting")
-        set_status(conn, application_id, "in_progress")
-        db.add_step(
-            conn, application_id, "start", f"Started screening, thread {body.thread_id}"
-        )
-        return application(conn, application_id)
+        return begin(conn, application_id, body.thread_id, None)
+
+
+@app.post(
+    "/api/runs/{run_id}/applications/{application_id}/start",
+    operation_id="start_run_screening",
+)
+def start_run_screening(
+    run_id: str, application_id: str, body: StartScreening
+) -> Application:
+    """Move a waiting application to in progress in a run, one at a time."""
+    with db.connection() as conn:
+        unfinished_run(conn, run_id)
+        run = run_for(conn, run_id)
+        started = json.loads(run["started"])
+        busy = in_progress_in(conn, run_id)
+        if busy:
+            raise HTTPException(
+                409, f"{busy[0]} is being screened; screen one application at a time"
+            )
+        if application_id not in started and len(started) >= run["cap"]:
+            raise HTTPException(409, f"This run is capped at {run['cap']} applications")
+        result = begin(conn, application_id, body.thread_id, run_id)
+        if application_id not in started:
+            conn.execute(
+                "UPDATE runs SET started = ? WHERE run_id = ?",
+                (json.dumps([*started, application_id]), run_id),
+            )
+        return result
 
 
 @app.post("/api/applications/{application_id}/fail", operation_id="fail_screening")
@@ -264,9 +313,7 @@ def list_steps(application_id: str) -> list[Step]:
 @app.post("/api/score", operation_id="calculate_score")
 def calculate_score(body: Ratings) -> ScoreResult:
     """Work out the score from the eight ratings, as the rubric does."""
-    return ScoreResult(
-        score=scoring.score({c: r["rating"] for c, r in body.model_dump().items()})
-    )
+    return ScoreResult(score=scoring.score(scoring.ratings_of(body.model_dump())))
 
 
 @app.post("/api/applications/{application_id}/screen", operation_id="submit_screen")
@@ -276,8 +323,7 @@ def submit_screen(application_id: str, body: Screen) -> Application:
         row = row_for(conn, application_id)
         require_status(row, "in_progress")
         answers = json.loads(row["record"])["screening_answers"]
-        ratings = {c: r["rating"] for c, r in body.ratings.model_dump().items()}
-        score = scoring.score(ratings)
+        score = scoring.score(scoring.ratings_of(body.ratings.model_dump()))
         reason = refusal(body, [Answer(**a) for a in answers], score)
         if reason:
             raise HTTPException(422, reason)
@@ -372,7 +418,21 @@ def unfinished_run(conn: sqlite3.Connection, run_id: str) -> None:
 def run_out(conn: sqlite3.Connection, run_id: str) -> Run:
     """Return a run as the API shows it."""
     row = dict(run_for(conn, run_id))
-    return Run(**{**row, "todos": json.loads(row["todos"])})
+    started = json.loads(row["started"])
+    waiting = [
+        r["application_id"]
+        for r in conn.execute(
+            "SELECT application_id FROM applications WHERE status = 'waiting'"
+            " ORDER BY submitted_on, application_id"
+        )
+    ]
+    room = row["cap"] - len(started)
+    to_screen = [a for a in waiting if a in started]
+    to_screen += [a for a in waiting if a not in started][: max(room, 0)]
+    return Run(
+        **{**row, "todos": json.loads(row["todos"]), "started": started},
+        to_screen=to_screen,
+    )
 
 
 @app.post("/api/runs", operation_id="start_run")
@@ -394,6 +454,27 @@ def update_todos(run_id: str, body: UpdateTodos) -> Run:
     """Replace the run's to-do list."""
     with db.connection() as conn:
         unfinished_run(conn, run_id)
+        cap = run_for(conn, run_id)["cap"]
+        ids = {t.application_id for t in body.todos}
+        if len(ids) > cap:
+            raise HTTPException(
+                422, f"The list has more applications than the run's cap of {cap}"
+            )
+        for todo in body.todos:
+            row = conn.execute(
+                "SELECT status FROM applications WHERE application_id = ?",
+                (todo.application_id,),
+            ).fetchone()
+            if row is None:
+                raise HTTPException(422, f"No application {todo.application_id}")
+            if todo.state == "left_for_recruiter" and (
+                row["status"] != "left_for_recruiter"
+            ):
+                raise HTTPException(
+                    422,
+                    f"{todo.application_id} has not failed twice,"
+                    " so is not left for a recruiter",
+                )
         conn.execute(
             "UPDATE runs SET todos = ? WHERE run_id = ?",
             (json.dumps([t.model_dump() for t in body.todos]), run_id),
@@ -406,6 +487,8 @@ def finish_run(run_id: str, body: FinishRun) -> Run:
     """Finish the run with a summary."""
     with db.connection() as conn:
         unfinished_run(conn, run_id)
+        for application_id in in_progress_in(conn, run_id):
+            db.fail_attempt(conn, application_id, RUN_UNFINISHED)
         conn.execute(
             "UPDATE runs SET finished_at = ?, summary = ? WHERE run_id = ?",
             (db.now(), body.summary, run_id),
@@ -421,3 +504,10 @@ def get_latest_run() -> Run | None:
             "SELECT run_id FROM runs ORDER BY started_at DESC, rowid DESC LIMIT 1"
         ).fetchone()
         return run_out(conn, row["run_id"]) if row else None
+
+
+@app.get("/api/runs/{run_id}", operation_id="get_run")
+def get_run(run_id: str) -> Run:
+    """Return one run, with the applications it should still screen."""
+    with db.connection() as conn:
+        return run_out(conn, run_id)

@@ -16,7 +16,7 @@ ASK = (
 )
 
 
-def forced_screen() -> AgentMiddleware:
+def forced_screen() -> AgentMiddleware[Any, Any, Any]:
     """Return a middleware that has the server force each submit_screen call's screen.
 
     The reply's `additional_kwargs["submit_screen"]` says whether the screen was

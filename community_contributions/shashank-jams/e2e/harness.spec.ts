@@ -67,7 +67,7 @@ test("an application that fails twice goes back to the queue, then to a recruite
   await post(request, `/applications/${id}/start`, { thread_id: "e2e-2" });
   await post(request, `/applications/${id}/fail`, { error: "Second failure" });
   await expect(
-    page.getByText("Left for a recruiter after two failed attempts"),
+    page.getByText("Left for a recruiter after 2 failed attempts"),
   ).toBeVisible();
   await expect(page.getByTestId("last-error")).toHaveText("Second failure");
   await expect(page.locator("li.step.error")).toHaveCount(2);

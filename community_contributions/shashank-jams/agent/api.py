@@ -5,6 +5,16 @@ from typing import Any
 import httpx
 
 BACKEND_URL = "http://localhost:8100"
+REFUSAL = "Refused"
+
+
+class Refused(Exception):
+    """The backend turned a request down."""
+
+    def __init__(self, status: int, detail: Any) -> None:
+        super().__init__(f"{REFUSAL} ({status}): {detail}")
+        self.status = status
+        self.detail = detail
 
 
 def backend() -> httpx.Client:
@@ -12,10 +22,114 @@ def backend() -> httpx.Client:
     return httpx.Client(base_url=BACKEND_URL, timeout=30)
 
 
-def call(method: str, path: str, body: Any = None) -> str:
-    """Call the backend and return its reply as text, refusals included."""
+def call(method: str, path: str, body: Any = None) -> Any:
+    """Call the backend and return its parsed reply, or raise Refused."""
     with backend() as client:
         response = client.request(method, path, json=body)
     if response.is_success:
-        return response.text
-    return f"Refused ({response.status_code}): {response.json()['detail']}"
+        return response.json()
+    try:
+        detail = response.json()["detail"]
+    except (ValueError, KeyError, TypeError):
+        detail = response.text
+    raise Refused(response.status_code, detail)
+
+
+def list_applications() -> list[dict[str, Any]]:
+    """Return the queue, in order."""
+    return call("GET", "/api/applications")
+
+
+def waiting_applications() -> list[dict[str, Any]]:
+    """Return the waiting applications, oldest first."""
+    return [a for a in list_applications() if a["status"] == "waiting"]
+
+
+def get_application(application_id: str) -> dict[str, Any]:
+    """Return one application."""
+    return call("GET", f"/api/applications/{application_id}")
+
+
+def get_screening_input(application_id: str) -> dict[str, Any]:
+    """Return what the screener reads of an application."""
+    return call("GET", f"/api/applications/{application_id}/screening-input")
+
+
+def get_candidate_history(application_id: str) -> list[dict[str, Any]]:
+    """Return the candidate's earlier applications."""
+    return call("GET", f"/api/applications/{application_id}/history")
+
+
+def list_steps(application_id: str) -> list[dict[str, Any]]:
+    """Return the steps recorded on an application."""
+    return call("GET", f"/api/applications/{application_id}/steps")
+
+
+def record_step(application_id: str, step: dict[str, str]) -> dict[str, Any]:
+    """Record one step on an application."""
+    return call("POST", f"/api/applications/{application_id}/steps", step)
+
+
+def start_screening(application_id: str, thread_id: str) -> dict[str, Any]:
+    """Start screening an application outside any run."""
+    body = {"thread_id": thread_id}
+    return call("POST", f"/api/applications/{application_id}/start", body)
+
+
+def start_run_screening(
+    run_id: str, application_id: str, thread_id: str
+) -> dict[str, Any]:
+    """Start screening an application in a run."""
+    path = f"/api/runs/{run_id}/applications/{application_id}/start"
+    return call("POST", path, {"thread_id": thread_id})
+
+
+def fail_screening(application_id: str, error: str) -> dict[str, Any]:
+    """Record a failed screen of an application."""
+    body = {"error": error}
+    return call("POST", f"/api/applications/{application_id}/fail", body)
+
+
+def submit_screen(application_id: str, screen: dict[str, Any]) -> dict[str, Any]:
+    """Submit a screen for an application."""
+    return call("POST", f"/api/applications/{application_id}/screen", screen)
+
+
+def release_decision(application_id: str) -> dict[str, Any]:
+    """Release an application's decision to the candidate."""
+    return call("POST", f"/api/applications/{application_id}/release")
+
+
+def calculate_score(ratings: dict[str, Any]) -> dict[str, Any]:
+    """Work out the score from eight ratings."""
+    return call("POST", "/api/score", ratings)
+
+
+def read_section(section_id: str) -> dict[str, Any]:
+    """Return one section of the rubric or the job description."""
+    return call("GET", f"/api/sections/{section_id}")
+
+
+def get_instructions() -> dict[str, str]:
+    """Return the instructions of both agents."""
+    return call("GET", "/api/instructions")
+
+
+def start_run(cap: int) -> dict[str, Any]:
+    """Start a run with a cap."""
+    return call("POST", "/api/runs", {"cap": cap})
+
+
+def get_run(run_id: str) -> dict[str, Any]:
+    """Return one run."""
+    return call("GET", f"/api/runs/{run_id}")
+
+
+def update_todos(run_id: str, todos: list[dict[str, str]]) -> dict[str, Any]:
+    """Replace a run's to-do list."""
+    return call("PUT", f"/api/runs/{run_id}/todos", {"todos": todos})
+
+
+def finish_run(run_id: str, summary: str) -> dict[str, Any]:
+    """Finish a run with its summary."""
+    return call("POST", f"/api/runs/{run_id}/finish", {"summary": summary})
