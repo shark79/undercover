@@ -11,7 +11,8 @@ from pydantic import SecretStr
 load_dotenv(override=True)
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
+DEFAULT_MODEL = "openai/gpt-6-luna"
+DEFAULT_EFFORT = "medium"
 MODEL_TIMEOUT_SECONDS = 120
 MODEL_RETRIES = 5
 
@@ -22,7 +23,7 @@ def model_name() -> str:
 
 
 def model() -> ChatOpenAI:
-    """Return the model in MODEL_NAME, or DeepSeek V4.1 Flash.
+    """Return the model in MODEL_NAME, or GPT-6 Luna at medium reasoning effort.
 
     MODEL_BASE_URL points at any OpenAI-compatible server, such as Ollama or vLLM.
     """
@@ -33,7 +34,7 @@ def model() -> ChatOpenAI:
         model=model_name(),
         base_url=base_url or OPENROUTER_BASE_URL,
         api_key=SecretStr(key or os.environ["OPENROUTER_API_KEY"]),
-        reasoning_effort=None if os.getenv("MODEL_NAME") else "low",
+        reasoning_effort=None if os.getenv("MODEL_NAME") else DEFAULT_EFFORT,
         timeout=MODEL_TIMEOUT_SECONDS,
         max_retries=MODEL_RETRIES,
     )

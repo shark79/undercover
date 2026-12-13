@@ -1,6 +1,6 @@
 # FDE Resume Screening Rubric, Company XYZ
 
-Version 2026.3, by Shashank. Internal: for recruiters and any system screening on their behalf.
+Version 2026.4, by Shashank. Internal: for recruiters and any system screening on their behalf.
 
 ## 1. Purpose
 
@@ -26,7 +26,7 @@ Screening rules for the Forward Deployed AI Engineer role in `job_description.md
 | K3 | A programming language | R4 | Python, Java, C#, Go, TypeScript or similar, used in a work role, not only listed |
 | K4 | Work authorization | requisition | SQ1 is yes (authorized) and SQ2 is no (no sponsorship) |
 
-Counting months: use each role's month and year, and count overlaps once. Internships and part-time roles count half; contract, freelance and founder roles count in full; coursework, bootcamps and personal projects count for nothing. No degree is required: K1 is R1's "equivalent practical experience". A knock-out that missing dates leave unjudgeable is a hold reason, not a reject.
+Counting months: use each role's month and year, and count overlaps once. A role counts every month from its start month to its end month, both included; "present" counts to the application date. Internships and part-time roles count half; contract, freelance and founder roles count in full; coursework, bootcamps and personal projects count for nothing. No degree is required: K1 is R1's "equivalent practical experience". A knock-out that missing dates leave unjudgeable is a hold reason, not a reject.
 
 ## 4. Criteria and the score
 

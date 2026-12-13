@@ -18,10 +18,10 @@ def environment(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
-def test_the_default_model_is_flash_at_low_effort():
+def test_the_default_model_is_luna_at_medium_effort():
     llm = models.model()
-    assert llm.model_name == "deepseek/deepseek-v4.1-flash"
-    assert llm.reasoning_effort == "low"
+    assert llm.model_name == "openai/gpt-6-luna"
+    assert llm.reasoning_effort == "medium"
     assert llm.request_timeout == 120
     assert llm.max_retries == 5
     assert llm.openai_api_base == "https://openrouter.ai/api/v1"

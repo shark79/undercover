@@ -58,6 +58,7 @@ Every review, the agent's or a person's (such as `docs/HUMAN_REVIEW_HARNESS.md`)
 - Outside a plan, commit each change once you have checked it.
 - Run `npm run check` before you hand work over.
 - Never use `git commit --no-verify`.
+- Before a paid eval run, do one small run of the whole path (every experiment and every run, back to back, on the tiny set) and confirm no item failed or ended without a result.
 - Never lower a threshold, turn off a rule or exclude a file to get a green run. If a rule looks wrong, stop and ask.
 - Keep `docs/STATUS.md` up to date.
 - Never push.

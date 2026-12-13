@@ -6,7 +6,7 @@
   - The screener (`agent/screener.py`, `screen_application(id, run_id, llm)`) is a fresh agent per application, with a step limit of 60. `uv run -m agent APP-5001` runs it alone, with no run.
   - LangChain middleware: `agent/feedback.py` (`wrap_tool_call`) sends back a failed call's exact error and a correct example, and ends the attempt on the same failure twice; `agent/forced.py` (`wrap_model_call`) produces the screen with the server forcing its schema (`with_structured_output`, `json_schema`, strict).
   - How the screen is forced on each server: OpenRouter models that list `structured_outputs` and any `MODEL_BASE_URL` server (Ollama, vLLM) are forced; otherwise, or if the server rejects it, the model's own `submit_screen` arguments are checked against the same schema.
-  - The model is `deepseek/deepseek-v4.1-flash` on OpenRouter with low reasoning effort by default, or `MODEL_NAME` if set; `MODEL_BASE_URL` (and `MODEL_API_KEY`) point it at another OpenAI-compatible server. Every model call has a 120-second read timeout and up to 5 retries.
+  - The model is `openai/gpt-6-luna` on OpenRouter with medium reasoning effort by default, or `MODEL_NAME` if set; `MODEL_BASE_URL` (and `MODEL_API_KEY`) point it at another OpenAI-compatible server. Every model call has a 120-second read timeout and up to 5 retries.
 - `dashboard/`: React, Vite and TypeScript.
 - `e2e/`: Playwright tests.
 - `data/`: the business data the backend starts from. The agent never sees `data/evals/`, which holds the answer key.

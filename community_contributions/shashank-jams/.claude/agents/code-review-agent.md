@@ -36,6 +36,10 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - For each lock, guard or rule the stage adds, every other writer of the same rows or state: does it honour the guard?
 - Tests: does each failure path the plan or brief names have a stub-model test that makes it fail? Would each test fail if the code it covers broke, or does it pass for the wrong reason? For each failure-path test, is the state set up so the failure does harm (still in progress, inside a run, another item after it), and does it assert that the next step still works, not only the returned line? Does a test that makes a backend call fail do it the way production does (`api.Refused(<status>, ...)` from `api.call`, since the TestClient raises server errors instead of returning 500), so every branch on a status code is exercised?
 - Docs: do `docs/STATUS.md` and the commands it lists match the code?
+- In an eval or lab: what does the framework do when a task raises? Is every item that errors still scored the way the product would leave it (such as a hold), and does a new tool add a way to raise that only one arm of an A/B has?
+- In async code that runs more than once (each `run_experiment`, `asyncio.run` or notebook call can start a new event loop): is any async client, model or connection pool built outside the loop and reused in the next one? Build it inside the run, or call the sync path in a thread.
+- In an eval's write-up: recompute each reported total and check it is not driven by one outlier item; for each claimed gain, name the items behind it and whether the change under test caused them, and say when the runs are too few to separate the change from run-to-run variance.
+- In an A/B: is every rule or convention the scorer checks given to both arms in the same words, and does each metric follow the brief's own conditions for scoring it?
 
 ## Report
 

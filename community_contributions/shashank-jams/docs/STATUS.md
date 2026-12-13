@@ -14,7 +14,7 @@ The screening pilot (`docs/PLAN.md`) and the harness (`docs/PLAN_HARNESS.md`) ar
   - The queue agent (`agent/main.py`, `run_queue`): tools `list_waiting_applications`, `write_todos` and `screen_application`; its first message names the cap. After it finishes, the harness sends it anything in the run's `to_screen`; on any failure, Ctrl-C included, it finishes the run with "The run stopped: …", and the backend fails that run's in-progress application. It never touches an application screened alone in another terminal.
   - The screener (`agent/screener.py`, `screen_application`): a fresh agent per application with six tools (`get_screening_input`, `get_candidate_history`, `read_sections`, `calculate_score`, `submit_screen`, `release_decision`) and a step limit of 60. Three guards keep any failure from reaching the queue agent: around the start, around the agent's work, and around settling the outcome. Settling is one atomic call made first (fail the attempt if still in progress; the backend refuses with 409 otherwise, and the record is read), tried twice, so an application is not left in progress to block its run. The report line is built from the backend's record; if settling fails twice it says the outcome could not be recorded. Each section read is recorded as a `read` step.
   - `agent/forced.py` produces the screen with the server forcing its schema where it can; the step says `submit_screen (forced)` or `submit_screen (checked)`. If OpenRouter's models list can't be fetched, the screen is checked, not failed.
-  - The model (`agent/models.py`): `deepseek/deepseek-v4.1-flash` at low effort by default, or `MODEL_NAME`, with a 120-second read timeout and 5 retries. `MODEL_BASE_URL` (and `MODEL_API_KEY`) point the agent at any OpenAI-compatible server, such as Ollama or vLLM. The OpenRouter key only ever goes to OpenRouter.
+  - The model (`agent/models.py`): `openai/gpt-6-luna` at medium reasoning effort by default (since 2026-12-12; the harness was built and first run on `deepseek/deepseek-v4.1-flash` at low effort), or `MODEL_NAME`, with a 120-second read timeout and 5 retries. `MODEL_BASE_URL` (and `MODEL_API_KEY`) point the agent at any OpenAI-compatible server, such as Ollama or vLLM. The OpenRouter key only ever goes to OpenRouter.
 - `dashboard/`: React, Vite and TypeScript on port 5273, with hash navigation. `api.ts` holds every fetch.
   - The queue page: the run panel (the current run's to-do list in the brand's colors and, once finished, its summary, polled every 2 seconds while the run is unfinished), counts by status including "Left for a recruiter", and a row per application id.
   - The application page: answers, resume, cover letter, links, earlier applications, the screen, where it stands after a failure ("Back in the queue (attempt 1 of 2)" or "Left for a recruiter after 2 failed attempts", the limit coming from the backend's `max_attempts`), the steps (each section read shown as "Read", failed attempts in Rose), sign-off and release.
@@ -22,6 +22,20 @@ The screening pilot (`docs/PLAN.md`) and the harness (`docs/PLAN_HARNESS.md`) ar
 - `e2e/`: Playwright tests on their own backend (port 8110, database `e2e/test-results/e2e.db`, deleted at the start of each run) and dashboard (port 5283), so they never touch the dev servers or the real database.
 - `scripts/evaluate.py`: compares the stored screens with the recruiters' answer key in `data/evals/decisions.json` (decision, knock-outs, C1 and C3 within one point, score band; a check with no expected value is skipped). `--tiny` limits it to the 5 tiny cases. Needs the backend running.
 - `scripts/benchmark.py`: screens the queue through `screen_application` with one model, on its own fresh database, and counts malformed calls and input tokens per application.
+
+## Week 2 Day 1 lab: the months tool (2026-12-13)
+
+`labs/week2day1.ipynb` screens the 25 harder applications (`data/evals/harder/`) on GPT-6 Luna at medium effort, traced in Langfuse (dataset `harder-applications`), in two experiments run twice each: the screener counting K1 and K2 months itself, and with `calculate_months` (`labs/week2day1_months.py`). Rubric section 3 now says how to count (version 2026.4: a role counts every month from its start to its end month, both included), so both arms read the same rule. Scores average the two runs; cost of mistakes uses the agreed matrix (wrongful reject $2,000, wrongful approve $150, needless hold $40). About $0.21 in all, with the trace and a tiny smoke run first. 99 of the 100 screens were recorded: in baseline run 1, APP-5225 ended without a screen after about 25 times the usual model cost. It is scored as a hold, which matches the recruiter, so the baseline's run-1 decision scores are one decision too generous (decision accuracy 0.90, not 0.92, if it counted as a miss).
+
+| | Decision accuracy | Accuracy | Months accuracy | Precision | Recall | Kappa | Cost of mistakes a run | Straight-through | Model cost a run |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline | 0.92 | 0.74 | 0.78 | 0.929 | 0.923 | 0.869 | $190 | 0.74 | $0.048 |
+| Months tool | 0.98 | 0.80 | 0.92 | 0.964 | 1.000 | 0.967 | $75 | 0.76 | $0.037 |
+
+- **The firm result is the months.** Months accuracy rose from 0.78 to 0.92 (11 misses in 50 screens to 4), every K1 count was right with the tool, and the years-only trap (APP-5204) is gone: the baseline read those dates on their longest reading. The tool's 4 remaining months misses (APP-5209, APP-5215) come from how the model classifies roles, which in-progress roles shipped AI and once whether a part-time contract counts half, not from the arithmetic.
+- **Decisions moved too, but mostly not because of the tool.** Decision misses fell from 4 to 1 and the cost of mistakes from $190 to $75 a run. Only APP-5204 (run 2) is a counting miss the tool fixed. APP-5219 (a reapplication) and APP-5220 (answers that disagree with the resume) are judgement misses that the baseline got right in its other run; with 2 runs of 25 those gains can't be credited to the tool. The tool's one wrong decision was APP-5217 approved, where C3 evidence appears only in the skills list.
+- **Accuracy rose from 0.74 to 0.80.** 9 of the tool's 10 remaining misses are C1 and C3 ratings or the score band, which counting doesn't touch; the 10th is APP-5215's K2 from the role classification above.
+- **Model cost:** without APP-5225's runaway screen, the baseline costs about $0.032 a run and the tool about $0.037, about 10% more for the extra tool turn.
 
 ## After the harness review fixes (2026-12-12)
 
@@ -73,12 +87,10 @@ From this folder: `uv sync`, `npm install`, then:
 - `uv run -m agent --cap 5`: a run capped at five applications; the rest stay waiting
 - `uv run -m agent APP-5001`: the screener alone on one application, with no run
 - To reseed: stop the backend, delete `backend/resumescreener.db`, start it again
-- The free local model, a 32k-context alias of `qwen3.5:9b-q4_K_M` (Ollama's default context cuts off the rubric):
-  - `printf 'FROM qwen3.5:9b-q4_K_M\nPARAMETER num_ctx 32768\n' > Modelfile.9b`
-  - `ollama create qwen3.5:9b-32k -f Modelfile.9b`
-  - `MODEL_BASE_URL=http://localhost:11434/v1 MODEL_NAME=qwen3.5:9b-32k uv run -m agent --cap 5`
 - `uv run scripts/evaluate.py --tiny` (or without `--tiny`): check the screens against the answer key
-- `MODEL_BASE_URL=http://localhost:11434/v1 MODEL_NAME=qwen3.5:4b-32k uv run -m scripts.benchmark --label "qwen3.5:4b, Ollama" --where "This Mac"`: run the agent over the queue with one model on its own fresh database, scored against the answer key, into `labs/results/`. Add `--hourly-cost` and `--startup-seconds` for a rented GPU.
+- `uv run -m scripts.benchmark --label "GPT-6 Luna" --where "OpenRouter"`: run the screener over the queue with one model on its own fresh database, scored against the answer key, into `labs/results/`. With `MODEL_BASE_URL`, `MODEL_NAME` and `MODEL_API_KEY` it runs on another OpenAI-compatible server, such as vLLM on a Runpod GPU; add `--hourly-cost` and `--startup-seconds` for a rented one.
+- `labs/week2day1.ipynb`: the Week 2 Day 1 lab on the harder applications (`data/evals/harder/`), with Langfuse tracing and two experiments: the screener counting months itself, and with the months tool in `labs/week2day1_months.py`.
+- Runs use GPT-6 Luna on OpenRouter only. Ollama is no longer used (2026-12-12: it throttled the laptop; its models were deleted). A cross-model test runs on Runpod, when asked for.
 - `npm run check`: every check
 
 ## Known limits
