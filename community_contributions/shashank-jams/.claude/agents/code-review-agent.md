@@ -40,6 +40,7 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - In async code that runs more than once (each `run_experiment`, `asyncio.run` or notebook call can start a new event loop): is any async client, model or connection pool built outside the loop and reused in the next one? Build it inside the run, or call the sync path in a thread.
 - In an eval's write-up: recompute each reported total and check it is not driven by one outlier item; for each claimed gain, name the items behind it and whether the change under test caused them, and say when the runs are too few to separate the change from run-to-run variance.
 - In an A/B: is every rule or convention the scorer checks given to both arms in the same words, and does each metric follow the brief's own conditions for scoring it?
+- In an eval's write-up: does each metric's label say what the code behind it computes, not a nearby metric? Does each stated cause of a miss agree with the key's calculation and with earlier reviews' findings on the same item?
 
 ## Report
 

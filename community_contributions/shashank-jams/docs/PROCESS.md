@@ -59,6 +59,7 @@ Every review, the agent's or a person's (such as `docs/HUMAN_REVIEW_HARNESS.md`)
 - Run `npm run check` before you hand work over.
 - Never use `git commit --no-verify`.
 - Before a paid eval run, do one small run of the whole path (every experiment and every run, back to back, on the tiny set) and confirm no item failed or ended without a result.
+- Before writing up an eval, list the items behind each reported difference from a per-item misses table, and name them in the write-up. Run each arm enough times that one run's luck can't make the difference (two runs showed a decision gain that five did not).
 - Never lower a threshold, turn off a rule or exclude a file to get a green run. If a rule looks wrong, stop and ask.
 - Keep `docs/STATUS.md` up to date.
 - Never push.
