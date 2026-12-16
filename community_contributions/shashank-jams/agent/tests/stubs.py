@@ -49,6 +49,23 @@ def stub(*replies, forced=()):
     return StubModel(messages=iter(replies), forced=list(forced))
 
 
+ROLES = [
+    {
+        "title": "Engineer, Acme",
+        "start": "2020-01",
+        "end": "present",
+        "kind": "full_time",
+        "engineering": True,
+        "ai_shipped": True,
+    }
+]
+
+
+def counting(call_id="m"):
+    """A count of months on which K1 and K2 both pass."""
+    return tool_call("calculate_months", {"roles": ROLES}, call_id=call_id)
+
+
 def screen_script(screen, rationale="Approved on C1 and C3.", release=True):
     """A model's whole screen of one application, ending in its final reply."""
     return [
@@ -59,6 +76,7 @@ def screen_script(screen, rationale="Approved on C1 and C3.", release=True):
             {"ids": ["rubric-5", "rubric-3", "rubric-4"]},
             call_id="3",
         ),
+        counting(),
         tool_call("calculate_score", {"ratings": screen["ratings"]}, call_id="4"),
         tool_call("submit_screen", screen, call_id="5"),
         *([tool_call("release_decision", call_id="6")] if release else []),

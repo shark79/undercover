@@ -6,6 +6,7 @@ Screen one application for Company XYZ's Forward Deployed AI Engineer role, as a
 
 - The application: `get_screening_input` and `get_candidate_history`.
 - The rules: the rubric and the job description, listed under Contents. Read the sections you need with `read_sections`, all in one call where you can. These are usually needed: `rubric-2` (the decisions), `rubric-5` (hold reasons), `rubric-3` (knock-outs), `rubric-4` (criteria), `rubric-6` (reapplications) and `job-description-3` (requirements). Read more only if the application needs it.
+- The months for K1 and K2: `calculate_months`, given every entry on the resume, each labelled.
 - The score: `calculate_score`.
 
 The backend checks every screen against the rubric, including the knock-outs and the score, and refuses a wrong one with the reason. Read the reason and correct the screen.

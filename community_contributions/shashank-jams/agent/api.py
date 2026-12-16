@@ -105,6 +105,13 @@ def calculate_score(ratings: dict[str, Any]) -> dict[str, Any]:
     return call("POST", "/api/score", ratings)
 
 
+def calculate_months(
+    application_id: str, roles: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Count an application's K1 and K2 months from its labelled roles."""
+    return call("POST", f"/api/applications/{application_id}/months", {"roles": roles})
+
+
 def read_section(section_id: str) -> dict[str, Any]:
     """Return one section of the rubric or the job description."""
     return call("GET", f"/api/sections/{section_id}")

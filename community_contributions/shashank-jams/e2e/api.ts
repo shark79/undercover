@@ -40,12 +40,27 @@ export async function put(
   if (!response.ok()) throw new Error(`${path}: ${await response.text()}`);
 }
 
-// Plays the agent's part: starts an application and, when asked, submits a screen.
+// One role on which K1 and K2 both pass, as screenBody says.
+const ROLES = [
+  {
+    title: "Engineer, Acme",
+    start: "2020-01",
+    end: "present",
+    kind: "full_time",
+    engineering: true,
+    ai_shipped: true,
+  },
+];
+
+// Plays the agent's part: starts an application and, when asked, counts its
+// months and submits a screen.
 export async function playAgent(
   request: APIRequestContext,
   id: string,
   screen?: ReturnType<typeof screenBody>,
 ) {
   await post(request, `/applications/${id}/start`, { thread_id: `e2e-${id}` });
-  if (screen) await post(request, `/applications/${id}/screen`, screen);
+  if (!screen) return;
+  await post(request, `/applications/${id}/months`, { roles: ROLES });
+  await post(request, `/applications/${id}/screen`, screen);
 }

@@ -1,8 +1,32 @@
-def start(client, application_id):
+def role(
+    start: str | None = "2020-01",
+    end: str | None = "present",
+    ai=True,
+    engineering=True,
+):
+    return {
+        "title": "Engineer, Acme",
+        "start": start,
+        "end": end,
+        "kind": "full_time",
+        "engineering": engineering,
+        "ai_shipped": ai,
+    }
+
+
+def count(client, application_id, roles):
+    return client.post(
+        f"/api/applications/{application_id}/months", json={"roles": roles}
+    )
+
+
+def start(client, application_id, roles=None):
+    """Start an application and count its months; by default K1 and K2 pass."""
     response = client.post(
         f"/api/applications/{application_id}/start", json={"thread_id": "t1"}
     )
     assert response.status_code == 200
+    assert count(client, application_id, roles or [role()]).status_code == 200
     return response
 
 
@@ -174,20 +198,64 @@ def test_queue_shows_decision_and_score(client, make_screen):
 
 def test_approve_must_meet_the_rubric(client, make_screen):
     start(client, "APP-5001")
-    failed = make_screen("approve")
-    failed["knockouts"]["K2"] = "fail"
-    unclear = make_screen("approve")
-    unclear["knockouts"]["K1"] = "unclear"
     low_c3 = make_screen("approve", rating=4)
     low_c3["ratings"]["C3"]["rating"] = 2
     held = make_screen("approve")
     held["hold_reasons"] = ["Dates are missing"]
     low_score = make_screen("approve", rating=3)
     low_score["ratings"]["C8"]["rating"] = 2
-    for screen in (failed, unclear, low_c3, held, low_score):
+    for screen in (low_c3, held, low_score):
         assert submit(client, "APP-5001", screen).status_code == 422
-    assert "unclear" in submit(client, "APP-5001", unclear).json()["detail"]
-    reject = make_screen("reject")
-    reject["knockouts"]["K1"] = "unclear"
-    assert submit(client, "APP-5001", reject).status_code == 422
     assert submit(client, "APP-5001", make_screen("approve")).status_code == 200
+
+
+def test_a_screen_needs_a_months_count(client, make_screen):
+    client.post("/api/applications/APP-5001/start", json={"thread_id": "t1"})
+    refused = submit(client, "APP-5001", make_screen("approve"))
+    assert refused.status_code == 422
+    assert "no months count" in refused.json()["detail"]
+
+
+def test_k1_and_k2_follow_the_months_count(client, make_screen):
+    start(client, "APP-5001", roles=[role(ai=False)])
+    refused = submit(client, "APP-5001", make_screen("approve"))
+    assert refused.json()["detail"] == "K2 is fail from the months count, not pass"
+    failed = make_screen("approve")
+    failed["knockouts"]["K2"] = "fail"
+    assert "An approve needs" in submit(client, "APP-5001", failed).json()["detail"]
+    failed["decision"] = "reject"
+    assert submit(client, "APP-5001", failed).status_code == 200
+
+
+def test_a_missing_date_makes_the_knock_out_unclear_and_a_hold(client, make_screen):
+    start(client, "APP-5002", roles=[role("2025-06", "2025-12"), role(None, None)])
+    unclear = make_screen("approve")
+    unclear["knockouts"].update(K1="unclear", K2="unclear")
+    assert submit(client, "APP-5002", unclear).json()["detail"] == (
+        "An unclear knock-out is a hold"
+    )
+    unclear["decision"] = "reject"
+    assert submit(client, "APP-5002", unclear).status_code == 422
+    unclear["decision"] = "hold"
+    unclear["hold_reasons"] = ["A role has no dates"]
+    assert submit(client, "APP-5002", unclear).status_code == 200
+
+
+def test_a_count_is_stored_and_a_recount_replaces_it(client):
+    assert count(client, "APP-5001", [role()]).status_code == 409
+    start(client, "APP-5001", roles=[role(ai=False)])
+    stored = client.get("/api/applications/APP-5001").json()["months"]
+    assert (stored["K1"]["result"], stored["K2"]["result"]) == ("pass", "fail")
+    assert stored["roles"][0]["ai_shipped"] is False
+    recount = count(client, "APP-5001", [role()]).json()
+    assert recount["K2"]["result"] == "pass"
+    stored = client.get("/api/applications/APP-5001").json()["months"]
+    assert stored == recount
+    assert count(client, "APP-5001", [role("Feb 2024")]).status_code == 422
+    assert client.get("/api/applications/APP-5002").json()["months"] is None
+
+
+def test_a_failed_attempt_leaves_no_count(client):
+    start(client, "APP-5001")
+    fail(client, "APP-5001")
+    assert client.get("/api/applications/APP-5001").json()["months"] is None

@@ -1,8 +1,8 @@
 """The API's request and response shapes."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 Status = Literal[
     "waiting",
@@ -48,6 +48,66 @@ class Ratings(BaseModel):
     C8: Rating
 
 
+Month = Annotated[str, StringConstraints(pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")]
+
+
+class Role(BaseModel):
+    """One entry on a resume, labelled for counting K1 and K2."""
+
+    title: str = Field(description="The role and employer, as the resume gives them")
+    start: Month | None = Field(
+        description="The start as YYYY-MM, YYYY when the resume gives only the year, "
+        "or null when the resume gives no start"
+    )
+    end: Month | Literal["present"] | None = Field(
+        description="The end as YYYY-MM, YYYY when the resume gives only the year, "
+        "present, or null when the resume gives no end"
+    )
+    kind: Literal[
+        "full_time", "contract", "founder", "internship", "part_time", "coursework"
+    ] = Field(
+        description=(
+            "full_time: a full-time job. contract: a contract or freelance role. "
+            "founder: founding or co-founding a company. internship: an internship "
+            "or co-op. part_time: a part-time role. coursework: a degree, course, "
+            "bootcamp or personal project, even when listed under experience"
+        )
+    )
+    engineering: bool = Field(
+        description="True when the role is professional software engineering (K1)"
+    )
+    ai_shipped: bool = Field(
+        description="True when the role's bullets show AI or ML shipped to real "
+        "users (K2)"
+    )
+
+
+class Count(BaseModel):
+    """One knock-out's months, by rubric section 3."""
+
+    months: float | None = Field(
+        description="The weighted months, or null when the knock-out is unclear"
+    )
+    shortest: float
+    longest: float | None = Field(
+        description="Null when a missing start date leaves it open"
+    )
+    threshold: int
+    result: Outcome
+    calculation: list[str]
+
+
+class CountMonths(BaseModel):
+    roles: list[Role]
+
+
+class Months(CountMonths):
+    """A stored count: the roles as labelled, and K1 and K2 from them."""
+
+    K1: Count
+    K2: Count
+
+
 class Screen(BaseModel):
     """A screen in the shape of rubric section 8, as the agent submits it."""
 
@@ -90,6 +150,7 @@ class Application(BaseModel):
     cover_letter: str
     links: list[Link]
     screen: StoredScreen | None
+    months: Months | None
     sign_off: SignOff | None
     released_at: str | None
 

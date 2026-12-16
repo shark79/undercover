@@ -5,7 +5,7 @@ ResumeScreener is my own version of UnderCover: it screens job applications agai
 ## 1. What changed
 
 - **Rubric 2026.4** says how to count: a role counts its start and end months, and "present" counts to the application date. Before this, a screener was marked against a rule the rubric never stated.
-- **[`week2day1_months.py`](https://github.com/shark79/undercover/blob/week1day3-shashankj/community_contributions/shashank-jams/labs/week2day1_months.py)** has the counting rules as code, with 11 tests.
+- **[`months.py`](https://github.com/shark79/undercover/blob/week1day3-shashankj/community_contributions/shashank-jams/backend/months.py)** has the counting rules as code, with their tests. It was `labs/week2day1_months.py` when the lab ran, and is now part of the product.
 - **[`week2day1.ipynb`](https://github.com/shark79/undercover/blob/week1day3-shashankj/community_contributions/shashank-jams/labs/week2day1.ipynb)** mirrors Ed's lab: Langfuse tracing, scoring, and two experiments. Both screeners run on GPT-6 Luna at medium effort through OpenRouter.
 
 ## 2. What it needed

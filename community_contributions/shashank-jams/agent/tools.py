@@ -14,7 +14,7 @@ from langchain_core.tools import InjectedToolArg, tool
 from pydantic import ConfigDict
 
 from agent import api
-from backend.schemas import Ratings, Screen, Todo
+from backend.schemas import Ratings, Role, Screen, Todo
 
 
 @dataclass
@@ -79,6 +79,17 @@ def calculate_score(ratings: Ratings) -> str:
     return json.dumps(api.calculate_score(ratings.model_dump()))
 
 
+@tool
+def calculate_months(roles: list[Role], runtime: ToolRuntime[ScreenerContext]) -> str:
+    """Count the K1 and K2 months from every entry on the resume, each labelled:
+    roles, internships, part-time work, and courses or bootcamps listed as experience.
+    """
+    counted = api.calculate_months(
+        runtime.context.application_id, [r.model_dump() for r in roles]
+    )
+    return json.dumps({k: counted[k] for k in ("K1", "K2")})
+
+
 @tool(args_schema=SubmitScreen)
 def submit_screen(runtime: ToolRuntime[ScreenerContext], **screen: Any) -> str:
     """Submit the screen. The backend adds the score and any sign-off needed."""
@@ -123,6 +134,7 @@ SCREENER_TOOLS = [
     get_screening_input,
     get_candidate_history,
     read_sections,
+    calculate_months,
     calculate_score,
     submit_screen,
     release_decision,
@@ -134,6 +146,11 @@ TOOL_EXAMPLES = {
     "get_screening_input": "get_screening_input()",
     "get_candidate_history": "get_candidate_history()",
     "read_sections": 'read_sections(ids=["rubric-3", "job-description-3"])',
+    "calculate_months": (
+        'calculate_months(roles=[{"title": "Engineer, Acme", "start": "2021-03", '
+        '"end": "present", "kind": "full_time", "engineering": true, '
+        '"ai_shipped": false}]), every entry on the resume, a missing date as null'
+    ),
     "calculate_score": f"calculate_score(ratings={{C1: {_RATING}, C2: ..., C8: ...}}), "
     "all eight ratings, each with its evidence",
     "submit_screen": (

@@ -17,6 +17,7 @@ When asked to plan, as in "Please plan the screening pilot", write the plan to `
 - Split the work into phases, usually 5 or 6, each building on the last.
 - Give each phase detailed success criteria that you can verify yourself: tests that pass, commands and their output, API calls and their responses, and pages you check in the browser with the Playwright MCP server. Write each one as a checkbox.
 - Say where each business rule is enforced (the backend, per `docs/CODE_STANDARDS.md`), and for each failure the spec says must not spread, which calls are on its path and what happens when each one fails. Give each of those a success criterion with a stub-model test that makes that call fail.
+- Where a rule turns missing data into unclear, state the bounds the known data still give, and add a success criterion where the missing data can't change the result.
 - Then stop and wait until you are asked to implement the plan.
 
 ## Implementing
@@ -51,6 +52,7 @@ Every review, the agent's or a person's (such as `docs/HUMAN_REVIEW_HARNESS.md`)
 1. For each Critical or Important finding, ask which rule or review question should have caught it. The agent reports this under "Process gaps".
 2. If none did, add one: a rule in `docs/CODE_STANDARDS.md`, a question above, a "Check" line in `.claude/agents/code-review-agent.md`, or a step in this file. Write it for the class of mistake, keep it to a line, and merge it with an existing rule rather than piling up near-duplicates.
 3. Commit those changes with the fixes, and say in the hand-over what was added and why.
+4. When a fix changes how a rule behaves, update every line in `docs/` that states it (the plan, `docs/STATUS.md`) in the same fix: search `docs/` for the old wording.
 
 ## Rules
 

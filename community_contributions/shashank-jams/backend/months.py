@@ -5,12 +5,13 @@ start month to its end month, both included; "present" counts to the application
 overlapping months count once; internships and part-time roles count half; contract,
 freelance and founder roles count in full; coursework, bootcamps and personal projects
 count for nothing. A years-only date is read both ways, and a knock-out that the two
-readings put on different sides of its threshold is unclear.
+readings put on different sides of its threshold is unclear. A role with a missing date
+is sure of only its one known month. With no end, it can run at most to the application
+date; with no start, its length is open, so a knock-out its sure months don't reach is
+unclear.
 """
 
-from typing import Literal
-
-from pydantic import BaseModel, Field
+from backend.schemas import Count, Role
 
 THRESHOLDS = {"K1": 36, "K2": 12}
 WEIGHT = {
@@ -23,51 +24,6 @@ WEIGHT = {
 }
 
 Month = tuple[int, int]
-
-
-class Role(BaseModel):
-    """One dated entry on a resume."""
-
-    title: str = Field(description="The role and employer, as the resume gives them")
-    start: str = Field(
-        pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$",
-        description="The start as YYYY-MM, or YYYY when the resume gives only the year",
-    )
-    end: str = Field(
-        pattern=r"^(\d{4}(-(0[1-9]|1[0-2]))?|present)$",
-        description="The end as YYYY-MM, YYYY when the resume gives only the year, "
-        "or present",
-    )
-    kind: Literal[
-        "full_time", "contract", "founder", "internship", "part_time", "coursework"
-    ] = Field(
-        description=(
-            "full_time: a full-time job. contract: a contract or freelance role. "
-            "founder: founding or co-founding a company. internship: an internship "
-            "or co-op. part_time: a part-time role. coursework: a degree, course, "
-            "bootcamp or personal project, even when listed under experience"
-        )
-    )
-    engineering: bool = Field(
-        description="True when the role is professional software engineering (K1)"
-    )
-    ai_shipped: bool = Field(
-        description="True when the role's bullets show AI or ML shipped to real "
-        "users (K2)"
-    )
-
-
-class Count(BaseModel):
-    """One knock-out's count."""
-
-    months: float | None = Field(
-        description="The weighted months, or null when the knock-out is unclear"
-    )
-    shortest: float
-    longest: float
-    threshold: int
-    result: Literal["pass", "fail", "unclear"]
-    calculation: list[str]
 
 
 def month_of(value: str, is_start: bool, longest: bool, today: Month) -> Month:
@@ -85,13 +41,19 @@ def month_of(value: str, is_start: bool, longest: bool, today: Month) -> Month:
 
 
 def months_of(role: Role, longest: bool, today: Month) -> list[Month]:
-    """Every month a role covers, both ends included."""
-    month = month_of(role.start, True, longest, today)
-    end = month_of(role.end, False, longest, today)
+    """Every month a role covers, both ends included. With one date missing, the
+    shortest reading is the known month alone; with no end, the longest runs to the
+    application date."""
+    first = role.start or role.end
+    last = role.end or ("present" if longest else role.start)
+    if first is None or last is None:
+        return []
+    month = month_of(first, True, longest, today)
+    end = month_of(last, False, longest, today)
     # A years-only date's shortest reading never makes a role end before it starts.
-    if "-" not in role.start:
+    if "-" not in first:
         month = min(month, end)
-    if "-" not in role.end and role.end != "present":
+    if "-" not in last and last != "present":
         end = max(end, month)
     months = []
     while month <= end:
@@ -99,6 +61,16 @@ def months_of(role: Role, longest: bool, today: Month) -> list[Month]:
         year, number = month
         month = (year + 1, 1) if number == 12 else (year, number + 1)  # noqa: PLR2004
     return months
+
+
+def line(role: Role, covered: int, added: float) -> str:
+    """One role's line in a calculation."""
+    if role.start is None and role.end is None:
+        return f"{role.title}, no dates, {role.kind}: not counted"
+    start, end = role.start or "no start date", role.end or "no end date"
+    return (
+        f"{role.title}, {start} to {end}, {role.kind}: {covered} months, adds {added:g}"
+    )
 
 
 def total(roles: list[Role], longest: bool, today: Month) -> tuple[float, list[str]]:
@@ -114,8 +86,7 @@ def total(roles: list[Role], longest: bool, today: Month) -> tuple[float, list[s
     for weight, index in best.values():
         added[index] += weight
     lines = [
-        f"{role.title}, {role.start} to {role.end}, {role.kind}: "
-        f"{len(months_of(role, longest, today))} months, adds {added[index]:g}"
+        line(role, len(months_of(role, longest, today)), added[index])
         for index, role in enumerate(roles)
     ]
     return sum(added), lines
@@ -131,14 +102,14 @@ def count_months(roles: list[Role], application_date: str) -> dict[str, Count]:
     for knockout, group in groups.items():
         threshold = THRESHOLDS[knockout]
         shortest, lines = total(group, False, today)
-        longest, _ = total(group, True, today)
-        result = (
-            "pass"
-            if shortest >= threshold
-            else "fail"
-            if longest < threshold
-            else "unclear"
-        )
+        is_open = any(r.start is None and WEIGHT[r.kind] for r in group)
+        longest = None if is_open else total(group, True, today)[0]
+        if shortest >= threshold:
+            result = "pass"
+        elif longest is None or longest >= threshold:
+            result = "unclear"
+        else:
+            result = "fail"
         counts[knockout] = Count(
             months=None if result == "unclear" else shortest,
             shortest=shortest,

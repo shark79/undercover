@@ -1,7 +1,7 @@
 from langchain_core.messages import AIMessage
 
 from agent import api
-from agent.tests.stubs import FailingModel, StubModel
+from agent.tests.stubs import FailingModel, StubModel, counting
 from scripts.benchmark import benchmark, slug, tool_counts
 
 EXPECTED = {
@@ -23,6 +23,7 @@ def isolate(monkeypatch, tmp_path):
 def test_a_right_screen_is_scored(monkeypatch, tmp_path, make_screen):
     isolate(monkeypatch, tmp_path)
     replies = [
+        counting(),
         AIMessage(
             content="",
             tool_calls=[{"name": "submit_screen", "args": make_screen(), "id": "1"}],
@@ -47,6 +48,7 @@ def test_a_failed_run_counts_as_no_screen(monkeypatch, tmp_path):
 def test_a_malformed_call_is_counted_in_the_row(monkeypatch, tmp_path, make_screen):
     isolate(monkeypatch, tmp_path)
     replies = [
+        counting(),
         AIMessage(
             content="",
             tool_calls=[
@@ -60,8 +62,9 @@ def test_a_malformed_call_is_counted_in_the_row(monkeypatch, tmp_path, make_scre
         AIMessage(content="Approved."),
     ]
     rows = benchmark(tmp_path / "run.db", [EXPECTED], StubModel(messages=iter(replies)))
-    assert rows[0]["tool_calls"] == 2
+    assert rows[0]["tool_calls"] == 3
     assert rows[0]["tool_errors"] == 1
+    assert rows[0]["decision"] == "approve"
     assert "input_tokens" in rows[0]
 
 

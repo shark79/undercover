@@ -9,14 +9,16 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 
-from backend import db, documents, scoring
+from backend import db, documents, months, scoring
 from backend.schemas import (
     Answer,
     Application,
     ApplicationSummary,
+    CountMonths,
     FailScreening,
     FinishRun,
     Instructions,
+    Months,
     NewStep,
     PreviousApplication,
     Ratings,
@@ -66,6 +68,14 @@ def screen_for(conn: sqlite3.Connection, application_id: str) -> StoredScreen | 
     return StoredScreen.model_validate_json(row["record"]) if row else None
 
 
+def months_for(conn: sqlite3.Connection, application_id: str) -> Months | None:
+    """Return an application's months count, if it has one."""
+    row = conn.execute(
+        "SELECT record FROM months WHERE application_id = ?", (application_id,)
+    ).fetchone()
+    return Months.model_validate_json(row["record"]) if row else None
+
+
 def require_status(row: sqlite3.Row, status: str) -> None:
     """Refuse with 409 unless the application has this status."""
     if row["status"] != status:
@@ -92,12 +102,31 @@ def requires_sign_off(screen: Screen) -> bool:
     return True
 
 
-def refusal(screen: Screen, answers: list[Answer], score: float) -> str | None:
-    """Say why a screen breaks the rubric's fixed rules, if it does."""
+def worked_out(
+    screen: Screen, answers: list[Answer], counted: Months | None
+) -> str | None:
+    """Say which knock-out differs from what the backend works out, if one does:
+    K4 from the screening answers, K1 and K2 from the months count."""
     expected = scoring.k4(answers)
-    knockouts = screen.knockouts.model_dump().values()
     if expected != screen.knockouts.K4:
         return f"K4 is {expected} from the screening answers, not {screen.knockouts.K4}"
+    if counted is None:
+        return "K1 and K2 have no months count yet; count the months first"
+    for knockout in ("K1", "K2"):
+        result = getattr(counted, knockout).result
+        given = getattr(screen.knockouts, knockout)
+        if result != given:
+            return f"{knockout} is {result} from the months count, not {given}"
+    return None
+
+
+def refusal(
+    screen: Screen, answers: list[Answer], counted: Months | None, score: float
+) -> str | None:
+    """Say why a screen breaks the rubric's fixed rules, if it does."""
+    if reason := worked_out(screen, answers, counted):
+        return reason
+    knockouts = screen.knockouts.model_dump().values()
     if "unclear" in knockouts and screen.decision != "hold":
         return "An unclear knock-out is a hold"
     if screen.decision != "approve":
@@ -138,6 +167,7 @@ def application(conn: sqlite3.Connection, application_id: str) -> Application:
         cover_letter=record["cover_letter"],
         links=record["links"],
         screen=screen_for(conn, application_id),
+        months=months_for(conn, application_id),
         sign_off=SignOff(**dict(sign_off)) if sign_off else None,
         released_at=row["released_at"],
     )
@@ -316,6 +346,22 @@ def calculate_score(body: Ratings) -> ScoreResult:
     return ScoreResult(score=scoring.score(scoring.ratings_of(body.model_dump())))
 
 
+@app.post("/api/applications/{application_id}/months", operation_id="calculate_months")
+def calculate_months(application_id: str, body: CountMonths) -> Months:
+    """Count K1 and K2 months from the labelled roles, and store the count."""
+    with db.connection() as conn:
+        row = row_for(conn, application_id)
+        require_status(row, "in_progress")
+        counts = months.count_months(body.roles, row["submitted_on"])
+        counted = Months(roles=body.roles, **counts)
+        conn.execute(
+            "INSERT OR REPLACE INTO months (application_id, record, created_at)"
+            " VALUES (?, ?, ?)",
+            (application_id, counted.model_dump_json(), db.now()),
+        )
+        return counted
+
+
 @app.post("/api/applications/{application_id}/screen", operation_id="submit_screen")
 def submit_screen(application_id: str, body: Screen) -> Application:
     """Record the agent's screen; the backend adds the score and sign-off."""
@@ -324,7 +370,8 @@ def submit_screen(application_id: str, body: Screen) -> Application:
         require_status(row, "in_progress")
         answers = json.loads(row["record"])["screening_answers"]
         score = scoring.score(scoring.ratings_of(body.ratings.model_dump()))
-        reason = refusal(body, [Answer(**a) for a in answers], score)
+        counted = months_for(conn, application_id)
+        reason = refusal(body, [Answer(**a) for a in answers], counted, score)
         if reason:
             raise HTTPException(422, reason)
         stored = StoredScreen(

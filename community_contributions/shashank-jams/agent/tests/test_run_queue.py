@@ -165,6 +165,61 @@ def test_a_failed_application_does_not_stop_the_run_and_is_tried_again(
     assert results.count("Released") == 1
 
 
+def test_a_malformed_count_twice_fails_one_attempt_and_the_run_goes_on(
+    backend, make_screen
+):
+    first, second = waiting(backend)[:2]
+    replies = [
+        screen(first, "a"),
+        screen(second),
+        screen(first, "b"),
+        AIMessage(content="All done."),
+    ]
+    bad = {"roles": [{"title": "Engineer"}]}
+    screens = [
+        tool_call("calculate_months", bad, "1"),
+        tool_call("calculate_months", bad, "2"),
+        *screen_script(make_screen()),
+        *screen_script(make_screen()),
+    ]
+    main.run_queue(2, stub(*replies), stub(*screens))
+    body = application(backend, first)
+    assert (body["status"], body["attempts"]) == ("decided", 1)
+    assert application(backend, second)["status"] == "decided"
+    assert run_finished(backend)
+
+
+def test_a_count_with_the_backend_down_fails_one_attempt_and_the_run_goes_on(
+    backend, make_screen, monkeypatch
+):
+    first, second = waiting(backend)[:2]
+    real = api.calculate_months
+    calls = count()
+
+    def down_once(application_id, roles):
+        if next(calls) == 0:
+            raise RuntimeError("The backend went away")
+        return real(application_id, roles)
+
+    monkeypatch.setattr(api, "calculate_months", down_once)
+    replies = [
+        screen(first, "a"),
+        screen(second),
+        screen(first, "b"),
+        AIMessage(content="All done."),
+    ]
+    screens = [
+        tool_call("calculate_months", {"roles": []}, "1"),
+        *screen_script(make_screen()),
+        *screen_script(make_screen()),
+    ]
+    main.run_queue(2, stub(*replies), stub(*screens))
+    assert application(backend, first)["attempts"] == 1
+    assert application(backend, second)["status"] == "decided"
+    assert application(backend, first)["status"] == "decided"
+    assert run_finished(backend)
+
+
 def test_an_application_that_fails_twice_is_left_for_a_recruiter(backend):
     first = waiting(backend)[0]
     replies = [

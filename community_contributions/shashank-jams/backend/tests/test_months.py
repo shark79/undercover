@@ -1,7 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from labs.week2day1_months import Role, count_months
+from backend.months import count_months
+from backend.schemas import Role
 
 TODAY = "2026-11-16"
 
@@ -93,3 +94,47 @@ def test_a_start_in_another_format_is_refused():
 def test_an_end_in_another_format_is_refused():
     with pytest.raises(ValidationError):
         role("2024-02", "Present")
+
+
+def test_a_missing_start_leaves_a_knock_out_its_sure_months_dont_reach_unclear():
+    roles = [role("2024-01", "2024-06", ai=True), role(None, "present", ai=True)]
+    k2 = count_months(roles, TODAY)["K2"]
+    assert (k2.shortest, k2.longest, k2.result, k2.months) == (7, None, "unclear", None)
+    assert k2.calculation[1] == (
+        "A role, no start date to present, full_time: 1 months, adds 1"
+    )
+
+
+def test_a_missing_date_does_not_matter_when_the_dated_roles_pass():
+    roles = [role("2020-01", "2024-12"), role(None, None)]
+    k1 = count_months(roles, TODAY)["K1"]
+    assert (k1.months, k1.longest, k1.result) == (60, None, "pass")
+
+
+def test_a_missing_end_runs_at_most_to_the_application_date():
+    roles = [role("2024-01", "2024-10"), role("2025-06", None)]
+    k1 = count_months(roles, TODAY)["K1"]
+    assert (k1.shortest, k1.longest, k1.result) == (11, 28, "fail")
+    assert k1.calculation[1] == (
+        "A role, 2025-06 to no end date, full_time: 1 months, adds 1"
+    )
+
+
+def test_a_missing_end_that_could_reach_the_threshold_is_unclear():
+    k2 = count_months([role("2025-06", None, ai=True)], TODAY)["K2"]
+    assert (k2.shortest, k2.longest, k2.result) == (1, 18, "unclear")
+
+
+def test_the_known_month_of_a_role_with_no_end_counts_for_sure():
+    roles = [role("2025-01", "2025-11", ai=True), role("2026-10", None, ai=True)]
+    k2 = count_months(roles, TODAY)["K2"]
+    assert (k2.months, k2.result) == (12, "pass")
+
+
+def test_undated_coursework_leaves_nothing_open():
+    roles = [
+        role("2024-01", "2024-03", ai=True),
+        role(None, None, "coursework", ai=True),
+    ]
+    k2 = count_months(roles, TODAY)["K2"]
+    assert (k2.longest, k2.result) == (3, "fail")

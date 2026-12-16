@@ -8,7 +8,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from agent import api, models, screener, tools
-from agent.tests.stubs import FailingModel, screen_script, stub, tool_call
+from agent.tests.stubs import FailingModel, counting, screen_script, stub, tool_call
 from backend import documents
 from backend.schemas import Screen
 
@@ -48,6 +48,7 @@ def test_the_screeners_tools_are_exactly_these():
         "get_screening_input",
         "get_candidate_history",
         "read_sections",
+        "calculate_months",
         "calculate_score",
         "submit_screen",
         "release_decision",
@@ -85,6 +86,8 @@ def test_a_full_screen_reads_three_sections_in_one_call(backend, make_screen):
     calls = [s["detail"] for s in recorded if s["kind"] == "tool_call"]
     assert sum(c.startswith("read_sections") for c in calls) == 1
     assert "## 5. Hold reasons" in results(backend)[2]
+    assert body["months"]["K1"]["result"] == "pass"
+    assert body["months"]["roles"][0]["title"] == "Engineer, Acme"
 
 
 def test_an_unknown_section_comes_back_as_a_refusal_and_reads_nothing(
@@ -112,16 +115,16 @@ def test_the_report_comes_from_the_stored_screen_not_the_models_text(
 def test_submit_and_release_reply_with_one_short_line(backend, make_screen):
     screener.screen_application(APP, None, stub(*screen_script(make_screen())))
     found = results(backend)
-    assert found[4] == "Accepted: approve, score 60.0, ready to release"
-    assert found[5] == "Released"
+    assert found[5] == "Accepted: approve, score 60.0, ready to release"
+    assert found[6] == "Released"
 
 
 def test_a_rejection_reports_waiting_for_sign_off(backend, make_screen):
     replies = screen_script(make_screen("reject"))
     report = screener.screen_application(APP, None, stub(*replies))
     assert report.startswith("APP-5001: reject, 60.0, waiting for sign-off.")
-    assert results(backend)[4] == "Accepted: reject, score 60.0, waiting for sign-off"
-    assert results(backend)[5].startswith("Refused (409)")
+    assert results(backend)[5] == "Accepted: reject, score 60.0, waiting for sign-off"
+    assert results(backend)[6].startswith("Refused (409)")
 
 
 def test_a_hold_reports_a_hold_for_a_recruiter(backend, make_screen):
@@ -203,12 +206,13 @@ def test_a_refused_screen_gets_the_backends_message_and_an_example(
     backend, make_screen
 ):
     replies = [
+        counting(),
         tool_call("submit_screen", make_screen("reject", k4="fail"), "1"),
         tool_call("submit_screen", make_screen("reject"), "2"),
         AIMessage(content="Rejected."),
     ]
     screener.screen_application(APP, None, stub(*replies))
-    first = results(backend)[0]
+    first = results(backend)[1]
     assert first.startswith("Refused (422): ")
     assert "A correct call looks like: " in first
     assert application(backend)["status"] == "waiting_for_sign_off"
@@ -255,6 +259,7 @@ def test_a_failure_after_the_screen_was_accepted_leaves_the_screen(
     backend, make_screen
 ):
     def script():
+        yield counting()
         yield tool_call("submit_screen", make_screen())
         raise RuntimeError("The model timed out")
 
@@ -280,8 +285,8 @@ def test_an_unknown_tool_is_fed_back_too(backend):
     screener.screen_application(APP, None, stub(*replies))
     assert results(backend)[0] == (
         "Malformed call to get_rubric: there is no such tool; the tools are "
-        "get_screening_input, get_candidate_history, read_sections, calculate_score, "
-        "submit_screen, release_decision"
+        "get_screening_input, get_candidate_history, read_sections, calculate_months, "
+        "calculate_score, submit_screen, release_decision"
     )
 
 
@@ -396,3 +401,56 @@ def test_a_refused_tool_call_reaches_the_model_as_text_not_an_exception(
     told = llm.calls[1][-1].content
     assert told.startswith("Refused (422): ")
     assert told.endswith(tools.TOOL_EXAMPLES["submit_screen"])
+
+
+def test_a_k1_that_differs_from_the_count_is_refused_and_corrected(
+    backend, make_screen
+):
+    wrong = make_screen("reject")
+    wrong["knockouts"]["K1"] = "fail"
+    replies = [
+        counting(),
+        tool_call("submit_screen", wrong, "1"),
+        tool_call("submit_screen", make_screen(), "2"),
+        AIMessage(content="Approved."),
+    ]
+    screener.screen_application(APP, None, stub(*replies))
+    refused = results(backend)[1]
+    assert refused.startswith(
+        "Refused (422): K1 is pass from the months count, not fail"
+    )
+    assert application(backend)["screen"]["knockouts"]["K1"] == "pass"
+
+
+def test_a_malformed_role_gets_the_error_and_an_example(backend, make_screen):
+    bad = tool_call("calculate_months", {"roles": [{"title": "Engineer"}]}, "bad")
+    replies = [bad, *screen_script(make_screen())]
+    report = screener.screen_application(APP, None, stub(*replies))
+    first = results(backend)[0]
+    assert first.startswith("Malformed call to calculate_months: ")
+    assert first.endswith(tools.TOOL_EXAMPLES["calculate_months"])
+    assert report.startswith("APP-5001: approve, 60.0, released.")
+
+
+def test_the_same_malformed_count_twice_ends_the_attempt(backend):
+    bad = {"roles": [{"title": "Engineer"}]}
+    replies = [
+        tool_call("calculate_months", bad, "1"),
+        tool_call("calculate_months", bad, "2"),
+    ]
+    report = screener.screen_application(APP, None, stub(*replies))
+    body = application(backend)
+    assert (body["status"], body["attempts"]) == ("waiting", 1)
+    assert report.startswith("APP-5001: back in the queue (attempt 1 of 2): ")
+
+
+def test_a_count_with_the_backend_down_fails_the_attempt(backend, monkeypatch):
+    def down(application_id, roles):
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(api, "calculate_months", down)
+    report = screener.screen_application(APP, None, stub(counting()))
+    assert application(backend)["status"] == "waiting"
+    assert report == (
+        "APP-5001: back in the queue (attempt 1 of 2): The run failed: no route"
+    )

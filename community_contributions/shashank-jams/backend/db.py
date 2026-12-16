@@ -32,6 +32,11 @@ CREATE TABLE IF NOT EXISTS screens (
     record TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS months (
+    application_id TEXT PRIMARY KEY,
+    record TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS steps (
     step_id INTEGER PRIMARY KEY AUTOINCREMENT,
     application_id TEXT NOT NULL,
@@ -112,6 +117,7 @@ def add_step(conn: sqlite3.Connection, application_id: str, kind: str, detail: s
 def fail_attempt(conn: sqlite3.Connection, application_id: str, error: str) -> None:
     """Record a failed screen: back to waiting, or left for a recruiter at the limit."""
     add_step(conn, application_id, "error", error)
+    conn.execute("DELETE FROM months WHERE application_id = ?", (application_id,))
     conn.execute(
         "UPDATE applications SET attempts = attempts + 1,"
         " status = CASE WHEN attempts + 1 < ? THEN 'waiting'"
