@@ -28,7 +28,7 @@ When asked to implement the plan, as in "Please implement the plan for the scree
 1. Build it, with tests.
 2. Check every success criterion and fix whatever fails.
 3. Review it: run the code review agent, as below, and fix what it finds.
-4. Tick off its criteria in `docs/PLAN.md` and update `docs/STATUS.md`. When a phase adds or changes a table's columns, say in `docs/STATUS.md` how to reset each store that already exists, SQLite and Supabase, with its command.
+4. Tick off its criteria in `docs/PLAN.md`, and rewrite every plan line the build departed from (design, rule table, failure paths, criteria), saying why. Update `docs/STATUS.md`. When a phase adds or changes a table's columns, say in `docs/STATUS.md` how to reset each store that already exists, SQLite and Supabase, with its command.
 5. Commit. The pre-commit hook runs the checks; if it fails, fix the problem and commit again.
 
 When the last phase is done, run `npm run check` and report the results.

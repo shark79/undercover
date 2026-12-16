@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from agent import models
+from agent import checkpoints, models
 from backend import agent_service
 from backend.main import app
 
@@ -58,6 +58,12 @@ def agent_calls(monkeypatch):
     monkeypatch.setattr(agent_service, "send", calls.append)
     monkeypatch.setenv("RESUMESCREENER_AGENT", "http://127.0.0.1:9")
     return calls
+
+
+@pytest.fixture(autouse=True)
+def fresh_checkpoints():
+    """Give each test its own in-memory checkpointer: tests reuse thread ids."""
+    checkpoints.checkpointer.cache_clear()
 
 
 @pytest.fixture(autouse=True)

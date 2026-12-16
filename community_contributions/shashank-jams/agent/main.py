@@ -24,7 +24,7 @@ def work_queue(
         llm or models.model(),
         tools=tools.QUEUE_TOOLS,
         system_prompt=api.get_instructions()["queue"],
-        middleware=[feedback(tools.QUEUE_TOOLS, stop_on_repeat=False)],
+        middleware=[feedback(tools.QUEUE_TOOLS)],
         context_schema=tools.QueueContext,
     )
     context = tools.QueueContext(

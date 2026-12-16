@@ -162,7 +162,7 @@ def test_a_failed_application_does_not_stop_the_run_and_is_tried_again(
     assert sum(k == "error" for k, _ in recorded) == 1
     results = [d for k, d in recorded if k == "tool_result"]
     assert sum(d.startswith("Accepted") for d in results) == 1
-    assert results.count("Released") == 1
+    assert [k for k, _ in recorded].count("release") == 1
 
 
 def test_a_malformed_count_twice_fails_one_attempt_and_the_run_goes_on(
@@ -255,7 +255,7 @@ def test_a_hold_is_done_on_the_to_do_list(backend, make_screen):
     first = waiting(backend)[0]
     replies = [screen(first), todos((first, "done")), AIMessage(content="Done.")]
     hold = make_screen("hold")
-    main.run_queue(1, stub(*replies), stub(*screen_script(hold, release=False)))
+    main.run_queue(1, stub(*replies), stub(*screen_script(hold)))
     assert application(backend, first)["screen"]["decision"] == "hold"
     assert latest(backend)["todos"] == [{"application_id": first, "state": "done"}]
 
@@ -355,10 +355,11 @@ def test_a_backend_error_reading_one_outcome_is_retried_and_the_run_goes_on(
     seen = []
 
     def flaky(application_id):
-        seen.append(application_id)
-        if len(seen) == 1:
+        record = real(application_id)
+        if record["status"] == "decided" and not seen:  # the first outcome read
+            seen.append(application_id)
             raise RuntimeError("The backend hiccuped")
-        return real(application_id)
+        return record
 
     monkeypatch.setattr(api, "get_application", flaky)
     replies = [screen(first), screen(second), AIMessage(content="All done.")]

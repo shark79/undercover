@@ -241,3 +241,12 @@ def test_a_rejection_that_needs_a_sign_off_is_never_released_without_one(
     assert "sign-off" in refused.json()["detail"]
     assert "release" not in kinds(client)
     assert application(client)["released_at"] is None
+
+
+@pytest.mark.parametrize("kind", ["release", "start", "error"])
+def test_only_the_backend_writes_a_start_an_error_or_a_release_step(client, kind):
+    forged = client.post(
+        f"/api/applications/{APP}/steps", json={"kind": kind, "detail": "Released"}
+    )
+    assert forged.status_code == 422
+    assert kinds(client) == []

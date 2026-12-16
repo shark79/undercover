@@ -1,87 +1,63 @@
-"""The screener harness: screens one application with an agent, reports in a line."""
+"""The screener harness: screens one application on its graph, reports in a line."""
 
-import json
 import re
+from typing import Any
 from uuid import uuid4
 
-from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
+from langchain_core.messages import HumanMessage
+from langchain_core.runnables import RunnableConfig
+from langgraph.types import Command
 
-from agent import api, models, tools
-from agent.feedback import RepeatedFailure, feedback
-from agent.forced import forced_screen
+from agent import api, graph, tools
 from agent.tracing import traced
 
-RESULT_LIMIT = 500
 STEP_LIMIT = 60
 NO_SCREEN = "The agent finished without submitting a screen."
 NOT_IN_PROGRESS = 409
 
 
-def label(tool_name: str, route: str | None) -> str:
-    """Name a tool call, saying whether a submitted screen was forced or checked."""
-    return (
-        f"{tool_name} ({route})"
-        if tool_name == "submit_screen" and route
-        else tool_name
-    )
-
-
-def steps(message: BaseMessage) -> list[dict[str, str]]:
-    """Turn one message from the agent into the steps the dashboard shows."""
-    if isinstance(message, ToolMessage):
-        return [{"kind": "tool_result", "detail": message.text[:RESULT_LIMIT]}]
-    if isinstance(message, AIMessage) and message.tool_calls:
-        route = message.additional_kwargs.get("submit_screen")
-        return [
-            {
-                "kind": "tool_call",
-                "detail": f"{label(c['name'], route)} {json.dumps(c['args'])}",
-            }
-            for c in message.tool_calls
-        ]
-    return [{"kind": "reply", "detail": message.text}]
-
-
-def stream_screen(
-    application_id: str, thread_id: str, llm: BaseChatModel | None
-) -> None:
-    """Run the screener agent on one application, recording each step."""
-    agent = create_agent(
-        llm or models.model(),
-        tools=tools.SCREENER_TOOLS,
-        system_prompt=api.get_instructions()["screen"],
-        middleware=[
-            forced_screen(),
-            feedback(tools.SCREENER_TOOLS, stop_on_repeat=True),
-        ],
-        context_schema=tools.ScreenerContext,
-    )
+def config_for(application_id: str, thread_id: str) -> RunnableConfig:
+    """The run config for one application's thread: its id, the limit, the trace."""
     config = traced(application_id, thread_id)
     config["recursion_limit"] = STEP_LIMIT
-    updates = agent.stream(
-        {"messages": [{"role": "user", "content": f"Screen {application_id}."}]},
-        config=config,
-        context=tools.ScreenerContext(application_id),
-        stream_mode="updates",
-    )
-    messages = (m for update in updates for n in update.values() for m in n["messages"])
-    try:
-        for message in messages:
-            for step in steps(message):
-                api.record_step(application_id, step)
-    except RepeatedFailure as failure:
-        api.record_step(
-            application_id, {"kind": "tool_result", "detail": failure.feedback}
-        )
-        raise
+    config["configurable"] = {"thread_id": thread_id}
+    return config
 
 
-def try_screen(application_id: str, thread_id: str, llm: BaseChatModel | None) -> str:
-    """Run the screener; return the error it ends on."""
+def first_input(application_id: str) -> dict[str, Any]:
+    """What a fresh thread starts from."""
+    return {
+        "messages": [HumanMessage(f"Screen {application_id}.")],
+        "application_id": application_id,
+    }
+
+
+def run_graph(
+    application_id: str, thread_id: str, llm: BaseChatModel | None, start: Any
+) -> None:
+    """Run one application's thread from `start`, saving every step.
+
+    If the thread pauses for a sign-off that has landed meanwhile, it resumes at
+    once, in this process.
+    """
+    screener = graph.build(llm, api.get_instructions()["screen"])
+    config = config_for(application_id, thread_id)
+    context = tools.ScreenerContext(application_id)
+    screener.invoke(start, config, context=context, durability="sync")
+    if screener.get_state(config).interrupts:
+        signed = api.get_application(application_id)["sign_off"]
+        if signed:
+            resume = Command(resume=signed)
+            screener.invoke(resume, config, context=context, durability="sync")
+
+
+def try_screen(
+    application_id: str, thread_id: str, llm: BaseChatModel | None, start: Any
+) -> str:
+    """Run the screener's thread; return the error it ends on."""
     try:
-        stream_screen(application_id, thread_id, llm)
+        run_graph(application_id, thread_id, llm, start)
     except Exception as failure:  # noqa: BLE001
         return f"The run failed: {failure}"
     return NO_SCREEN
@@ -138,8 +114,9 @@ def screen_application(
     This is the one place that catches a failure, so nothing reaches the queue agent:
     an application with no screen goes back in the queue, or is left for a
     recruiter after its last attempt, and a backend error is reported, not raised.
-    If settling the attempt fails twice, the application stays in progress until its
-    run finishes (an unscreened one in a run) or it is carried on.
+    A stop (Ctrl-C, a kill) is not caught here: alone, the application stays in
+    progress with its thread; in a run, run_queue still finishes the run and
+    fails it (until durable phase 5).
     """
     thread_id = uuid4().hex
     try:
@@ -151,7 +128,7 @@ def screen_application(
         return f"{application_id}: could not start: {refusal.detail}"
     except Exception as failure:  # noqa: BLE001
         return f"{application_id}: could not start: {failure}"
-    error = try_screen(application_id, thread_id, llm)
+    error = try_screen(application_id, thread_id, llm, first_input(application_id))
     try:
         return report(settle(application_id, error), error)
     except Exception as failure:  # noqa: BLE001

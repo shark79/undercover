@@ -19,14 +19,14 @@ When a rejection needs a sign-off, the graph pauses with `interrupt()`. The recr
 
 ## Why this design
 
-- **The graph takes the lab's shape:** state, nodes and conditional edges. There are four nodes: `agent`, `tools`, `sign_off` and `release`.
+- **The graph takes the lab's shape:** state, nodes and conditional edges. There are five nodes: `agent`, `tools`, `route`, `sign_off` and `release`.
   - The `agent` node calls the model, and forces the screen where the server can, as `agent/forced.py` does today.
   - The `tools` node is LangGraph's `ToolNode`, as in the lab. It injects each tool's `ToolRuntime`, and its `wrap_tool_call` does the feedback that `agent/feedback.py`'s middleware does today and records each result as a step.
   - Releasing gets a node of its own, as paying does in the lab. LangGraph reruns an interrupted node from the top, so nothing that writes may sit before `interrupt()`.
-- **The backend decides where the graph goes next; the graph only reads it.** After a `submit_screen` call that succeeded, the `after_tools` edge reads the application. It looks through every `ToolMessage` from the last `tools` step, since `submit_screen` may share a turn with other calls, and tells success by the message's status, not its text: the feedback wrapper sets `status="error"` on every refusal and malformed call. Then:
+- **The backend decides where the graph goes next; the graph only reads it.** The `after_tools` edge only checks the saved messages: after a `submit_screen` call that succeeded it goes to the `route` node, which reads the application and returns `Command(goto=...)`. (Built first as a read in the edge, a failed read left the tools step saved and no next node, so invoking the thread again did nothing: an edge runs inside its node's task, whose writes count as done. A failed node runs again from the saved step.) `after_tools` looks through every `ToolMessage` from the last `tools` step, since `submit_screen` may share a turn with other calls, and tells success by the message's status, not its text: the feedback wrapper sets `status="error"` on every refusal and malformed call. Then:
   - `waiting_for_sign_off` goes to `sign_off`.
-  - A hold goes to `END`.
-  - Anything else goes to `release`.
+  - `in_progress` goes to `release`.
+  - Anything else (a hold, or one already released) goes to `END`.
 
   The graph never works out whether a sign-off is needed. The backend refuses a release that lacks one, whatever the agent does.
 - **The model's part ends when the screen is accepted.** The screener loses `release_decision`. Its instructions' "Done" becomes "`submit_screen` has accepted your screen."
@@ -53,7 +53,7 @@ When a rejection needs a sign-off, the graph pauses with `interrupt()`. The recr
   - **`carry_on`** (a new run, or `uv run -m agent <id>`) dispatches on the application's state:
     - Not `in_progress`: left alone. That covers waiting, waiting for sign-off, decided and left for a recruiter.
     - `in_progress` with a screen: resumes the interrupt if there is one with a sign-off. Otherwise it calls the release function directly, the same one the `release` node uses, and never goes through the graph. (A `Command` on a thread with no checkpoint would start the graph from `START`, and on a thread waiting at `tools` it would run the pending tools.)
-    - `in_progress` with no screen and a checkpoint with a next node: invokes with `None`.
+    - `in_progress` with no screen and a checkpoint with a next node: invokes with `None`. The next node can't be `route`: it follows only an accepted screen, which the branch above handles.
     - `in_progress` with no screen and no checkpoint: starts the graph on the same thread.
     - `in_progress` with no screen and a checkpoint with no next node (the model stopped with no screen, and settling never ran): settles with `NO_SCREEN`.
     - Whatever branch runs, an error or an end with no screen settles the attempt the way `screen_application` does (`settle`, with the error or `NO_SCREEN`). So the application goes back to waiting with an attempt counted, and is never left in progress with no run.
@@ -99,7 +99,7 @@ When a rejection needs a sign-off, the graph pauses with `interrupt()`. The recr
 |---|---|
 | A rejection is released only after a sign-off, except on K4's answers | `release_decision` endpoint (the existing `requires_sign_off` result on the stored screen) |
 | A hold is never released | `release_decision` endpoint |
-| Which way the graph goes after a screen | the backend's status, read by the `after_tools` edge; the graph applies no rule |
+| Which way the graph goes after a screen | the backend's status, read by the `route` node; the graph applies no rule |
 | Only recruiters who may sign off can sign off | `sign_off_rejection`, unchanged |
 | A repeated screen or release is done; a different screen is refused | `submit_screen` and `release_decision` endpoints |
 | A screened application's count can't change | `calculate_months` endpoint |
@@ -134,7 +134,7 @@ One bad application never stops the run, and a sign-off never depends on the age
 
 - **Langfuse can't be reached, or a callback raises:** LangChain logs a callback error and carries on. Test: a callback that raises, and the screen still completes.
 - **A checkpoint write fails after `submit_screen` committed** (Supabase down mid-screen): it raises inside the graph. The screen stands, `fail_screening` is refused, and the application stays `in_progress` without blocking the run. The next run releases it. Test: `put` raises on the call after the screen is accepted.
-- **The `after_tools` read fails after `submit_screen` committed:** same as above. Test.
+- **The `route` node's read fails after `submit_screen` committed:** same as above, and the thread stops with `route` next, which runs again when it is invoked. Test.
 - **The `sign_off` node's backend read fails:** the attempt ends with the screen stored and the application `waiting_for_sign_off`. The thread isn't paused at an interrupt (its next node is `sign_off`), so the service leaves it. Once the application is signed off, the next run's "screened" branch releases it. Test. This goes in Known limits: such a sign-off waits for the next run.
 - **The release fails** (backend down): the screen stands and the application stays `in_progress` without blocking the run. The next run releases it. Test.
 - **Carrying on fails** (the thread read, the model, or the same failure twice): `carry_on` has one guard, like `screen_application`'s, and settles the attempt. The application goes back to waiting with an attempt counted, and the run goes on to the next application. Test.
@@ -249,7 +249,8 @@ Success criteria:
   - **The edges:**
     - `START` goes to `agent`.
     - `agent` goes to `tools`, or to `END` when the model stops calling tools.
-    - `after_tools`: `tools` goes to `agent`, or, after an accepted `submit_screen`, to `sign_off`, `release` or `END` by the application's status.
+    - `after_tools`: `tools` goes to `agent`, or, after an accepted `submit_screen`, to `route`. It reads nothing.
+    - `route`: a node that reads the application and goes to `sign_off`, `release` or `END` by its status.
     - `sign_off` goes to `release`, and `release` goes to `END`.
   - **The limit:** `recursion_limit` stays 60 for each invoke. A carry-on after a kill gets a fresh 60, which goes in Known limits.
 - `agent/checkpoints.py`: `checkpointer()` returns a `PostgresSaver` on a psycopg `ConnectionPool(min_size=1, max_size=4, open=True)` when `DATABASE_URL` is set. The connections use `autocommit`, `prepare_threshold=0`, `dict_row` and the search path `resumescreener`. The schema is created if it is missing, then `setup()` runs once. Without `DATABASE_URL`, it returns one `InMemorySaver` per process. The conftest's autouse fixture swaps in a fresh one for each test.
@@ -263,25 +264,25 @@ Success criteria:
 - `agent/feedback.py`: the error-and-example text and the repeat check become one helper, used by the screener's `tools` node and the queue agent's middleware. `stop_on_repeat` goes, since its only remaining caller passes `False`. The `wrap_model_call` in `forced.py` goes. Its `ask` stays, with a new signature that the graph's `agent` node can call: `ask(model, system, messages, draft)`, in place of a `ModelRequest`.
 
 Success criteria (stub model, in-memory checkpointer):
-- [ ] An approve, and a rejection on K4's answers, are each released once, straight after the screen, with no pause.
-- [ ] A rejection that needs a sign-off stops at `sign_off`: `get_state(...).next` is `("sign_off",)` with one interrupt, the application is `waiting_for_sign_off`, and nothing is released.
-- [ ] A hold ends the graph with nothing released and no interrupt.
-- [ ] After a sign-off through the backend, `Command(resume=...)` releases the application once. Resuming a second time from the paused checkpoint (its `checkpoint_id`) reaches the backend's release again, which returns the application: still one release and one `release` step.
-- [ ] If the sign-off is already saved when the graph reaches `sign_off`, the graph releases with no pause. If it lands after the pause but before the screener's re-read, the screener resumes it in the same process.
-- [ ] A screen stopped by `KeyboardInterrupt` raised inside a node after `calculate_months` leaves the application `in_progress` with attempt 0 and its count. Invoking the same thread again with `None` carries on: the earlier tool calls aren't repeated, and it ends with one screen, attempt 0 and the same count.
-- [ ] A model error fails the attempt: the application is back to waiting with attempt 1 and no count, and its next screen starts on a new thread.
-- [ ] In a run with a second application after it, each of these leaves the screen stored, the application `in_progress`, and the second application started and screened: a failed release (backend down); `put` raising on the call after the screen is accepted; the `after_tools` read failing. Invoking the first thread again releases it.
-- [ ] The `sign_off` node's read failing ends the attempt with the screen stored and the application `waiting_for_sign_off`. Signed off, it is released by the next `carry_on` through the "screened" branch.
-- [ ] `submit_screen` in the same turn as another tool call still routes by the backend's status.
-- [ ] The same failure twice, with a restart between them, still ends the attempt.
-- [ ] Every behavior of the old harness still has its test on the graph:
+- [x] An approve, and a rejection on K4's answers, are each released once, straight after the screen, with no pause.
+- [x] A rejection that needs a sign-off stops at `sign_off`: `get_state(...).next` is `("sign_off",)` with one interrupt, the application is `waiting_for_sign_off`, and nothing is released.
+- [x] A hold ends the graph with nothing released and no interrupt.
+- [x] After a sign-off through the backend, `Command(resume=...)` releases the application once. Resuming a second time from the paused checkpoint (its `checkpoint_id`) reaches the backend's release again, which returns the application: still one release and one `release` step.
+- [x] If the sign-off is already saved when the graph reaches `sign_off`, the graph releases with no pause. If it lands after the pause but before the screener's re-read, the screener resumes it in the same process.
+- [x] A screen stopped by `KeyboardInterrupt` raised inside a node after `calculate_months` leaves the application `in_progress` with attempt 0 and its count. Invoking the same thread again with `None` carries on: the earlier tool calls aren't repeated, and it ends with one screen, attempt 0 and the same count.
+- [x] A model error fails the attempt: the application is back to waiting with attempt 1 and no count, and its next screen starts on a new thread.
+- [x] In a run with a second application after it, each of these leaves the screen stored, the application `in_progress`, and the second application started and screened: a failed release (backend down); `put` raising on the call after the screen is accepted; the `route` read failing. Invoking the first thread again releases it.
+- [x] The `sign_off` node's read failing ends the attempt with the screen stored and the application `waiting_for_sign_off`. Signed off, it is released by the next `carry_on` through the "screened" branch.
+- [x] `submit_screen` in the same turn as another tool call still routes by the backend's status.
+- [x] The same failure twice, with a restart between them, still ends the attempt.
+- [x] Every behavior of the old harness still has its test on the graph:
   - the exact error and an example for a malformed or refused call
   - the same failure twice ending the attempt
   - forced, checked and fallback screens
   - the step limit
   - each section read recorded as a step
   - the report built from the backend's record
-- [ ] `uv run pytest` is green with `../../.env` moved out of the way, with coverage at least 80%.
+- [x] `uv run pytest` is green with `../../.env` moved out of the way, with coverage at least 80%.
 
 ## Phase 5: the agent's service, and carrying on
 

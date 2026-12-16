@@ -51,7 +51,6 @@ def test_the_screeners_tools_are_exactly_these():
         "calculate_months",
         "calculate_score",
         "submit_screen",
-        "release_decision",
     ]
 
 
@@ -105,39 +104,35 @@ def test_an_unknown_section_comes_back_as_a_refusal_and_reads_nothing(
 def test_the_report_comes_from_the_stored_screen_not_the_models_text(
     backend, make_screen
 ):
-    replies = screen_script(make_screen(), rationale="I rejected this one.")
+    replies = screen_script(make_screen())
     report = screener.screen_application(APP, None, stub(*replies))
     assert report == (
         "APP-5001: approve, 60.0, released. The candidate meets the bar on C1 and C3."
     )
 
 
-def test_submit_and_release_reply_with_one_short_line(backend, make_screen):
+def test_submit_replies_with_one_short_line_and_the_graph_releases(
+    backend, make_screen
+):
     screener.screen_application(APP, None, stub(*screen_script(make_screen())))
     found = results(backend)
-    assert found[5] == "Accepted: approve, score 60.0, ready to release"
-    assert found[6] == "Released"
+    assert found[-1] == "Accepted: approve, score 60.0, ready to release"
+    assert steps(backend)[-1]["kind"] == "release"
 
 
 def test_a_rejection_reports_waiting_for_sign_off(backend, make_screen):
     replies = screen_script(make_screen("reject"))
     report = screener.screen_application(APP, None, stub(*replies))
     assert report.startswith("APP-5001: reject, 60.0, waiting for sign-off.")
-    assert results(backend)[5] == "Accepted: reject, score 60.0, waiting for sign-off"
-    assert results(backend)[6].startswith("Refused (409)")
+    assert results(backend)[-1] == "Accepted: reject, score 60.0, waiting for sign-off"
+    assert "release" not in [s["kind"] for s in steps(backend)]
 
 
 def test_a_hold_reports_a_hold_for_a_recruiter(backend, make_screen):
     report = screener.screen_application(
-        APP, None, stub(*screen_script(make_screen("hold"), release=False))
+        APP, None, stub(*screen_script(make_screen("hold")))
     )
     assert report.startswith("APP-5001: hold, 60.0, a hold for a recruiter.")
-
-
-def test_an_approve_that_was_never_released_says_so(backend, make_screen):
-    replies = screen_script(make_screen(), release=False)
-    report = screener.screen_application(APP, None, stub(*replies))
-    assert report.startswith("APP-5001: approve, 60.0, not released.")
 
 
 def own_and_forced(make_screen):
@@ -148,7 +143,7 @@ def own_and_forced(make_screen):
 
 def test_a_forcing_server_replaces_the_models_screen(backend, forcing, make_screen):
     own, forced = own_and_forced(make_screen)
-    llm = stub(*screen_script(own, release=False), forced=[forced])
+    llm = stub(*screen_script(own), forced=[forced])
     screener.screen_application(APP, None, llm)
     assert application(backend)["screen"]["score"] == 60.0
     calls = [s["detail"] for s in steps(backend) if s["kind"] == "tool_call"]
@@ -161,7 +156,7 @@ def test_a_forcing_server_replaces_the_models_screen(backend, forcing, make_scre
 
 def test_a_server_that_cannot_force_uses_the_models_own_screen(backend, make_screen):
     own, forced = own_and_forced(make_screen)
-    llm = stub(*screen_script(own, release=False), forced=[forced])
+    llm = stub(*screen_script(own), forced=[forced])
     screener.screen_application(APP, None, llm)
     assert application(backend)["screen"]["score"] == 20.0
     calls = [s["detail"] for s in steps(backend) if s["kind"] == "tool_call"]
@@ -174,7 +169,7 @@ def test_a_server_that_rejects_the_schema_falls_back_to_the_models_screen(
 ):
     own, _ = own_and_forced(make_screen)
     forced = [RuntimeError("response_format is not supported")]
-    llm = stub(*screen_script(own, release=False), forced=forced)
+    llm = stub(*screen_script(own), forced=forced)
     report = screener.screen_application(APP, None, llm)
     assert report.startswith("APP-5001: reject, 20.0, waiting for sign-off")
     assert application(backend)["attempts"] == 0
@@ -256,16 +251,14 @@ def test_a_model_that_raises_is_caught_and_the_application_goes_back(backend):
 
 
 def test_a_failure_after_the_screen_was_accepted_leaves_the_screen(
-    backend, make_screen
+    backend, make_screen, monkeypatch
 ):
-    def script():
-        yield counting()
-        yield tool_call("submit_screen", make_screen())
-        raise RuntimeError("The model timed out")
+    def down(application_id):
+        raise httpx.ConnectError("The backend is down")
 
-    report = screener.screen_application(
-        APP, None, stub(*[]).model_copy(update={"messages": script()})
-    )
+    monkeypatch.setattr(api, "release_decision", down)
+    replies = [counting(), tool_call("submit_screen", make_screen())]
+    report = screener.screen_application(APP, None, stub(*replies))
     body = application(backend)
     assert (body["status"], body["attempts"]) == ("in_progress", 0)
     assert not [s for s in steps(backend) if s["kind"] == "error"]
@@ -286,7 +279,7 @@ def test_an_unknown_tool_is_fed_back_too(backend):
     assert results(backend)[0] == (
         "Malformed call to get_rubric: there is no such tool; the tools are "
         "get_screening_input, get_candidate_history, read_sections, calculate_months, "
-        "calculate_score, submit_screen, release_decision"
+        "calculate_score, submit_screen"
     )
 
 

@@ -13,9 +13,7 @@ The backend checks every screen against the rubric, including the knock-outs and
 
 ## Done
 
-- `submit_screen` has accepted your screen.
-- For an approve or reject the backend lets through, `release_decision` has released it. A refused release of a rejection awaiting sign-off is expected: leave it.
-- You finish with the decision and the rationale.
+- `submit_screen` has accepted your screen. Releasing it, and any sign-off it waits for, come after you.
 
 ## Rationale
 

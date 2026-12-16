@@ -102,13 +102,6 @@ def submit_screen(runtime: ToolRuntime[ScreenerContext], **screen: Any) -> str:
 
 
 @tool
-def release_decision(runtime: ToolRuntime[ScreenerContext]) -> str:
-    """Release an approve or reject to the candidate, once it is final."""
-    api.release_decision(runtime.context.application_id)
-    return "Released"
-
-
-@tool
 def list_waiting_applications() -> str:
     """List the waiting applications, oldest first, with their attempts."""
     keys = ("application_id", "submitted_on", "attempts")
@@ -137,7 +130,6 @@ SCREENER_TOOLS = [
     calculate_months,
     calculate_score,
     submit_screen,
-    release_decision,
 ]
 QUEUE_TOOLS = [list_waiting_applications, write_todos, screen_one_application]
 
@@ -159,7 +151,6 @@ TOOL_EXAMPLES = {
         'hold_reasons=[], decision="approve", reference=["C1", "C3"], '
         'rationale="Two or three sentences citing ids.")'
     ),
-    "release_decision": "release_decision()",
     "list_waiting_applications": "list_waiting_applications()",
     "write_todos": (
         'write_todos(todos=[{"application_id": "APP-5001", "state": "to_do"}])'

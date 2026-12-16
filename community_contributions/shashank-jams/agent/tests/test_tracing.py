@@ -82,7 +82,7 @@ def test_every_model_call_carries_the_application_and_thread_session(
     monkeypatch.setattr(tracing, "CallbackHandler", lambda: recorder)
     screener.screen_application(APP, None, stub(*screen_script(make_screen())))
     session = f"{APP}-{thread_of(backend)}"
-    assert len(recorder.metadata) >= 7
+    assert len(recorder.metadata) >= 6
     assert {m["langfuse_session_id"] for m in recorder.metadata} == {session}
     assert recorder.metadata[0]["langfuse_trace_name"] == f"screen {APP}"
 

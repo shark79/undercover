@@ -66,8 +66,8 @@ def counting(call_id="m"):
     return tool_call("calculate_months", {"roles": ROLES}, call_id=call_id)
 
 
-def screen_script(screen, rationale="Approved on C1 and C3.", release=True):
-    """A model's whole screen of one application, ending in its final reply."""
+def screen_script(screen):
+    """A model's whole screen of one application; the graph ends at the screen."""
     return [
         tool_call("get_screening_input", call_id="1"),
         tool_call("get_candidate_history", call_id="2"),
@@ -79,8 +79,6 @@ def screen_script(screen, rationale="Approved on C1 and C3.", release=True):
         counting(),
         tool_call("calculate_score", {"ratings": screen["ratings"]}, call_id="4"),
         tool_call("submit_screen", screen, call_id="5"),
-        *([tool_call("release_decision", call_id="6")] if release else []),
-        AIMessage(content=rationale),
     ]
 
 

@@ -204,19 +204,23 @@ class FailScreening(BaseModel):
     error: str = Field(min_length=1)
 
 
-StepKind = Literal[
-    "start", "tool_call", "tool_result", "reply", "error", "read", "release"
-]
+# The steps the agent may record. Only the backend writes a start, an error (the
+# reason an attempt failed, which the dashboard shows) or a release, so none of
+# them can be forged through the API.
+AgentStepKind = Literal["tool_call", "tool_result", "reply", "read"]
+StepKind = AgentStepKind | Literal["start", "error", "release"]
 
 
 class NewStep(BaseModel):
-    kind: StepKind
+    kind: AgentStepKind
     detail: str
 
 
-class Step(NewStep):
+class Step(BaseModel):
     step_id: int
     at: str
+    kind: StepKind
+    detail: str
 
 
 class ScoreResult(BaseModel):

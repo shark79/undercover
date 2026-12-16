@@ -11,7 +11,10 @@ export default defineConfig({
   outputDir: "e2e/test-results",
   reporter: "list",
   workers: 1,
-  use: { baseURL: `http://localhost:${dashboardPort}` },
+  use: {
+    baseURL: `http://localhost:${dashboardPort}`,
+    trace: "retain-on-failure",
+  },
   webServer: [
     {
       command: "node e2e/agent-stand-in.ts",
