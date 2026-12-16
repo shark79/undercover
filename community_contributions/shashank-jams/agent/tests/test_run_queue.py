@@ -298,10 +298,12 @@ def test_an_application_started_alone_stays_in_progress_through_a_whole_run(
     assert application(backend, "APP-5001")["status"] == "decided"
 
 
-def test_a_run_that_is_unfinished_is_not_started_again(backend):
-    backend.post("/api/runs", json={"cap": 1})
-    with pytest.raises(api.Refused, match="A run is unfinished"):
-        main.run_queue(1, stub())
+def test_an_unfinished_run_is_finished_by_the_next_run(backend):
+    old = backend.post("/api/runs", json={"cap": 1}).json()["run_id"]
+    main.run_queue(1, stub(AIMessage(content="Nothing to do.")))
+    finished = backend.get(f"/api/runs/{old}").json()
+    assert (bool(finished["finished_at"]), finished["summary"]) == (True, main.STOPPED)
+    assert latest(backend)["run_id"] != old
 
 
 def test_a_wrong_left_for_recruiter_is_refused_by_the_backend_and_told_to_the_model(
@@ -416,15 +418,14 @@ def test_a_queue_agent_that_fails_midway_finishes_the_run(backend):
     assert "in_progress" not in {a["status"] for a in queue}
 
 
-def test_an_interrupt_fails_what_is_in_progress_and_finishes_the_run(backend):
+def test_an_interrupt_leaves_the_run_and_its_application_for_the_next_run(backend):
     llm = stub(screen("APP-5001"))
     with pytest.raises(KeyboardInterrupt):
         main.run_queue(1, llm, InterruptedModel(messages=iter([])))
     run = latest(backend)
-    assert run["summary"] == "The run stopped: KeyboardInterrupt"
-    assert run["finished_at"]
+    assert (run["finished_at"], run["summary"]) == (None, None)
     body = application(backend, "APP-5001")
-    assert (body["status"], body["attempts"]) == ("waiting", 1)
+    assert (body["status"], body["attempts"]) == ("in_progress", 0)
 
 
 def test_nothing_waiting_starts_no_run(backend):

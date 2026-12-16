@@ -286,7 +286,7 @@ Success criteria (stub model, in-memory checkpointer):
 
 ## Phase 5: the agent's service, and carrying on
 
-- `agent/service.py` is a FastAPI app, the agent's entry point. `POST /api/applications/{id}/resume` (`operation_id="resume_application"`, a one-line docstring, no optional inputs) answers 202. In a background task, it resumes the thread only if it is paused at its interrupt with a sign-off saved. Otherwise it changes nothing. `uv run -m agent.service` starts it on the port in `RESUMESCREENER_AGENT` (default 8102), so the backend and the service never disagree.
+- `agent/service.py` is a FastAPI app, the agent's entry point. `POST /api/applications/{id}/resume` (`operation_id="resume_application"`, a one-line docstring, no optional inputs) answers 202. In a background task, it resumes the thread only if it is paused at its interrupt with a sign-off saved. Otherwise it changes nothing. `uv run -m agent.service` starts it on the host and port in `RESUMESCREENER_AGENT` (default 8102, written once in `backend/settings.py`; an address with no port is refused), so the backend and the service never disagree. It builds its checkpointer once at startup (a FastAPI lifespan), so two resumes at once can't build two pools (added after review: `@cache` doesn't lock its first call).
 - `agent/screener.py`: `carry_on(application_id, llm)` dispatches as "Who carries on what" says:
   - Not `in_progress`: left alone, with a line.
   - Screened: resumes a signed-off interrupt, or calls `release` directly. It never calls the model.
@@ -303,22 +303,22 @@ Success criteria (stub model, in-memory checkpointer):
 - `package.json`: `dev:agent` is `uv run --env-file ../../.env -m agent.service`, and `npm run dev` starts it beside the backend and the dashboard.
 
 Success criteria:
-- [ ] Test: the service's `resume_application`, on a rejection paused and then signed off, answers 202, and the application is released once with the recruiter recorded.
-- [ ] Test: `resume_application` on an application whose graph hasn't reached `sign_off` yet changes nothing and writes no checkpoint. That graph releases on its own when it gets there.
-- [ ] Test: `resume_application` on a waiting, a decided and a held application answers 202 and changes nothing, with no model call (a stub model that fails if called).
-- [ ] Test: `carry_on` on a screened application with no checkpoint releases it with no model call.
-- [ ] Test: a run stopped by `KeyboardInterrupt` partway through an application leaves the run unfinished and the application in progress. The next `run_queue` carries the application on with the same thread, attempts unchanged, one screen and the same count. It then finishes the old run with the stopped summary and starts its own run.
-- [ ] Test: with nothing waiting, `run_queue` still carries on the unfinished run's application and finishes that run.
-- [ ] Test: a rejection signed off while no service was running is resumed and released by the next run, before the run starts.
-- [ ] Test: an unscreened application screened alone, still in progress, is left alone by a new run (the existing `test_run_queue.py` test stays).
-- [ ] Test: `carry_on` with the checkpointer failing returns a line, the application ends waiting with attempt 1, and the next run still starts.
-- [ ] Test: `carry_on` whose model raises leaves the application waiting with attempt 1. A new run then finishes the old run, and no application is left in progress.
-- [ ] Test: `carry_on` on an unscreened thread that ended with no next node settles it with `NO_SCREEN` (waiting, attempt 1), with no model call.
-- [ ] Test: an application that failed back to waiting from the stopped run, then was started alone and is still in progress, is not carried on by the new run (it is in `Run.started`, but its `run_id` is empty).
-- [ ] Test: the service's resume failing (the checkpointer raising) answers 202, logs the line, and leaves the application `in_progress` for the next run, which releases it.
-- [ ] Test: `uv run -m agent APP-5001` on an in-progress application carries it on rather than being refused. This replaces the refusal test at `agent/tests/test_screener.py:275-280`.
-- [ ] `npm run dev` starts all three, and `curl -X POST localhost:8102/api/applications/APP-5001/resume` on a waiting application answers 202 and changes nothing.
-- [ ] `npm run check` is green with `../../.env` moved out of the way.
+- [x] Test: the service's `resume_application`, on a rejection paused and then signed off, answers 202, and the application is released once with the recruiter recorded.
+- [x] Test: `resume_application` on an application whose graph hasn't reached `sign_off` yet changes nothing and writes no checkpoint. That graph releases on its own when it gets there.
+- [x] Test: `resume_application` on a waiting, a decided and a held application answers 202 and changes nothing, with no model call (a stub model that fails if called).
+- [x] Test: `carry_on` on a screened application with no checkpoint releases it with no model call.
+- [x] Test: a run stopped by `KeyboardInterrupt` partway through an application leaves the run unfinished and the application in progress. The next `run_queue` carries the application on with the same thread, attempts unchanged, one screen and the same count. It then finishes the old run with the stopped summary and starts its own run.
+- [x] Test: with nothing waiting, `run_queue` still carries on the unfinished run's application and finishes that run.
+- [x] Test: a rejection signed off while no service was running is resumed and released by the next run, before the run starts.
+- [x] Test: an unscreened application screened alone, still in progress, is left alone by a new run (the existing `test_run_queue.py` test stays).
+- [x] Test: `carry_on` with the checkpointer failing returns a line, the application ends waiting with attempt 1, and the next run still starts.
+- [x] Test: `carry_on` whose model raises leaves the application waiting with attempt 1. A new run then finishes the old run, and no application is left in progress.
+- [x] Test: `carry_on` on an unscreened thread that ended with no next node settles it with `NO_SCREEN` (waiting, attempt 1), with no model call.
+- [x] Test: an application that failed back to waiting from the stopped run, then was started alone and is still in progress, is not carried on by the new run (it is in `Run.started`, but its `run_id` is empty).
+- [x] Test: the service's resume failing (the checkpointer raising) answers 202, logs the line, and leaves the application `in_progress` for the next run, which releases it.
+- [x] Test: `uv run -m agent APP-5001` on an in-progress application carries it on rather than being refused. It goes through `screener.screen_alone`, which carries on an in-progress application and otherwise calls `screen_application`. The refusal test at `agent/tests/test_screener.py:275-280` stays, since `screen_application` itself still refuses to start one in progress (built so: the CLI's choice sits in one function, and the run's screens keep the refusal).
+- [x] `npm run dev` starts all three, and `curl -X POST localhost:8102/api/applications/APP-5001/resume` on a waiting application answers 202 and changes nothing.
+- [x] `npm run check` is green with `../../.env` moved out of the way.
 
 ## Phase 6: the live checks and the docs
 

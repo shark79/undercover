@@ -114,9 +114,12 @@ def screen_application(
     This is the one place that catches a failure, so nothing reaches the queue agent:
     an application with no screen goes back in the queue, or is left for a
     recruiter after its last attempt, and a backend error is reported, not raised.
-    A stop (Ctrl-C, a kill) is not caught here: alone, the application stays in
-    progress with its thread; in a run, run_queue still finishes the run and
-    fails it (until durable phase 5).
+    A stop is not caught: a kill, or Ctrl-C on a screen alone, leaves the
+    application in progress, with its thread, attempt and count, for the next run
+    to carry on if it was in a run, or `uv run -m agent <id>` if it was alone (a
+    run only releases one that is already screened). In a queue run the screener runs on
+    the queue agent's tool thread, so Ctrl-C leaves the run unfinished but lets
+    the screen finish.
     """
     thread_id = uuid4().hex
     try:
@@ -133,3 +136,79 @@ def screen_application(
         return report(settle(application_id, error), error)
     except Exception as failure:  # noqa: BLE001
         return f"{application_id}: the outcome could not be recorded: {failure}"
+
+
+def try_carry_on(record: dict, llm: BaseChatModel | None) -> str:
+    """Carry an in-progress application on from its saved thread; return the error.
+
+    Only a thread with no screen reaches the model. A screened one is resumed at a
+    signed-off pause, or else released directly, never through the graph.
+    """
+    application_id, thread_id = record["application_id"], record["thread_id"]
+    try:
+        saved = graph.build(llm, "").get_state(config_for(application_id, thread_id))
+        if record["screen"]:
+            if saved.interrupts and record["sign_off"]:
+                resume = Command(resume=record["sign_off"])
+                run_graph(application_id, thread_id, llm, resume)
+            else:
+                graph.release(application_id)
+        elif saved.next:
+            run_graph(application_id, thread_id, llm, None)
+        elif not saved.values:
+            run_graph(application_id, thread_id, llm, first_input(application_id))
+    except Exception as failure:  # noqa: BLE001
+        return f"The run failed: {failure}"
+    return NO_SCREEN
+
+
+def carry_on(application_id: str, llm: BaseChatModel | None = None) -> str:
+    """Carry on an application left in progress, and return a one-line report.
+
+    One guard, as in screen_application: an error, or an end with no screen,
+    settles the attempt, so nothing is left in progress with no one on it.
+    """
+    try:
+        record = api.get_application(application_id)
+    except Exception as failure:  # noqa: BLE001
+        return f"{application_id}: could not be carried on: {failure}"
+    if record["status"] != "in_progress":
+        return f"{application_id}: {record['status']}, left as it is"
+    error = try_carry_on(record, llm)
+    try:
+        return report(settle(application_id, error), error)
+    except Exception as failure:  # noqa: BLE001
+        return f"{application_id}: the outcome could not be recorded: {failure}"
+
+
+def resume_if_paused(application_id: str) -> str:
+    """Resume a thread paused at its sign-off, once the sign-off is saved.
+
+    Anything else is left alone: a thread still running reaches the sign-off
+    itself, and the screener resumes it there.
+    """
+    try:
+        record = api.get_application(application_id)
+        thread_id = record["thread_id"]
+        paused = (
+            thread_id
+            and graph.build(None, "")
+            .get_state(config_for(application_id, thread_id))
+            .interrupts
+        )
+        if not (record["sign_off"] and record["status"] == "in_progress" and paused):
+            return f"{application_id}: not paused at a saved sign-off, left as it is"
+    except Exception as failure:  # noqa: BLE001
+        return f"{application_id}: could not be resumed: {failure}"
+    return carry_on(application_id)
+
+
+def screen_alone(application_id: str, llm: BaseChatModel | None = None) -> str:
+    """Screen one application alone, or carry it on if it was left in progress."""
+    try:
+        in_progress = api.get_application(application_id)["status"] == "in_progress"
+    except Exception:  # noqa: BLE001  screen_application reports why it can't start
+        in_progress = False
+    if in_progress:
+        return carry_on(application_id, llm)
+    return screen_application(application_id, None, llm)

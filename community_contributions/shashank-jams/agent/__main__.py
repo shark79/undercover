@@ -5,11 +5,11 @@ import argparse
 from dotenv import load_dotenv
 
 from agent.main import run_queue
-from agent.screener import screen_application
+from agent.screener import screen_alone
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Screen the ids named, each alone with no run, or work the queue in one run."""
+    """Screen the ids named, each alone (or carried on), or work the queue in a run."""
     load_dotenv(override=True)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="*", help="applications to screen, with no run")
@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--cap must be at least 1")
     if args.ids:
         for application_id in args.ids:
-            print(screen_application(application_id, None))
+            print(screen_alone(application_id))
     else:
         print(run_queue(args.cap))
 

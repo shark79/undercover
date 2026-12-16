@@ -127,6 +127,11 @@ def start_run(cap: int) -> dict[str, Any]:
     return call("POST", "/api/runs", {"cap": cap})
 
 
+def get_latest_run() -> dict[str, Any] | None:
+    """Return the latest run, or None when there has been none."""
+    return call("GET", "/api/runs/latest")
+
+
 def get_run(run_id: str) -> dict[str, Any]:
     """Return one run."""
     return call("GET", f"/api/runs/{run_id}")
