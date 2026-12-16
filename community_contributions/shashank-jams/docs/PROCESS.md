@@ -1,6 +1,6 @@
 # Process
 
-Run everything from this folder, `community_contributions/shashank-jams/`. `uv sync` and `npm install` here install everything. `npm run dev` starts the backend and the dashboard.
+Run everything from this folder, `community_contributions/shashank-jams/`. `uv sync` and `npm install` here install everything. `npm run dev` starts the backend, the dashboard and the agent's service. `npm run seed` resets the queue on Supabase; stop `npm run dev` first.
 
 `npm run check` runs every check:
 

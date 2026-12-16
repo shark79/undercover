@@ -14,6 +14,9 @@ We want an AI agent, the ResumeScreener Agent, to work the queue the way a recru
 - check the four knock-outs, rate the eight criteria and work out the score
 - approve, reject or hold the application
 - explain the decision in two or three sentences, citing the knock-outs or criteria it rests on
+- release an approve, or a rejection on K4's answers, straight away; for a rejection that needs a recruiter's sign-off, wait for the sign-off, keeping everything it has worked out, and release the rejection as soon as a recruiter signs off on the dashboard, or the next time it runs if it isn't running then
+
+The agent saves its work after every step. If it is stopped partway through an application, the next run carries on from where it got to, and that doesn't count as a new attempt; a run that was stopped is finished by the next one. Each application the agent screens is traced, including work that carries on after a pause, and our records are kept in a hosted database.
 
 Our goal is to screen applications straight through, as accurately as our recruiters do, and to treat every candidate the same way.
 
