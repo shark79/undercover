@@ -16,7 +16,7 @@ export default defineConfig({
       command: `node e2e/reset-db.ts && uv run -m uvicorn backend.main:app --port ${backendPort}`,
       url: `http://127.0.0.1:${backendPort}/api/health`,
       reuseExistingServer: false,
-      env: { RESUMESCREENER_DB: database },
+      env: { RESUMESCREENER_DB: database, DATABASE_URL: "" },
     },
     {
       command: `npx vite dashboard --port ${dashboardPort} --strictPort`,

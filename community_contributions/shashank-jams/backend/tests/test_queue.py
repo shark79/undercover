@@ -46,7 +46,7 @@ def test_recruiters(client):
 
 def test_seeding_once(client):
     with db.connection() as conn:
-        conn.execute("UPDATE applications SET status = 'decided'")
+        db.write(conn, "UPDATE applications SET status = 'decided'")
     db.init()
     assert {a["status"] for a in client.get("/api/applications").json()} == {"decided"}
 
@@ -55,13 +55,16 @@ def restart(tmp_path, monkeypatch, attempts):
     monkeypatch.setenv("RESUMESCREENER_DB", str(tmp_path / "restart.db"))
     db.init()
     with db.connection() as conn:
-        conn.execute(
-            "UPDATE applications SET status = 'in_progress', attempts = ?"
+        db.write(
+            conn,
+            "UPDATE applications SET status = 'in_progress', attempts = :attempts"
             " WHERE application_id = 'APP-5002'",
-            (attempts,),
+            attempts=attempts,
         )
-        conn.execute(
-            "INSERT INTO runs (run_id, cap, started_at) VALUES ('r1', 3, 'now')"
+        db.write(
+            conn,
+            "INSERT INTO runs (run_id, number, cap, started_at)"
+            " VALUES ('r1', 1, 3, 'now')",
         )
     with TestClient(app) as client:
         return client
@@ -72,9 +75,10 @@ def test_restart_requeues_an_interrupted_screen(tmp_path, monkeypatch):
     body = client.get("/api/applications/APP-5002").json()
     assert (body["status"], body["attempts"]) == ("waiting", 1)
     with db.connection() as conn:
-        step = conn.execute(
-            "SELECT kind, detail FROM steps WHERE application_id = 'APP-5002'"
-        ).fetchone()
+        step = db.one_row(
+            conn, "SELECT kind, detail FROM steps WHERE application_id = 'APP-5002'"
+        )
+    assert step
     assert (step["kind"], step["detail"]) == ("error", db.INTERRUPTED)
 
 

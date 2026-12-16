@@ -181,14 +181,14 @@ Success criteria:
 - `npm run dev:backend` passes `--env-file ../../.env`. Playwright's backend gets `DATABASE_URL: ""`, so the end-to-end tests always use SQLite.
 
 Success criteria:
-- [ ] Every existing backend, agent and script test passes on SQLite with no network, `../../.env` moved out of the way.
-- [ ] Test: two tests in a row, each with its own `RESUMESCREENER_DB`, each see 25 waiting applications.
-- [ ] Test: the engine for a Postgres URL uses psycopg, a pool of 4 with no overflow, and the search path `resumescreener`. SQLAlchemy builds an engine without connecting.
-- [ ] Test: two threads starting the same waiting application at once get one success and one 409.
-- [ ] Test: `get_latest_run` returns the newest of three runs on SQLite.
-- [ ] Test: `backend.seed` on SQLite resets a worked queue to 25 waiting applications, with no screens, steps or runs.
-- [ ] `npm run seed` on Supabase works. Through the Supabase MCP server, the `resumescreener` schema holds our tables, and 25 applications are waiting.
-- [ ] With `npm run dev` on Supabase, `curl localhost:8100/api/applications` lists 25, and the dashboard loads them (Playwright MCP).
+- [x] Every existing backend, agent and script test passes on SQLite with no network, `../../.env` moved out of the way.
+- [x] Test: two tests in a row, each with its own `RESUMESCREENER_DB`, each see 25 waiting applications.
+- [x] Test: the engine for a Postgres URL uses psycopg, a pool of 4 with no overflow, and the search path `resumescreener`. SQLAlchemy builds an engine without connecting.
+- [x] Test: two threads starting the same waiting application at once get one success and one 409.
+- [x] Test: `get_latest_run` returns the newest of three runs on SQLite.
+- [x] Test: `backend.seed` on SQLite resets a worked queue to 25 waiting applications, with no screens, steps or runs.
+- [x] `npm run seed` on Supabase works. Through the Supabase MCP server, the `resumescreener` schema holds our tables, and 25 applications are waiting.
+- [x] With `npm run dev` on Supabase, `curl localhost:8100/api/applications` lists 25, and the dashboard loads them (Playwright MCP).
 
 ## Phase 3: the backend's durable rules, and the dashboard
 

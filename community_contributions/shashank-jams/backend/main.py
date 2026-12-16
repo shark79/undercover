@@ -1,13 +1,13 @@
 """The ResumeScreener backend."""
 
 import json
-import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
+from sqlalchemy import Connection, RowMapping
 
 from backend import db, documents, months, scoring
 from backend.schemas import (
@@ -50,33 +50,33 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="ResumeScreener", lifespan=lifespan)
 
 
-def row_for(conn: sqlite3.Connection, application_id: str) -> sqlite3.Row:
+def row_for(conn: Connection, application_id: str) -> RowMapping:
     """Return an application's row, or raise 404."""
-    row = conn.execute(
-        "SELECT * FROM applications WHERE application_id = ?", (application_id,)
-    ).fetchone()
+    row = db.one_row(
+        conn, "SELECT * FROM applications WHERE application_id = :id", id=application_id
+    )
     if row is None:
         raise HTTPException(404, f"No application {application_id}")
     return row
 
 
-def screen_for(conn: sqlite3.Connection, application_id: str) -> StoredScreen | None:
+def screen_for(conn: Connection, application_id: str) -> StoredScreen | None:
     """Return an application's screen, if it has one."""
-    row = conn.execute(
-        "SELECT record FROM screens WHERE application_id = ?", (application_id,)
-    ).fetchone()
+    row = db.one_row(
+        conn, "SELECT record FROM screens WHERE application_id = :id", id=application_id
+    )
     return StoredScreen.model_validate_json(row["record"]) if row else None
 
 
-def months_for(conn: sqlite3.Connection, application_id: str) -> Months | None:
+def months_for(conn: Connection, application_id: str) -> Months | None:
     """Return an application's months count, if it has one."""
-    row = conn.execute(
-        "SELECT record FROM months WHERE application_id = ?", (application_id,)
-    ).fetchone()
+    row = db.one_row(
+        conn, "SELECT record FROM months WHERE application_id = :id", id=application_id
+    )
     return Months.model_validate_json(row["record"]) if row else None
 
 
-def require_status(row: sqlite3.Row, status: str) -> None:
+def require_status(row: RowMapping, status: str) -> None:
     """Refuse with 409 unless the application has this status."""
     if row["status"] != status:
         raise HTTPException(
@@ -84,11 +84,13 @@ def require_status(row: sqlite3.Row, status: str) -> None:
         )
 
 
-def set_status(conn: sqlite3.Connection, application_id: str, status: str) -> None:
+def set_status(conn: Connection, application_id: str, status: str) -> None:
     """Move an application to a new status."""
-    conn.execute(
-        "UPDATE applications SET status = ? WHERE application_id = ?",
-        (status, application_id),
+    db.write(
+        conn,
+        "UPDATE applications SET status = :status WHERE application_id = :id",
+        status=status,
+        id=application_id,
     )
 
 
@@ -147,14 +149,15 @@ def refusal(
     return None
 
 
-def application(conn: sqlite3.Connection, application_id: str) -> Application:
+def application(conn: Connection, application_id: str) -> Application:
     """Return an application in full, with its screen and sign-off."""
     row = row_for(conn, application_id)
     record = json.loads(row["record"])
-    sign_off = conn.execute(
-        "SELECT recruiter_id, at FROM sign_offs WHERE application_id = ?",
-        (application_id,),
-    ).fetchone()
+    sign_off = db.one_row(
+        conn,
+        "SELECT recruiter_id, at FROM sign_offs WHERE application_id = :id",
+        id=application_id,
+    )
     return Application(
         application_id=application_id,
         requisition_id=record["requisition_id"],
@@ -182,11 +185,12 @@ def health() -> dict[str, str]:
 @app.get("/api/applications", operation_id="list_applications")
 def list_applications() -> list[ApplicationSummary]:
     """List the queue in order, with where each application stands."""
-    with db.connection() as conn:
-        rows = conn.execute(
+    with db.reader() as conn:
+        rows = db.all_rows(
+            conn,
             "SELECT application_id, submitted_on, status, attempts FROM applications"
-            " ORDER BY submitted_on, application_id"
-        ).fetchall()
+            " ORDER BY submitted_on, application_id",
+        )
         summaries = []
         for row in rows:
             screen = screen_for(conn, row["application_id"])
@@ -203,7 +207,7 @@ def list_applications() -> list[ApplicationSummary]:
 @app.get("/api/applications/{application_id}", operation_id="get_application")
 def get_application(application_id: str) -> Application:
     """Return one application in full, with its screen and sign-off."""
-    with db.connection() as conn:
+    with db.reader() as conn:
         return application(conn, application_id)
 
 
@@ -213,7 +217,7 @@ def get_application(application_id: str) -> Application:
 )
 def get_candidate_history(application_id: str) -> list[PreviousApplication]:
     """Return the candidate's earlier applications, without contact details."""
-    with db.connection() as conn:
+    with db.reader() as conn:
         record = json.loads(row_for(conn, application_id)["record"])
     return db.candidates()[record["candidate_id"]]["previous_applications"]
 
@@ -230,7 +234,7 @@ def list_recruiters() -> list[Recruiter]:
 )
 def get_screening_input(application_id: str) -> ScreeningInput:
     """Return what the agent screens: the resume, the answers and the questions."""
-    with db.connection() as conn:
+    with db.reader() as conn:
         record = json.loads(row_for(conn, application_id)["record"])
     requisition = db.requisitions()[record["requisition_id"]]
     return ScreeningInput(
@@ -248,25 +252,28 @@ def get_screening_input(application_id: str) -> ScreeningInput:
     )
 
 
-def in_progress_in(conn: sqlite3.Connection, run_id: str) -> list[str]:
+def in_progress_in(conn: Connection, run_id: str) -> list[str]:
     """Return the run's applications that are in progress."""
-    rows = conn.execute(
+    rows = db.all_rows(
+        conn,
         "SELECT application_id FROM applications"
-        " WHERE run_id = ? AND status = 'in_progress'",
-        (run_id,),
-    ).fetchall()
+        " WHERE run_id = :run_id AND status = 'in_progress'",
+        run_id=run_id,
+    )
     return [r["application_id"] for r in rows]
 
 
 def begin(
-    conn: sqlite3.Connection, application_id: str, thread_id: str, run_id: str | None
+    conn: Connection, application_id: str, thread_id: str, run_id: str | None
 ) -> Application:
     """Move a waiting application to in progress, for a run or alone."""
     require_status(row_for(conn, application_id), "waiting")
-    conn.execute(
-        "UPDATE applications SET status = 'in_progress', run_id = ?"
-        " WHERE application_id = ?",
-        (run_id, application_id),
+    db.write(
+        conn,
+        "UPDATE applications SET status = 'in_progress', run_id = :run_id"
+        " WHERE application_id = :id",
+        run_id=run_id,
+        id=application_id,
     )
     db.add_step(conn, application_id, "start", f"Started screening, thread {thread_id}")
     return application(conn, application_id)
@@ -300,9 +307,11 @@ def start_run_screening(
             raise HTTPException(409, f"This run is capped at {run['cap']} applications")
         result = begin(conn, application_id, body.thread_id, run_id)
         if application_id not in started:
-            conn.execute(
-                "UPDATE runs SET started = ? WHERE run_id = ?",
-                (json.dumps([*started, application_id]), run_id),
+            db.write(
+                conn,
+                "UPDATE runs SET started = :started WHERE run_id = :run_id",
+                started=json.dumps([*started, application_id]),
+                run_id=run_id,
             )
         return result
 
@@ -321,22 +330,19 @@ def record_step(application_id: str, body: NewStep) -> Step:
     """Record one step the agent took on an application."""
     with db.connection() as conn:
         row_for(conn, application_id)
-        db.add_step(conn, application_id, body.kind, body.detail)
-        step = conn.execute(
-            "SELECT * FROM steps WHERE step_id = last_insert_rowid()"
-        ).fetchone()
-        return Step(**dict(step))
+        return Step(**db.add_step(conn, application_id, body.kind, body.detail))
 
 
 @app.get("/api/applications/{application_id}/steps", operation_id="list_steps")
 def list_steps(application_id: str) -> list[Step]:
     """List the steps taken on an application, oldest first."""
-    with db.connection() as conn:
+    with db.reader() as conn:
         row_for(conn, application_id)
-        rows = conn.execute(
-            "SELECT * FROM steps WHERE application_id = ? ORDER BY step_id",
-            (application_id,),
-        ).fetchall()
+        rows = db.all_rows(
+            conn,
+            "SELECT * FROM steps WHERE application_id = :id ORDER BY step_id",
+            id=application_id,
+        )
         return [Step(**dict(r)) for r in rows]
 
 
@@ -354,10 +360,16 @@ def calculate_months(application_id: str, body: CountMonths) -> Months:
         require_status(row, "in_progress")
         counts = months.count_months(body.roles, row["submitted_on"])
         counted = Months(roles=body.roles, **counts)
-        conn.execute(
-            "INSERT OR REPLACE INTO months (application_id, record, created_at)"
-            " VALUES (?, ?, ?)",
-            (application_id, counted.model_dump_json(), db.now()),
+        db.write(
+            conn, "DELETE FROM months WHERE application_id = :id", id=application_id
+        )
+        db.write(
+            conn,
+            "INSERT INTO months (application_id, record, created_at)"
+            " VALUES (:id, :record, :at)",
+            id=application_id,
+            record=counted.model_dump_json(),
+            at=db.now(),
         )
         return counted
 
@@ -379,9 +391,13 @@ def submit_screen(application_id: str, body: Screen) -> Application:
             score=score,
             requires_sign_off=requires_sign_off(body),
         )
-        conn.execute(
-            "INSERT INTO screens (application_id, record, created_at) VALUES (?, ?, ?)",
-            (application_id, stored.model_dump_json(), db.now()),
+        db.write(
+            conn,
+            "INSERT INTO screens (application_id, record, created_at)"
+            " VALUES (:id, :record, :at)",
+            id=application_id,
+            record=stored.model_dump_json(),
+            at=db.now(),
         )
         status = "waiting_for_sign_off" if stored.requires_sign_off else "decided"
         set_status(conn, application_id, status)
@@ -402,9 +418,13 @@ def sign_off_rejection(application_id: str, body: SignOffRequest) -> Application
         raise HTTPException(403, f"{body.recruiter_id} can't sign off rejections")
     with db.connection() as conn:
         require_status(row_for(conn, application_id), "waiting_for_sign_off")
-        conn.execute(
-            "INSERT INTO sign_offs (application_id, recruiter_id, at) VALUES (?, ?, ?)",
-            (application_id, body.recruiter_id, db.now()),
+        db.write(
+            conn,
+            "INSERT INTO sign_offs (application_id, recruiter_id, at)"
+            " VALUES (:id, :recruiter_id, :at)",
+            id=application_id,
+            recruiter_id=body.recruiter_id,
+            at=db.now(),
         )
         set_status(conn, application_id, "decided")
         return application(conn, application_id)
@@ -421,9 +441,11 @@ def release_decision(application_id: str) -> Application:
             raise HTTPException(409, "A hold is for a recruiter and is never released")
         if row["released_at"]:
             raise HTTPException(409, f"Released already, at {row['released_at']}")
-        conn.execute(
-            "UPDATE applications SET released_at = ? WHERE application_id = ?",
-            (db.now(), application_id),
+        db.write(
+            conn,
+            "UPDATE applications SET released_at = :at WHERE application_id = :id",
+            at=db.now(),
+            id=application_id,
         )
         return application(conn, application_id)
 
@@ -448,29 +470,30 @@ def get_instructions() -> Instructions:
     )
 
 
-def run_for(conn: sqlite3.Connection, run_id: str) -> sqlite3.Row:
+def run_for(conn: Connection, run_id: str) -> RowMapping:
     """Return a run's row, or raise 404."""
-    row = conn.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+    row = db.one_row(conn, "SELECT * FROM runs WHERE run_id = :run_id", run_id=run_id)
     if row is None:
         raise HTTPException(404, f"No run {run_id}")
     return row
 
 
-def unfinished_run(conn: sqlite3.Connection, run_id: str) -> None:
+def unfinished_run(conn: Connection, run_id: str) -> None:
     """Refuse with 409 if the run has finished, or 404 if there is none."""
     if run_for(conn, run_id)["finished_at"]:
         raise HTTPException(409, f"Run {run_id} has finished")
 
 
-def run_out(conn: sqlite3.Connection, run_id: str) -> Run:
+def run_out(conn: Connection, run_id: str) -> Run:
     """Return a run as the API shows it."""
     row = dict(run_for(conn, run_id))
     started = json.loads(row["started"])
     waiting = [
         r["application_id"]
-        for r in conn.execute(
+        for r in db.all_rows(
+            conn,
             "SELECT application_id FROM applications WHERE status = 'waiting'"
-            " ORDER BY submitted_on, application_id"
+            " ORDER BY submitted_on, application_id",
         )
     ]
     room = row["cap"] - len(started)
@@ -486,12 +509,16 @@ def run_out(conn: sqlite3.Connection, run_id: str) -> Run:
 def start_run(body: StartRun) -> Run:
     """Start a run that screens at most cap applications; one run at a time."""
     with db.connection() as conn:
-        if conn.execute("SELECT 1 FROM runs WHERE finished_at IS NULL").fetchone():
+        if db.one_row(conn, "SELECT 1 FROM runs WHERE finished_at IS NULL"):
             raise HTTPException(409, "A run is unfinished")
         run_id = uuid4().hex
-        conn.execute(
-            "INSERT INTO runs (run_id, cap, started_at) VALUES (?, ?, ?)",
-            (run_id, body.cap, db.now()),
+        db.write(
+            conn,
+            "INSERT INTO runs (run_id, number, cap, started_at)"
+            " SELECT :run_id, COALESCE(MAX(number), 0) + 1, :cap, :at FROM runs",
+            run_id=run_id,
+            cap=body.cap,
+            at=db.now(),
         )
         return run_out(conn, run_id)
 
@@ -508,10 +535,11 @@ def update_todos(run_id: str, body: UpdateTodos) -> Run:
                 422, f"The list has more applications than the run's cap of {cap}"
             )
         for todo in body.todos:
-            row = conn.execute(
-                "SELECT status FROM applications WHERE application_id = ?",
-                (todo.application_id,),
-            ).fetchone()
+            row = db.one_row(
+                conn,
+                "SELECT status FROM applications WHERE application_id = :id",
+                id=todo.application_id,
+            )
             if row is None:
                 raise HTTPException(422, f"No application {todo.application_id}")
             if todo.state == "left_for_recruiter" and (
@@ -522,9 +550,11 @@ def update_todos(run_id: str, body: UpdateTodos) -> Run:
                     f"{todo.application_id} has not failed {db.MAX_ATTEMPTS} times,"
                     " so is not left for a recruiter",
                 )
-        conn.execute(
-            "UPDATE runs SET todos = ? WHERE run_id = ?",
-            (json.dumps([t.model_dump() for t in body.todos]), run_id),
+        db.write(
+            conn,
+            "UPDATE runs SET todos = :todos WHERE run_id = :run_id",
+            todos=json.dumps([t.model_dump() for t in body.todos]),
+            run_id=run_id,
         )
         return run_out(conn, run_id)
 
@@ -536,9 +566,13 @@ def finish_run(run_id: str, body: FinishRun) -> Run:
         unfinished_run(conn, run_id)
         for application_id in in_progress_in(conn, run_id):
             db.fail_attempt(conn, application_id, RUN_UNFINISHED)
-        conn.execute(
-            "UPDATE runs SET finished_at = ?, summary = ? WHERE run_id = ?",
-            (db.now(), body.summary, run_id),
+        db.write(
+            conn,
+            "UPDATE runs SET finished_at = :at, summary = :summary"
+            " WHERE run_id = :run_id",
+            at=db.now(),
+            summary=body.summary,
+            run_id=run_id,
         )
         return run_out(conn, run_id)
 
@@ -546,15 +580,13 @@ def finish_run(run_id: str, body: FinishRun) -> Run:
 @app.get("/api/runs/latest", operation_id="get_latest_run")
 def get_latest_run() -> Run | None:
     """Return the latest run, or null when there has been none."""
-    with db.connection() as conn:
-        row = conn.execute(
-            "SELECT run_id FROM runs ORDER BY started_at DESC, rowid DESC LIMIT 1"
-        ).fetchone()
+    with db.reader() as conn:
+        row = db.one_row(conn, "SELECT run_id FROM runs ORDER BY number DESC LIMIT 1")
         return run_out(conn, row["run_id"]) if row else None
 
 
 @app.get("/api/runs/{run_id}", operation_id="get_run")
 def get_run(run_id: str) -> Run:
     """Return one run, with the applications it should still screen."""
-    with db.connection() as conn:
+    with db.reader() as conn:
         return run_out(conn, run_id)
