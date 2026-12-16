@@ -24,4 +24,8 @@ test("a screen the agent submits shows in full", async ({ page, request }) => {
     page.getByText("The candidate meets the bar on C1 and C3."),
   ).toBeVisible();
   await expect(page.getByText("Decided")).toBeVisible();
+  await expect(page.getByTestId("months")).toHaveCount(2);
+  await expect(
+    page.getByText("Engineer, Acme, 2020-01 to present"),
+  ).toHaveCount(2);
 });

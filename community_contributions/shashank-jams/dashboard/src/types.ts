@@ -42,6 +42,20 @@ export interface Screen {
   requires_sign_off: boolean;
 }
 
+export interface Count {
+  months: number | null;
+  shortest: number;
+  longest: number | null;
+  threshold: number;
+  result: Outcome;
+  calculation: string[];
+}
+
+export interface Months {
+  K1: Count;
+  K2: Count;
+}
+
 export interface SignOff {
   recruiter_id: string;
   at: string;
@@ -59,6 +73,7 @@ export interface Application {
   cover_letter: string;
   links: Link[];
   screen: Screen | null;
+  months: Months | null;
   sign_off: SignOff | null;
   released_at: string | null;
 }

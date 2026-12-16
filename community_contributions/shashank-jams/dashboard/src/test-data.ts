@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { Application, Run, Screen, Step, Summary } from "./types";
+import type { Application, Count, Run, Screen, Step, Summary } from "./types";
 
 // Keys are "METHOD /path"; a function value gets the parsed request body.
 // A Response value is returned as is, to simulate an error.
@@ -56,6 +56,16 @@ export const screen = (over: Partial<Screen> = {}): Screen => ({
   ...over,
 });
 
+export const count = (over: Partial<Count> = {}): Count => ({
+  months: 38,
+  shortest: 38,
+  longest: 38,
+  threshold: 36,
+  result: "pass",
+  calculation: ["Engineer, Acme, 2023-01 to present: 38 months, adds 38"],
+  ...over,
+});
+
 export const application = (over: Partial<Application> = {}): Application => ({
   application_id: "APP-5001",
   requisition_id: "REQ-1",
@@ -68,6 +78,7 @@ export const application = (over: Partial<Application> = {}): Application => ({
   cover_letter: "I would like to join.",
   links: [{ type: "github", url: "https://example.com/gh" }],
   screen: null,
+  months: null,
   sign_off: null,
   released_at: null,
   ...over,

@@ -5,6 +5,7 @@ import type { Application, Step } from "../types";
 import { useLoad } from "../useLoad";
 import { AttemptPanel } from "./AttemptPanel";
 import { ErrorMessage } from "./ErrorMessage";
+import { MonthsPanel } from "./MonthsPanel";
 import { ReleasePanel } from "./ReleasePanel";
 import { ScreenPanel } from "./ScreenPanel";
 import { SignOffPanel } from "./SignOffPanel";
@@ -133,6 +134,7 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
           ) : (
             <AttemptPanel application={app} steps={steps} />
           )}
+          {app.months && <MonthsPanel months={app.months} />}
           {app.status === "waiting_for_sign_off" && (
             <SignOffPanel application={app} onChange={setApp} />
           )}

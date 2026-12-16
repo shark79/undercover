@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   application,
+  count,
   recruiters,
   screen as makeScreen,
   step,
@@ -44,13 +45,19 @@ it("shows an unscreened application with its material and no screen", async () =
   expect(screen.getByRole("link", { name: "github" })).toBeDefined();
   expect(await screen.findByText(/Backend Engineer/)).toBeDefined();
   expect(screen.getByText("Not screened yet")).toBeDefined();
+  expect(screen.queryByText("Months counted")).toBeNull();
 });
 
-it("shows the screen of a screened application", async () => {
-  stubFetch(routes(application({ status: "decided", screen: makeScreen() })));
+it("shows the screen and the months count of a screened application", async () => {
+  const months = { K1: count(), K2: count({ threshold: 12 }) };
+  stubFetch(
+    routes(application({ status: "decided", screen: makeScreen(), months })),
+  );
   render(<ApplicationPage id="APP-5001" />);
   expect(await screen.findByText("72.4")).toBeDefined();
   expect(screen.getAllByTestId("rating")).toHaveLength(8);
+  expect(screen.getByText("Months counted")).toBeDefined();
+  expect(screen.getAllByTestId("months")).toHaveLength(2);
 });
 
 it("shows the error for a missing application", async () => {
