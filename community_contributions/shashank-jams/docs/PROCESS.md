@@ -16,7 +16,8 @@ When asked to plan, as in "Please plan the screening pilot", write the plan to `
 
 - Split the work into phases, usually 5 or 6, each building on the last.
 - Give each phase detailed success criteria that you can verify yourself: tests that pass, commands and their output, API calls and their responses, and pages you check in the browser with the Playwright MCP server. Write each one as a checkbox.
-- Say where each business rule is enforced (the backend, per `docs/CODE_STANDARDS.md`), and for each failure the spec says must not spread, which calls are on its path and what happens when each one fails. Give each of those a success criterion with a stub-model test that makes that call fail.
+- Say where each business rule is enforced (the backend, per `docs/CODE_STANDARDS.md`), and for each failure the spec says must not spread, which calls are on its path and what happens when each one fails. Give each of those a success criterion with a stub-model test that makes that call fail at the harmful moment: after the step it must not undo, inside a run with another item after it.
+- When a plan adds or widens a status, adds a guard, or removes a cleanup, list every reader and writer of that status or those rows (guards, counts, queries, endpoints) and say what each now does; for a removed cleanup, name what now clears each state it used to clear.
 - Where a rule turns missing data into unclear, state the bounds the known data still give, and add a success criterion where the missing data can't change the result.
 - Then stop and wait until you are asked to implement the plan.
 

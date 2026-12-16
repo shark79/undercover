@@ -1,3 +1,5 @@
+import os
+
 from langchain_core.messages import AIMessage
 
 from agent import api
@@ -89,3 +91,15 @@ def test_tool_counts():
         {"kind": "tool_result", "detail": '{"text": "# Rubric"}'},
     ]
     assert tool_counts(steps) == {"tool_calls": 3, "tool_errors": 1, "refusals": 1}
+
+
+def test_the_benchmark_keeps_its_own_sqlite_database_with_database_url_set(
+    monkeypatch, tmp_path
+):
+    isolate(monkeypatch, tmp_path)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pw@supabase.example/postgres")
+    database = tmp_path / "run.db"
+    benchmark(database, [], StubModel(messages=iter([])))
+    assert "DATABASE_URL" not in os.environ
+    assert os.environ["RESUMESCREENER_DB"] == str(database)
+    assert database.exists()

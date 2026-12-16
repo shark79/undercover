@@ -21,6 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.language_models import BaseChatModel
@@ -91,6 +92,7 @@ def benchmark(
 ) -> list[dict[str, Any]]:
     """Screen each application in the key on a fresh database, one by one."""
     database.unlink(missing_ok=True)
+    os.environ.pop("DATABASE_URL", None)  # its own SQLite database, never Supabase
     os.environ["RESUMESCREENER_DB"] = str(database)
     db.init()
     client = TestClient(app)
@@ -108,6 +110,7 @@ def benchmark(
 
 
 def main() -> None:
+    load_dotenv(override=True)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", required=True, help='such as "qwen3.5:4b, Ollama"')
     parser.add_argument(

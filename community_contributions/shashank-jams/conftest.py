@@ -33,6 +33,23 @@ def make_screen():
     return build
 
 
+LIVE = (
+    "DATABASE_URL",
+    "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_SECRET_KEY",
+    "OPENROUTER_API_KEY",
+    "MODEL_BASE_URL",
+    "MODEL_API_KEY",
+)
+
+
+@pytest.fixture(autouse=True)
+def no_live_services(monkeypatch):
+    """Keep every test off Supabase, Langfuse and any model, whatever the shell has."""
+    for name in LIVE:
+        monkeypatch.delenv(name, raising=False)
+
+
 @pytest.fixture(autouse=True)
 def no_models_list(monkeypatch):
     """Keep every test off OpenRouter's models list: no model forces its schema."""

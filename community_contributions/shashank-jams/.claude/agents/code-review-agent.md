@@ -34,6 +34,9 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - Every question in `docs/PROCESS.md` "Reviewing", answered with the place in the code.
 - Each numbered rule in `docs/CODE_STANDARDS.md`.
 - For each lock, guard or rule the stage adds, every other writer of the same rows or state: does it honour the guard?
+- For each dispatch on stored state (a status, a checkpoint): does every state it can meet, a live process's included, have a branch, and does every success criterion agree with the table?
+- Does a test of a guard take its cases from the guard's own data (a list, a table, a constant)? If so, it cannot fail when that data loses an entry.
+- When `.env` gains a variable: does every place that loads `.env` (entry points, scripts, labs) still get only what it should?
 - Tests: does each failure path the plan or brief names have a stub-model test that makes it fail? Would each test fail if the code it covers broke, or does it pass for the wrong reason? For each failure-path test, is the state set up so the failure does harm (still in progress, inside a run, another item after it), and does it assert that the next step still works, not only the returned line? Does a test that makes a backend call fail do it the way production does (`api.Refused(<status>, ...)` from `api.call`, since the TestClient raises server errors instead of returning 500), so every branch on a status code is exercised?
 - Docs: do `docs/STATUS.md` and the commands it lists match the code?
 - In an eval or lab: what does the framework do when a task raises? Is every item that errors still scored the way the product would leave it (such as a hold), and does a new tool add a way to raise that only one arm of an A/B has?

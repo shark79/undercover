@@ -11,6 +11,7 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from agent import api, models, tools
 from agent.feedback import RepeatedFailure, feedback
 from agent.forced import forced_screen
+from agent.tracing import traced
 
 RESULT_LIMIT = 500
 STEP_LIMIT = 60
@@ -43,7 +44,9 @@ def steps(message: BaseMessage) -> list[dict[str, str]]:
     return [{"kind": "reply", "detail": message.text}]
 
 
-def stream_screen(application_id: str, llm: BaseChatModel | None) -> None:
+def stream_screen(
+    application_id: str, thread_id: str, llm: BaseChatModel | None
+) -> None:
     """Run the screener agent on one application, recording each step."""
     agent = create_agent(
         llm or models.model(),
@@ -55,9 +58,11 @@ def stream_screen(application_id: str, llm: BaseChatModel | None) -> None:
         ],
         context_schema=tools.ScreenerContext,
     )
+    config = traced(application_id, thread_id)
+    config["recursion_limit"] = STEP_LIMIT
     updates = agent.stream(
         {"messages": [{"role": "user", "content": f"Screen {application_id}."}]},
-        config={"recursion_limit": STEP_LIMIT},
+        config=config,
         context=tools.ScreenerContext(application_id),
         stream_mode="updates",
     )
@@ -73,10 +78,10 @@ def stream_screen(application_id: str, llm: BaseChatModel | None) -> None:
         raise
 
 
-def try_screen(application_id: str, llm: BaseChatModel | None) -> str:
+def try_screen(application_id: str, thread_id: str, llm: BaseChatModel | None) -> str:
     """Run the screener; return the error it ends on."""
     try:
-        stream_screen(application_id, llm)
+        stream_screen(application_id, thread_id, llm)
     except Exception as failure:  # noqa: BLE001
         return f"The run failed: {failure}"
     return NO_SCREEN
@@ -146,7 +151,7 @@ def screen_application(
         return f"{application_id}: could not start: {refusal.detail}"
     except Exception as failure:  # noqa: BLE001
         return f"{application_id}: could not start: {failure}"
-    error = try_screen(application_id, llm)
+    error = try_screen(application_id, thread_id, llm)
     try:
         return report(settle(application_id, error), error)
     except Exception as failure:  # noqa: BLE001
