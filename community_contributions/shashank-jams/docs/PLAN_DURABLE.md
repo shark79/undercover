@@ -223,20 +223,20 @@ Success criteria:
 The old screener still works against this backend: it releases straight after an approve, and its refused release of a rejection is expected. So this phase is committed alone.
 
 Success criteria:
-- [ ] Tests: an approve stays `in_progress` until it is released, then is `decided` with `released_at` and one `release` step; a second release returns the same record and adds no step.
-- [ ] Tests: a rejection on K4's answers is released with no sign-off; a hold is `decided` at once, and its release is refused.
-- [ ] Tests: a rejection that needs a sign-off waits, and its release is refused. The sign-off moves it to `in_progress` with the recruiter, name and time, still not released. Then the release makes it `decided`.
-- [ ] Tests: the same screen submitted twice returns the application, with one screen stored; a different screen is refused with 409.
-- [ ] Tests: on a screened application, `calculate_months` with the same roles returns the stored count; different roles are refused with 409, and the stored count is unchanged.
-- [ ] Tests: inside a run, a screened approve left unreleased, and a signed-off rejection left unreleased, each leave the next application free to start.
-- [ ] Tests: `fail_screening` is refused for a screened application. An unscreened one fails as before, its count deleted.
-- [ ] Tests: restarting the backend leaves in-progress applications and unfinished runs as they were, with attempts unchanged. `finish_run` fails the run's unscreened in-progress application (back to waiting, attempt 1) and leaves a screened one in progress.
-- [ ] Test: `Application` and `ApplicationSummary` return `run_id` and `thread_id`.
-- [ ] Tests: a sign-off calls the agent service once, after it is saved, with the application id. With the service on a closed port, the sign-off still returns 200 and stands, and the step is recorded.
-- [ ] Test: with no agent service running, the whole backend suite makes no outbound call (the recorder is empty in every test but the service's own).
-- [ ] vitest: no Release button anywhere. A released approve shows its time; a released rejection shows the recruiter and both times; a signed-off one shows that the agent releases it next; a `release` step shows.
-- [ ] Playwright: after a sign-off on the dashboard, the stand-in on 8112 has `POST /api/applications/APP-5004/resume`, and the page shows "In progress". After a release through the API, the page shows the release, the recruiter and the time within 5 seconds, with no reload.
-- [ ] `npm run check` is green with `../../.env` moved out of the way.
+- [x] Tests: an approve stays `in_progress` until it is released, then is `decided` with `released_at` and one `release` step; a second release returns the same record and adds no step.
+- [x] Tests: a rejection on K4's answers is released with no sign-off; a hold is `decided` at once, and its release is refused.
+- [x] Tests: a rejection that needs a sign-off waits, and its release is refused. The sign-off moves it to `in_progress` with the recruiter, name and time, still not released. Then the release makes it `decided`.
+- [x] Tests: the same screen submitted twice returns the application, with one screen stored; a different screen is refused with 409.
+- [x] Tests: on a screened application, `calculate_months` with the same roles returns the stored count; different roles are refused with 409, and the stored count is unchanged.
+- [x] Tests: inside a run, a screened approve left unreleased, and a signed-off rejection left unreleased, each leave the next application free to start.
+- [x] Tests: `fail_screening` is refused for a screened application. An unscreened one fails as before, its count deleted.
+- [x] Tests: restarting the backend leaves in-progress applications and unfinished runs as they were, with attempts unchanged. `finish_run` fails the run's unscreened in-progress application (back to waiting, attempt 1) and leaves a screened one in progress.
+- [x] Test: `Application` and `ApplicationSummary` return `run_id` and `thread_id`.
+- [x] Tests: a sign-off calls the agent service once, after it is saved, with the application id. With the service on a closed port, the sign-off still returns 200 and stands, and the step is recorded.
+- [x] Test: with no agent service running, the whole backend suite makes no outbound call (the recorder is empty in every test but the service's own).
+- [x] vitest: no Release button anywhere. A released approve shows its time; a released rejection shows the recruiter and both times; a signed-off one shows that the agent releases it next; a `release` step shows.
+- [x] Playwright: after a sign-off on the dashboard, the stand-in on 8112 has `POST /api/applications/APP-5004/resume`, and the page shows "In progress". After a release through the API, the page shows the release, the recruiter and the time within 5 seconds, with no reload.
+- [x] `npm run check` is green with `../../.env` moved out of the way.
 
 ## Phase 4: the screener as a LangGraph graph
 

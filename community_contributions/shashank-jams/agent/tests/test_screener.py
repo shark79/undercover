@@ -267,7 +267,7 @@ def test_a_failure_after_the_screen_was_accepted_leaves_the_screen(
         APP, None, stub(*[]).model_copy(update={"messages": script()})
     )
     body = application(backend)
-    assert (body["status"], body["attempts"]) == ("decided", 0)
+    assert (body["status"], body["attempts"]) == ("in_progress", 0)
     assert not [s for s in steps(backend) if s["kind"] == "error"]
     assert report.startswith("APP-5001: approve, 60.0, not released.")
 

@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agent import models
+from backend import agent_service
 from backend.main import app
 
 
@@ -48,6 +49,15 @@ def no_live_services(monkeypatch):
     """Keep every test off Supabase, Langfuse and any model, whatever the shell has."""
     for name in LIVE:
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def agent_calls(monkeypatch):
+    """Record each call the backend would make to the agent's service, instead."""
+    calls = []
+    monkeypatch.setattr(agent_service, "send", calls.append)
+    monkeypatch.setenv("RESUMESCREENER_AGENT", "http://127.0.0.1:9")
+    return calls
 
 
 @pytest.fixture(autouse=True)

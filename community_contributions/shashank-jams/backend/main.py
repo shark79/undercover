@@ -6,10 +6,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from sqlalchemy import Connection, RowMapping
 
-from backend import db, documents, months, scoring
+from backend import agent_service, db, documents, months, scoring
 from backend.schemas import (
     Answer,
     Application,
@@ -74,6 +74,20 @@ def months_for(conn: Connection, application_id: str) -> Months | None:
         conn, "SELECT record FROM months WHERE application_id = :id", id=application_id
     )
     return Months.model_validate_json(row["record"]) if row else None
+
+
+def signed_off(conn: Connection, application_id: str) -> RowMapping | None:
+    """Return an application's sign-off, if it has one."""
+    return db.one_row(
+        conn,
+        "SELECT recruiter_id, at FROM sign_offs WHERE application_id = :id",
+        id=application_id,
+    )
+
+
+def recruiter_name(recruiter_id: str) -> str:
+    """Return a recruiter's name."""
+    return next(r["name"] for r in db.recruiters() if r["recruiter_id"] == recruiter_id)
 
 
 def require_status(row: RowMapping, status: str) -> None:
@@ -153,11 +167,7 @@ def application(conn: Connection, application_id: str) -> Application:
     """Return an application in full, with its screen and sign-off."""
     row = row_for(conn, application_id)
     record = json.loads(row["record"])
-    sign_off = db.one_row(
-        conn,
-        "SELECT recruiter_id, at FROM sign_offs WHERE application_id = :id",
-        id=application_id,
-    )
+    sign_off = signed_off(conn, application_id)
     return Application(
         application_id=application_id,
         requisition_id=record["requisition_id"],
@@ -165,13 +175,19 @@ def application(conn: Connection, application_id: str) -> Application:
         status=row["status"],
         attempts=row["attempts"],
         max_attempts=db.MAX_ATTEMPTS,
+        run_id=row["run_id"],
+        thread_id=row["thread_id"],
         screening_answers=record["screening_answers"],
         resume_text=record["resume"]["text"],
         cover_letter=record["cover_letter"],
         links=record["links"],
         screen=screen_for(conn, application_id),
         months=months_for(conn, application_id),
-        sign_off=SignOff(**dict(sign_off)) if sign_off else None,
+        sign_off=SignOff(
+            **dict(sign_off), name=recruiter_name(sign_off["recruiter_id"])
+        )
+        if sign_off
+        else None,
         released_at=row["released_at"],
     )
 
@@ -188,7 +204,8 @@ def list_applications() -> list[ApplicationSummary]:
     with db.reader() as conn:
         rows = db.all_rows(
             conn,
-            "SELECT application_id, submitted_on, status, attempts FROM applications"
+            "SELECT application_id, submitted_on, status, attempts, run_id, thread_id"
+            " FROM applications"
             " ORDER BY submitted_on, application_id",
         )
         summaries = []
@@ -253,11 +270,15 @@ def get_screening_input(application_id: str) -> ScreeningInput:
 
 
 def in_progress_in(conn: Connection, run_id: str) -> list[str]:
-    """Return the run's applications that are in progress."""
+    """Return the run's in-progress applications with no screen yet.
+
+    A screened one needs no model and no slot to be released, so it never blocks.
+    """
     rows = db.all_rows(
         conn,
         "SELECT application_id FROM applications"
-        " WHERE run_id = :run_id AND status = 'in_progress'",
+        " WHERE run_id = :run_id AND status = 'in_progress'"
+        " AND application_id NOT IN (SELECT application_id FROM screens)",
         run_id=run_id,
     )
     return [r["application_id"] for r in rows]
@@ -270,9 +291,10 @@ def begin(
     require_status(row_for(conn, application_id), "waiting")
     db.write(
         conn,
-        "UPDATE applications SET status = 'in_progress', run_id = :run_id"
-        " WHERE application_id = :id",
+        "UPDATE applications SET status = 'in_progress', run_id = :run_id,"
+        " thread_id = :thread_id WHERE application_id = :id",
         run_id=run_id,
+        thread_id=thread_id,
         id=application_id,
     )
     db.add_step(conn, application_id, "start", f"Started screening, thread {thread_id}")
@@ -321,6 +343,10 @@ def fail_screening(application_id: str, body: FailScreening) -> Application:
     """Record a failed screen: back to waiting, or left for a recruiter at two."""
     with db.connection() as conn:
         require_status(row_for(conn, application_id), "in_progress")
+        if screen_for(conn, application_id):
+            raise HTTPException(
+                409, f"{application_id} is screened; it is never failed"
+            )
         db.fail_attempt(conn, application_id, body.error)
         return application(conn, application_id)
 
@@ -357,6 +383,13 @@ def calculate_months(application_id: str, body: CountMonths) -> Months:
     """Count K1 and K2 months from the labelled roles, and store the count."""
     with db.connection() as conn:
         row = row_for(conn, application_id)
+        if screen_for(conn, application_id):
+            stored = months_for(conn, application_id)
+            if stored is None or stored.roles != body.roles:
+                raise HTTPException(
+                    409, f"{application_id} is screened; its count can't change"
+                )
+            return stored
         require_status(row, "in_progress")
         counts = months.count_months(body.roles, row["submitted_on"])
         counted = Months(roles=body.roles, **counts)
@@ -379,6 +412,13 @@ def submit_screen(application_id: str, body: Screen) -> Application:
     """Record the agent's screen; the backend adds the score and sign-off."""
     with db.connection() as conn:
         row = row_for(conn, application_id)
+        recorded = screen_for(conn, application_id)
+        if recorded:
+            if Screen(**recorded.model_dump()) != body:
+                raise HTTPException(
+                    409, f"{application_id} is screened; a different screen is refused"
+                )
+            return application(conn, application_id)
         require_status(row, "in_progress")
         answers = json.loads(row["record"])["screening_answers"]
         score = scoring.score(scoring.ratings_of(body.ratings.model_dump()))
@@ -399,16 +439,20 @@ def submit_screen(application_id: str, body: Screen) -> Application:
             record=stored.model_dump_json(),
             at=db.now(),
         )
-        status = "waiting_for_sign_off" if stored.requires_sign_off else "decided"
-        set_status(conn, application_id, status)
+        if stored.requires_sign_off:
+            set_status(conn, application_id, "waiting_for_sign_off")
+        elif stored.decision == "hold":
+            set_status(conn, application_id, "decided")
         return application(conn, application_id)
 
 
 @app.post(
     "/api/applications/{application_id}/sign-off", operation_id="sign_off_rejection"
 )
-def sign_off_rejection(application_id: str, body: SignOffRequest) -> Application:
-    """Record a recruiter's sign-off on a rejection, making it final."""
+def sign_off_rejection(
+    application_id: str, body: SignOffRequest, background: BackgroundTasks
+) -> Application:
+    """Record a recruiter's sign-off on a rejection, for the agent to release."""
     recruiter = next(
         (r for r in db.recruiters() if r["recruiter_id"] == body.recruiter_id), None
     )
@@ -426,28 +470,44 @@ def sign_off_rejection(application_id: str, body: SignOffRequest) -> Application
             recruiter_id=body.recruiter_id,
             at=db.now(),
         )
-        set_status(conn, application_id, "decided")
-        return application(conn, application_id)
+        set_status(conn, application_id, "in_progress")
+        signed = application(conn, application_id)
+    background.add_task(agent_service.resume_after_sign_off, application_id)
+    return signed
 
 
 @app.post("/api/applications/{application_id}/release", operation_id="release_decision")
 def release_decision(application_id: str) -> Application:
-    """Record a final approve or reject as released; nothing is sent."""
+    """Record a final approve or reject as released, once; nothing is sent."""
     with db.connection() as conn:
         row = row_for(conn, application_id)
-        require_status(row, "decided")
+        if row["released_at"]:
+            return application(conn, application_id)
         screen = screen_for(conn, application_id)
         if screen is None or screen.decision == "hold":
-            raise HTTPException(409, "A hold is for a recruiter and is never released")
-        if row["released_at"]:
-            raise HTTPException(409, f"Released already, at {row['released_at']}")
+            raise HTTPException(409, "Only a screened approve or reject is released")
+        require_status(row, "in_progress")
+        signed = signed_off(conn, application_id)
+        if screen.requires_sign_off and not signed:
+            raise HTTPException(409, "This rejection needs a recruiter's sign-off")
         db.write(
             conn,
-            "UPDATE applications SET released_at = :at WHERE application_id = :id",
+            "UPDATE applications SET released_at = :at, status = 'decided'"
+            " WHERE application_id = :id",
             at=db.now(),
             id=application_id,
         )
+        db.add_step(conn, application_id, "release", released(screen, signed))
         return application(conn, application_id)
+
+
+def released(screen: StoredScreen, signed: RowMapping | None) -> str:
+    """Word a release step."""
+    detail = f"Released the {screen.decision}"
+    if signed:
+        who = signed["recruiter_id"]
+        detail += f", signed off by {who} {recruiter_name(who)} at {signed['at']}"
+    return detail
 
 
 @app.get("/api/sections/{section_id}", operation_id="read_section")

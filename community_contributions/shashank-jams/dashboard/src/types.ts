@@ -12,6 +12,8 @@ export interface Summary {
   submitted_on: string;
   status: Status;
   attempts: number;
+  run_id: string | null;
+  thread_id: string | null;
   decision: Decision | null;
   score: number | null;
 }
@@ -58,6 +60,7 @@ export interface Months {
 
 export interface SignOff {
   recruiter_id: string;
+  name: string;
   at: string;
 }
 
@@ -68,6 +71,8 @@ export interface Application {
   status: Status;
   attempts: number;
   max_attempts: number;
+  run_id: string | null;
+  thread_id: string | null;
   screening_answers: Answer[];
   resume_text: string;
   cover_letter: string;
@@ -91,7 +96,14 @@ export interface PreviousApplication {
 export interface Step {
   step_id: number;
   at: string;
-  kind: "start" | "tool_call" | "tool_result" | "reply" | "read" | "error";
+  kind:
+    | "start"
+    | "tool_call"
+    | "tool_result"
+    | "reply"
+    | "read"
+    | "release"
+    | "error";
   detail: string;
 }
 

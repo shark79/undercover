@@ -42,6 +42,4 @@ export const signOff = (id: string, recruiterId: string) =>
   request<Application>(`/applications/${id}/sign-off`, "POST", {
     recruiter_id: recruiterId,
   });
-export const release = (id: string) =>
-  request<Application>(`/applications/${id}/release`, "POST");
 export const getLatestRun = () => request<Run | null>("/runs/latest");

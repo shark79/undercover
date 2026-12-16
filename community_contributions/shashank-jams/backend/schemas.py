@@ -126,6 +126,7 @@ class StoredScreen(Screen):
 
 class SignOff(BaseModel):
     recruiter_id: str
+    name: str
     at: str
 
 
@@ -134,6 +135,8 @@ class ApplicationSummary(BaseModel):
     submitted_on: str
     status: Status
     attempts: int
+    run_id: str | None
+    thread_id: str | None
     decision: Decision | None
     score: float | None
 
@@ -145,6 +148,8 @@ class Application(BaseModel):
     status: Status
     attempts: int
     max_attempts: int
+    run_id: str | None
+    thread_id: str | None
     screening_answers: list[Answer]
     resume_text: str
     cover_letter: str
@@ -199,7 +204,9 @@ class FailScreening(BaseModel):
     error: str = Field(min_length=1)
 
 
-StepKind = Literal["start", "tool_call", "tool_result", "reply", "error", "read"]
+StepKind = Literal[
+    "start", "tool_call", "tool_result", "reply", "error", "read", "release"
+]
 
 
 class NewStep(BaseModel):

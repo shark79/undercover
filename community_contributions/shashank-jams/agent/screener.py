@@ -90,8 +90,8 @@ def try_screen(application_id: str, thread_id: str, llm: BaseChatModel | None) -
 def fail_if_in_progress(application_id: str, error: str) -> dict:
     """Fail the attempt if the application is still in progress; return the record.
 
-    One atomic call: the backend refuses (409) to fail an application that is no
-    longer in progress, such as one the screener decided.
+    One atomic call: the backend refuses (409) to fail one that is no longer in
+    progress or is already screened.
     """
     try:
         return api.fail_screening(application_id, error)
@@ -136,10 +136,10 @@ def screen_application(
     """Screen one application, in a run or alone, and return a one-line report.
 
     This is the one place that catches a failure, so nothing reaches the queue agent:
-    an application still in progress goes back in the queue, or is left for a
+    an application with no screen goes back in the queue, or is left for a
     recruiter after its last attempt, and a backend error is reported, not raised.
     If settling the attempt fails twice, the application stays in progress until its
-    run finishes or the backend restarts.
+    run finishes (an unscreened one in a run) or it is carried on.
     """
     thread_id = uuid4().hex
     try:

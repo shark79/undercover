@@ -31,8 +31,6 @@ from backend import settings
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-INTERRUPTED = "The screen was interrupted when the backend stopped."
-RUN_STOPPED = "The run stopped: the backend restarted before it finished."
 MAX_ATTEMPTS = 2
 SCHEMA = "resumescreener"
 POOL_SIZE = 4
@@ -63,6 +61,7 @@ Table(
     Column("released_at", Text),
     Column("attempts", Integer, nullable=False, server_default="0"),
     Column("run_id", Text),
+    Column("thread_id", Text),
 )
 record_table("screens")
 record_table("months")
@@ -272,25 +271,16 @@ def connect() -> None:
 
 
 def init() -> None:
-    """Connect, create and seed the store if needed, and requeue interrupted screens."""
+    """Connect, and create and seed the store if needed.
+
+    Work left in progress stays as it is: the agent carries it on.
+    """
     connect()
     with connection() as conn:
         if conn.dialect.name == "postgresql":
             write(conn, f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
         metadata.create_all(conn)
         seed(conn)
-        stuck = all_rows(
-            conn, "SELECT application_id FROM applications WHERE status = 'in_progress'"
-        )
-        for row in stuck:
-            fail_attempt(conn, row["application_id"], INTERRUPTED)
-        write(
-            conn,
-            "UPDATE runs SET finished_at = :at, summary = :summary"
-            " WHERE finished_at IS NULL",
-            at=now(),
-            summary=RUN_STOPPED,
-        )
 
 
 def reseed() -> None:

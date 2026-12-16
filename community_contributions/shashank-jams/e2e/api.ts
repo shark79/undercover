@@ -53,7 +53,7 @@ const ROLES = [
 ];
 
 // Plays the agent's part: starts an application and, when asked, counts its
-// months and submits a screen.
+// months, submits a screen and releases it if the backend lets it through now.
 export async function playAgent(
   request: APIRequestContext,
   id: string,
@@ -62,5 +62,19 @@ export async function playAgent(
   await post(request, `/applications/${id}/start`, { thread_id: `e2e-${id}` });
   if (!screen) return;
   await post(request, `/applications/${id}/months`, { roles: ROLES });
-  await post(request, `/applications/${id}/screen`, screen);
+  const screened = (await post(
+    request,
+    `/applications/${id}/screen`,
+    screen,
+  )) as {
+    status: string;
+  };
+  if (screened.status === "in_progress")
+    await post(request, `/applications/${id}/release`, {});
+}
+
+// The calls the stand-in for the agent's service has had.
+export async function agentCalls(request: APIRequestContext) {
+  const response = await request.get("http://127.0.0.1:8112/calls");
+  return (await response.json()) as string[];
 }

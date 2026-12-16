@@ -1,41 +1,21 @@
-import { useState } from "react";
-import { release } from "../api";
 import { formatTime } from "../format";
 import type { Application } from "../types";
-import { ErrorMessage } from "./ErrorMessage";
 
 export function ReleasePanel({
   application,
-  onChange,
-}: Readonly<{
-  application: Application;
-  onChange: (application: Application) => void;
-}>) {
-  const [error, setError] = useState<string>();
-  const decision = application.screen?.decision;
-  if (application.status !== "decided" || !decision || decision === "hold")
-    return null;
-
-  if (application.released_at)
+}: Readonly<{ application: Application }>) {
+  const { released_at: released, sign_off: signOff } = application;
+  const signed = signOff
+    ? `Signed off by ${signOff.recruiter_id} ${signOff.name}, ${formatTime(signOff.at)}`
+    : null;
+  if (released)
     return (
-      <p className="panel">Released {formatTime(application.released_at)}</p>
+      <div className="panel">
+        <p>Released {formatTime(released)}</p>
+        {signed && <p className="muted">{signed}</p>}
+      </div>
     );
-
-  function submit() {
-    setError(undefined);
-    release(application.application_id)
-      .then(onChange)
-      .catch((e: unknown) => {
-        setError(e instanceof Error ? e.message : String(e));
-      });
-  }
-
-  return (
-    <div className="panel">
-      <button type="button" className="primary" onClick={submit}>
-        Release decision
-      </button>
-      {error && <ErrorMessage message={error} />}
-    </div>
-  );
+  if (signed)
+    return <p className="panel">{signed}. The agent releases it next.</p>;
+  return null;
 }

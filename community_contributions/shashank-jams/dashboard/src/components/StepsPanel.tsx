@@ -7,6 +7,7 @@ const kindLabels: Record<Step["kind"], string> = {
   tool_result: "Tool result",
   reply: "Reply",
   read: "Read",
+  release: "Release",
   error: "Error",
 };
 

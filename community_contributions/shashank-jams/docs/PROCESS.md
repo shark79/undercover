@@ -28,7 +28,7 @@ When asked to implement the plan, as in "Please implement the plan for the scree
 1. Build it, with tests.
 2. Check every success criterion and fix whatever fails.
 3. Review it: run the code review agent, as below, and fix what it finds.
-4. Tick off its criteria in `docs/PLAN.md` and update `docs/STATUS.md`.
+4. Tick off its criteria in `docs/PLAN.md` and update `docs/STATUS.md`. When a phase adds or changes a table's columns, say in `docs/STATUS.md` how to reset each store that already exists, SQLite and Supabase, with its command.
 5. Commit. The pre-commit hook runs the checks; if it fails, fix the problem and commit again.
 
 When the last phase is done, run `npm run check` and report the results.
@@ -53,7 +53,7 @@ Every review, the agent's or a person's (such as `docs/HUMAN_REVIEW_HARNESS.md`)
 1. For each Critical or Important finding, ask which rule or review question should have caught it. The agent reports this under "Process gaps".
 2. If none did, add one: a rule in `docs/CODE_STANDARDS.md`, a question above, a "Check" line in `.claude/agents/code-review-agent.md`, or a step in this file. Write it for the class of mistake, keep it to a line, and merge it with an existing rule rather than piling up near-duplicates.
 3. Commit those changes with the fixes, and say in the hand-over what was added and why.
-4. When a fix changes how a rule behaves, update every line in `docs/` that states it (the plan, `docs/STATUS.md`) in the same fix: search `docs/` for the old wording.
+4. When a phase or a fix changes how a rule or a recovery behaves, update every line in `docs/` and every docstring that states it, in the same change: search for the old wording. When a phase removes a cleanup that a later phase replaces, say in Known limits what stays stuck meanwhile and how to clear it.
 
 ## Rules
 

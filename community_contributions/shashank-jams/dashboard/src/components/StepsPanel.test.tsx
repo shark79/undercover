@@ -48,3 +48,10 @@ it("marks an error step so it shows in rose", () => {
   render(<StepsPanel steps={[step(1, "error", "The model timed out")]} />);
   expect(screen.getByRole("listitem").className).toContain("error");
 });
+
+it("shows a release step as a release", () => {
+  render(<StepsPanel steps={[step(1, "release", "Released the approve")]} />);
+  const item = screen.getByRole("listitem");
+  expect(item.textContent).toContain("Release,");
+  expect(item.textContent).toContain("Released the approve");
+});

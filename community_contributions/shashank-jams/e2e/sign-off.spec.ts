@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { playAgent, post, screenBody } from "./api";
+import { agentCalls, playAgent, post, screenBody } from "./api";
 
-test("a rejection waits for sign-off, then is signed off and released", async ({
+test("a sign-off reaches the agent, which releases the rejection", async ({
   page,
   request,
 }) => {
@@ -10,20 +10,27 @@ test("a rejection waits for sign-off, then is signed off and released", async ({
   await expect(
     page.getByText("Waiting for sign-off", { exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Release decision" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Release/ })).toHaveCount(0);
   await expect(page.getByRole("radio", { name: /REC-03/ })).toBeDisabled();
 
   await page.getByRole("radio", { name: /REC-01/ }).check();
   await page.getByRole("button", { name: "Sign off" }).click();
-  await expect(page.getByText("Decided", { exact: true })).toBeVisible();
+  await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+  await expect(page.getByText(/The agent releases it next/)).toBeVisible();
+  await expect
+    .poll(() => agentCalls(request))
+    .toContain("POST /api/applications/APP-5004/resume");
 
-  await page.getByRole("button", { name: "Release decision" }).click();
-  await expect(page.getByText(/^Released /)).toBeVisible();
+  // The agent's part, which the stand-in leaves to the test.
+  await post(request, "/applications/APP-5004/release", {});
+  await expect(page.getByText(/^Released (?!the )/)).toBeVisible({
+    timeout: 5000,
+  });
   await expect(
-    page.getByRole("button", { name: "Release decision" }),
-  ).toHaveCount(0);
+    page.getByText(/Signed off by REC-01 Avery Chen, /),
+  ).toBeVisible();
+  await expect(page.getByText("Decided", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Release/ })).toHaveCount(0);
 });
 
 test("steps recorded through the API appear in order without a reload", async ({

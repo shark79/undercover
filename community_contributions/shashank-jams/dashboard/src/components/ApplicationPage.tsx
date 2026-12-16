@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getApplication, getHistory, getSteps } from "../api";
-import { formatTime, safeUrl } from "../format";
+import { safeUrl } from "../format";
 import type { Application, Step } from "../types";
 import { useLoad } from "../useLoad";
 import { AttemptPanel } from "./AttemptPanel";
@@ -138,13 +138,7 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
           {app.status === "waiting_for_sign_off" && (
             <SignOffPanel application={app} onChange={setApp} />
           )}
-          <ReleasePanel application={app} onChange={setApp} />
-          {app.sign_off && (
-            <p className="muted">
-              Signed off by {app.sign_off.recruiter_id},{" "}
-              {formatTime(app.sign_off.at)}
-            </p>
-          )}
+          <ReleasePanel application={app} />
           <StepsPanel steps={steps} />
         </div>
       </div>

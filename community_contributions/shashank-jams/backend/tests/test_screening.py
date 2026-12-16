@@ -41,11 +41,12 @@ def release(client, application_id):
 def test_approve_is_decided_and_released_once(client, make_screen):
     start(client, "APP-5001")
     body = submit(client, "APP-5001", make_screen("approve")).json()
-    assert body["status"] == "decided"
+    assert body["status"] == "in_progress"
     assert body["screen"]["score"] == 60.0
     assert body["screen"]["requires_sign_off"] is False
-    assert release(client, "APP-5001").json()["released_at"]
-    assert release(client, "APP-5001").status_code == 409
+    first = release(client, "APP-5001").json()
+    assert (first["status"], bool(first["released_at"])) == ("decided", True)
+    assert release(client, "APP-5001").json() == first
 
 
 def test_backend_computes_the_score(client, make_screen):
@@ -63,20 +64,20 @@ def test_reject_needs_sign_off_before_release(client, make_screen):
     signed = client.post(
         "/api/applications/APP-5001/sign-off", json={"recruiter_id": "REC-01"}
     ).json()
-    assert signed["status"] == "decided"
+    assert signed["status"] == "in_progress"
     assert signed["sign_off"]["recruiter_id"] == "REC-01"
+    assert release(client, "APP-5001").json()["status"] == "decided"
     assert release(client, "APP-5001").status_code == 200
-    assert release(client, "APP-5001").status_code == 409
 
 
 def test_k4_reject_needs_no_sign_off(client, make_screen):
     for application_id in ("APP-5009", "APP-5010"):
         start(client, application_id)
         body = submit(client, application_id, make_screen("reject", k4="fail")).json()
-        assert body["status"] == "decided"
+        assert body["status"] == "in_progress"
         assert body["screen"]["requires_sign_off"] is False
+        assert release(client, application_id).json()["status"] == "decided"
         assert release(client, application_id).status_code == 200
-        assert release(client, application_id).status_code == 409
 
 
 def test_k4_must_match_the_answers(client, make_screen):
@@ -110,7 +111,8 @@ def test_refusals(client, make_screen):
     del screen["ratings"]["C8"]
     assert submit(client, "APP-5001", screen).status_code == 422
     assert submit(client, "APP-5001", make_screen()).status_code == 200
-    assert submit(client, "APP-5001", make_screen()).status_code == 409
+    assert submit(client, "APP-5001", make_screen()).status_code == 200
+    assert submit(client, "APP-5001", make_screen(rating=4)).status_code == 409
     assert release(client, "APP-5002").status_code == 409
 
 

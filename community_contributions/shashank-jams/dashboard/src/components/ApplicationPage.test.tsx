@@ -1,4 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   application,
@@ -127,6 +133,33 @@ it("shows the sign-off panel for a pending rejection and the release time after"
   render(<ApplicationPage id="APP-5001" />);
   expect(await screen.findByRole("button", { name: "Sign off" })).toBeDefined();
   expect(screen.queryByRole("button", { name: "Release decision" })).toBeNull();
+});
+
+it("after a sign-off, shows the application in progress for the agent to release", async () => {
+  const pending = application({
+    status: "waiting_for_sign_off",
+    screen: makeScreen({ decision: "reject", requires_sign_off: true }),
+  });
+  const signed = {
+    ...pending,
+    status: "in_progress" as const,
+    sign_off: {
+      recruiter_id: "REC-01",
+      name: "Avery Chen",
+      at: "2026-11-05T09:00:00+00:00",
+    },
+  };
+  stubFetch({
+    ...routes(pending),
+    "GET /recruiters": recruiters,
+    "POST /applications/APP-5001/sign-off": signed,
+  });
+  render(<ApplicationPage id="APP-5001" />);
+  fireEvent.click(await screen.findByRole("radio", { name: /REC-01/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Sign off" }));
+  expect(await screen.findByText(/The agent releases it next/)).toBeDefined();
+  expect(screen.getByText("In progress")).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Sign off" })).toBeNull();
 });
 
 it("says a failed application is back in the queue, with the last error", async () => {

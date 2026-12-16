@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 
 const backendPort = "8110";
 const dashboardPort = "5283";
+const agentPort = "8112";
 const database = path.resolve("e2e", "test-results", "e2e.db");
 
 export default defineConfig({
@@ -13,10 +14,19 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${dashboardPort}` },
   webServer: [
     {
+      command: "node e2e/agent-stand-in.ts",
+      url: `http://127.0.0.1:${agentPort}/calls`,
+      reuseExistingServer: false,
+    },
+    {
       command: `node e2e/reset-db.ts && uv run -m uvicorn backend.main:app --port ${backendPort}`,
       url: `http://127.0.0.1:${backendPort}/api/health`,
       reuseExistingServer: false,
-      env: { RESUMESCREENER_DB: database, DATABASE_URL: "" },
+      env: {
+        RESUMESCREENER_DB: database,
+        DATABASE_URL: "",
+        RESUMESCREENER_AGENT: `http://127.0.0.1:${agentPort}`,
+      },
     },
     {
       command: `npx vite dashboard --port ${dashboardPort} --strictPort`,
