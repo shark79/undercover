@@ -46,6 +46,8 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - In an eval's write-up: recompute each reported total and check it is not driven by one outlier item; for each claimed gain, name the items behind it and whether the change under test caused them, and say when the runs are too few to separate the change from run-to-run variance.
 - In an A/B: is every rule or convention the scorer checks given to both arms in the same words, and does each metric follow the brief's own conditions for scoring it?
 - In an eval's write-up: does each metric's label say what the code behind it computes, not a nearby metric? Does each stated cause of a miss agree with the key's calculation and with earlier reviews' findings on the same item?
+- For each guard that counts items in flight (a run's slots, a limit): does the item being started or retried count against itself, and does every exit (success, error, retries run out, a kill) free its slot?
+- For each read of a "latest" or listed row (`get_latest_*`, a list endpoint): does it return rows of every kind (a dispatch and an evaluation, a queue application and a copy) where its caller wants one kind?
 - Where missing or uncertain input makes a result unclear (a hold): is it unclear only when the known bounds still allow both outcomes, and does a test give a missing value that can't change the result a clear pass or fail?
 
 ## Report

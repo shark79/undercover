@@ -19,6 +19,10 @@ When asked to plan, as in "Please plan the screening pilot", write the plan to `
 - Say where each business rule is enforced (the backend, per `docs/CODE_STANDARDS.md`), and for each failure the spec says must not spread, which calls are on its path and what happens when each one fails. Give each of those a success criterion with a stub-model test that makes that call fail at the harmful moment: after the step it must not undo, inside a run with another item after it.
 - When a plan adds or widens a status, adds a guard, or removes a cleanup, list every reader and writer of that status or those rows (guards, counts, queries, endpoints) and say what each now does; for a removed cleanup, name what now clears each state it used to clear.
 - Where a rule turns missing data into unclear, state the bounds the known data still give, and add a success criterion where the missing data can't change the result.
+- When a plan adds a per-run limit or slot, say what frees each slot on every exit path (success, an error, retries running out, a kill), and add a success criterion at the smallest limit (N=1) with the failing item first.
+- When a plan lets an error through for a retry, list every function on the retry's path that catches exceptions (the first try's and each later one's), and say what each does with that error.
+- For every wait on a shared resource (a connection pool, a lock, an HTTP client), give its timeout and what happens when it expires, at the largest concurrency the plan allows.
+- Check each library claim that depends on configuration (a log level, a default timeout, an inherited context) against the installed code, not the docs, and say in the plan that you did.
 - Then stop and wait until you are asked to implement the plan.
 
 ## Implementing
