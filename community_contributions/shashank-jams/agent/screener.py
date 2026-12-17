@@ -31,6 +31,9 @@ def config_for(
     """The run config for one application's thread: its id, the limit, the trace."""
     config = traced(application_id, thread_id, run_id)
     config["recursion_limit"] = STEP_LIMIT
+    # Pinned, so a screen nested in a swarm doesn't inherit the swarm's N as the cap
+    # on its parallel tool calls: it behaves the same inside a swarm and alone.
+    config["max_concurrency"] = len(tools.SCREENER_TOOLS)
     config["configurable"] = {"thread_id": thread_id}
     return config
 

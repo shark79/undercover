@@ -6,20 +6,20 @@ It saves no progress of its own: each application saves its own thread, and the
 next dispatch finishes what a stopped one left.
 """
 
-import contextvars
 import logging
 import operator
 from collections.abc import Collection
 from typing import Annotated, TypedDict
 
 from langchain_core.language_models import BaseChatModel
+from langchain_core.runnables import RunnableConfig
 from langgraph.errors import NodeError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import RetryPolicy, Send
 
-from agent import api, checkpoints, models, screener, usage
+from agent import api, checkpoints, models, screener, tracing, usage
 
 # The wait before a rate-limited application's first retry, doubling each time.
 INTERVAL = 0.5
@@ -99,15 +99,16 @@ def build(
         return report
 
     def work_node(state: Job, runtime: Runtime) -> dict[str, list[str]]:
-        """Run `worked` in a fresh context, parking the application on its last try.
+        """Run `worked`, parking the application on its last try.
 
+        The screener's graph runs as a graph of its own, with its own thread, saved at
+        the root namespace (checked on LangGraph 1.2.24). It inherits this graph's
+        callbacks on purpose, so a traced swarm shows each screen nested in it.
         The error handler runs only after the other branches (checked on LangGraph
         1.2.24), too late at N=1 to free the slot they wait for, so the last try parks.
         """
         try:
-            # A fresh context: the screener's graph would otherwise inherit this
-            # graph's callbacks, and the dispatcher's trace would catch every screen.
-            report = contextvars.Context().run(worked, state)
+            report = worked(state)
         except screener.RETRYABLE:
             info = runtime.execution_info
             if info and info.node_attempt >= ATTEMPTS:
@@ -141,6 +142,7 @@ def dispatch(
     at_once: int,
     llm: BaseChatModel | None = None,
     skip: Collection[str] = (),
+    trace: RunnableConfig | None = None,
 ) -> list[str]:
     """Work the run's applications, up to `at_once` together; return each one's line.
 
@@ -149,7 +151,9 @@ def dispatch(
     """
     checkpoints.shared()
     graph = build(llm, skip)
-    state = graph.invoke({"run_id": run_id}, {"max_concurrency": at_once})  # type: ignore[arg-type]
+    config = RunnableConfig(trace or {})
+    config["max_concurrency"] = at_once
+    state = graph.invoke({"run_id": run_id}, config)  # type: ignore[arg-type]
     return state["results"]
 
 
@@ -160,7 +164,7 @@ def finished_run(
     usage.install()
     usage.reset()
     try:
-        dispatch(run["run_id"], at_once, llm, skip)
+        dispatch(run["run_id"], at_once, llm, skip, tracing.traced_run(run, at_once))
     finally:
         finished = api.finish_run(run["run_id"], usage.count())
     return finished

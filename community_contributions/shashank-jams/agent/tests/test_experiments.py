@@ -103,7 +103,8 @@ def test_the_task_returns_the_stored_result_and_the_scores_come_from_the_backend
     stored = backend.get(f"/api/applications/E{number}-APP-5001").json()
     assert output["decision"] == "approve"
     assert output["score"] == stored["screen"]["score"]
-    assert output["session_id"] == f"E{number}-APP-5001-{stored['thread_id']}"
+    assert output["session_id"] == evaluated["run_id"]
+    assert output["observation"] == f"screen E{number}-APP-5001"
     assert output["cost"] > 0
     (evaluator,) = experiment["evaluators"]
     got = {

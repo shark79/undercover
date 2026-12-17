@@ -4,13 +4,11 @@ import logging
 import threading
 import time
 from contextlib import nullcontext
-from typing import TypedDict
 
 import pytest
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.exceptions import ModelRateLimitError, ModelTimeoutError
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.graph import END, START, StateGraph
 
 from agent import api, checkpoints, dispatcher, graph, screener
 from agent.tests.stubs import by_application, counting, screen_script, tool_call
@@ -474,9 +472,11 @@ class Watcher(BaseCallbackHandler):
         self.chains.append(kwargs.get("name"))
 
 
-def test_a_screen_in_a_branch_saves_at_the_root_and_the_dispatchers_callbacks_miss_it(
+def test_a_screen_in_a_branch_saves_at_the_root_and_nests_in_the_dispatchers_trace(
     backend, make_screen
 ):
+    """The screener's graph keeps its own thread at the root namespace, and the
+    dispatcher's callbacks see its model calls, so a traced swarm nests each screen."""
     watcher = Watcher()
     run_id = backend.post(
         "/api/runs",
@@ -493,9 +493,9 @@ def test_a_screen_in_a_branch_saves_at_the_root_and_the_dispatchers_callbacks_mi
     config = {"max_concurrency": 2, "callbacks": [watcher]}
     result = dispatcher.build(model).invoke({"run_id": run_id}, config)  # type: ignore[arg-type]
     assert len(result["results"]) == 6
-    assert watcher.models == 0
-    assert "agent" not in watcher.chains
+    assert watcher.models > 0
     assert "work" in watcher.chains
+    assert {f"screen {i}" for i in IDS} <= set(watcher.chains)
     thread_id = application(backend, "APP-5001")["thread_id"]
     state = graph.build(None, "").get_state(
         screener.config_for("APP-5001", thread_id, run_id)
@@ -503,29 +503,6 @@ def test_a_screen_in_a_branch_saves_at_the_root_and_the_dispatchers_callbacks_mi
     assert state.config.get("configurable", {}).get("checkpoint_ns") == ""
     assert state.values["application_id"] == "APP-5001"
     assert state.next == ()
-
-
-def test_without_the_fresh_context_the_screen_would_inherit_the_callbacks(
-    backend, make_screen
-):
-    """The library fact the fresh context answers: a graph in a node inherits."""
-
-    class Plain(TypedDict):
-        done: bool
-
-    model = by_application(scripts(make_screen))
-
-    def inside(state: Plain):
-        screener.screen_application("APP-5001", None, model)
-        return {"done": True}
-
-    builder = StateGraph(Plain)
-    builder.add_node("inside", inside)
-    builder.add_edge(START, "inside")
-    builder.add_edge("inside", END)
-    watcher = Watcher()
-    builder.compile().invoke({"done": False}, {"callbacks": [watcher]})  # type: ignore[arg-type]
-    assert watcher.models > 0
 
 
 def test_work_leaves_an_application_that_is_not_waiting_or_in_progress(
@@ -576,3 +553,21 @@ def test_a_dispatch_skips_an_application_the_service_is_resuming(backend, make_s
     assert sorted(screens()) == [i for i in IDS if i != "APP-5002"]
     assert application(backend, "APP-5002")["status"] == "waiting"
     assert "start" not in kinds(backend, "APP-5002")
+
+
+def test_a_screen_in_a_swarm_keeps_its_own_cap_on_parallel_tool_calls(
+    backend, make_screen, monkeypatch
+):
+    """The screener pins max_concurrency, so it doesn't inherit the swarm's N."""
+    seen = []
+    real = screener.config_for
+
+    def spy(*args):
+        config = real(*args)
+        seen.append(config.get("max_concurrency"))
+        return config
+
+    monkeypatch.setattr(screener, "config_for", spy)
+    run(1, by_application(scripts(make_screen)))
+    assert seen
+    assert set(seen) == {len(screener.tools.SCREENER_TOOLS)}

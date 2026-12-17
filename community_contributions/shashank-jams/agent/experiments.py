@@ -12,7 +12,7 @@ from typing import Any
 
 from langfuse import Evaluation, get_client
 
-from agent import api
+from agent import api, tracing
 from agent.tracing import KEYS
 
 DATASETS = {
@@ -41,14 +41,19 @@ def dataset_items(client: Any, name: str, originals: list[str]) -> list[Any]:
     return [i for i in dataset.items if i.input["application_id"] in originals]
 
 
-def stored_result(copy_id: str, scores: dict[str, Any]) -> dict[str, Any]:
-    """The copy's own result: its decision and score, its session, its cost and time."""
+def stored_result(copy_id: str, run_id: str, scores: dict[str, Any]) -> dict[str, Any]:
+    """The copy's own result: its decision and score, where its screen is, cost, time.
+
+    The screen ran nested in the evaluation's trace, whose session is the run's id,
+    as the observation `screen <copy id>`.
+    """
     application = api.get_application(copy_id)
     screen = application["screen"]
     return {
         "decision": screen["decision"] if screen else None,
         "score": screen["score"] if screen else None,
-        "session_id": f"{copy_id}-{application['thread_id']}",
+        "session_id": run_id,
+        "observation": tracing.screen_name(copy_id),
         "cost": scores["llm_cost"],
         "seconds": scores["seconds"],
     }
@@ -58,7 +63,8 @@ def upload(run: dict[str, Any], client: Any) -> None:
     """Send the experiment: a task returning stored results, scored by the backend."""
     scored = api.get_item_scores(run["run_id"])
     items = {i["application_id"]: i for i in scored["items"]}
-    results = {o: stored_result(i["copy_id"], i) for o, i in items.items()}
+    run_id = run["run_id"]
+    results = {o: stored_result(i["copy_id"], run_id, i) for o, i in items.items()}
 
     def task(*, item: Any, **_: Any) -> dict[str, Any]:
         return results[item.input["application_id"]]
