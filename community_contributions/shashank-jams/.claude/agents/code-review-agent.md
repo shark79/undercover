@@ -48,6 +48,10 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - In an eval's write-up: does each metric's label say what the code behind it computes, not a nearby metric? Does each stated cause of a miss agree with the key's calculation and with earlier reviews' findings on the same item?
 - Does any plan departure or Known limit record a broken rule from `docs/CODE_STANDARDS.md`? A recorded breach is still a finding: the plan is fixed instead, or the student is asked.
 - Does a test patch an attribute reached through a module the code imports (`service.threading.Thread`, `mod.time.sleep`)? That rebinds it for the whole process, the fixtures' teardown included; patch the importing module's name instead.
+- When a hook's timer or effect must restart on a repeated action with the same derived state: does a test repeat the action and assert that the timer fires again?
+- When a page polls after an action until a new record appears: does the wait end, with a message, if the record never comes? Is the poll-and-wait logic written once and shared across pages?
+- For each figure the dashboard shows: does its label name what the backend's field counts (its denominator, which items, how an undecided item counts)? Does at least one test assert a label beside its value?
+- Does a new highlight reuse a colour that `docs/BRAND.md` gives to a decision or status?
 - When a test pins which of several records a rule picks (first, last, latest): does its data give a different total under every other plausible pick?
 - When a stage adds a module: grep each of its new top-level function names across `backend/`, `agent/` and `scripts/`. A name already used for another job, or a loop or query that already exists, breaks rule 10.
 - When a stage changes a function's signature: grep `docs/`, `labs/` and `scripts/` for every call to it, including commands in hand-run guides, and check that each still runs.

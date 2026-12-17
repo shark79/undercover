@@ -217,3 +217,20 @@ it("keeps polling a waiting application until it is left for a recruiter", async
     vi.useRealTimers();
   }
 });
+
+it("shows no sign-off form on an evaluation's copy, even one waiting for a sign-off", async () => {
+  stubFetch({
+    ...routes(
+      application({
+        copy_of: "APP-5001",
+        status: "waiting_for_sign_off",
+        screen: makeScreen({ decision: "reject", requires_sign_off: true }),
+      }),
+    ),
+    "GET /recruiters": recruiters,
+  });
+  render(<ApplicationPage id="APP-5001" />);
+  expect(await screen.findByText(/meets the bar on C1/)).toBeDefined();
+  expect(screen.queryByText("Sign off this rejection")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Sign off" })).toBeNull();
+});

@@ -162,3 +162,32 @@ it("keeps polling after a start until the new dispatch appears", async () => {
     vi.useRealTimers();
   }
 });
+
+it("says so and stops polling when a started dispatch never appears", async () => {
+  vi.useFakeTimers();
+  try {
+    const fetchStub = stubFetch({
+      "GET /applications": [summary()],
+      "POST /dispatches": { at_once: 3 },
+      "GET /runs/latest-dispatch": run({ status: "finished" }),
+    });
+    render(<QueuePage />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    fireEvent.click(screen.getByRole("button", { name: "Start dispatch" }));
+    // The start has gone through (a GET, the POST, then a GET again).
+    await vi.waitFor(() => {
+      expect(fetchStub.mock.calls.length).toBeGreaterThanOrEqual(4);
+    });
+    await act(() => vi.advanceTimersByTimeAsync(20000));
+    expect(screen.queryByRole("alert")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(11000));
+    expect(screen.getByRole("alert").textContent).toBe(
+      "The dispatch hasn't appeared yet; see the agent's log.",
+    );
+    const calls = fetchStub.mock.calls.length;
+    await act(() => vi.advanceTimersByTimeAsync(10000));
+    expect(fetchStub.mock.calls).toHaveLength(calls);
+  } finally {
+    vi.useRealTimers();
+  }
+});

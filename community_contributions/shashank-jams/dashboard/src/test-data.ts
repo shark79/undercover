@@ -1,5 +1,15 @@
 import { vi } from "vitest";
-import type { Application, Count, Run, Screen, Step, Summary } from "./types";
+import type {
+  Application,
+  Count,
+  Evaluation,
+  EvaluationRow,
+  Measures,
+  Run,
+  Screen,
+  Step,
+  Summary,
+} from "./types";
 
 // Keys are "METHOD /path"; a function value gets the parsed request body.
 // A Response value is returned as is, to simulate an error.
@@ -77,6 +87,7 @@ export const application = (over: Partial<Application> = {}): Application => ({
   max_attempts: 2,
   run_id: null,
   thread_id: null,
+  copy_of: null,
   screening_answers: [{ question_id: "SQ1", answer: "yes" }],
   resume_text: "Senior engineer. Built LLM apps.",
   cover_letter: "I would like to join.",
@@ -127,5 +138,45 @@ export const run = (over: Partial<Run> = {}): Run => ({
   applications: [],
   cost: 0,
   seconds: null,
+  ...over,
+});
+
+export const measures = (over: Partial<Measures> = {}): Measures => ({
+  decision_accuracy: 0.8,
+  accuracy: 0.6,
+  mistake_cost: 2190,
+  straight_through: 0.6,
+  cost: 0.155,
+  cost_per_application: 0.031,
+  seconds: 60,
+  slowest: 50,
+  seconds_per_application: 28,
+  failed_attempts: 1,
+  parked: 2,
+  forced: 3,
+  checked: 4,
+  ...over,
+});
+
+export const evaluation = (over: Partial<Evaluation> = {}): Evaluation => ({
+  ...run({ kind: "evaluation", set: "evaluation", tiny: false }),
+  status: "finished",
+  measures: measures(),
+  ...over,
+});
+
+export const evaluationRow = (
+  over: Partial<EvaluationRow> = {},
+): EvaluationRow => ({
+  application_id: "APP-9001",
+  original_id: "APP-5001",
+  status: "decided",
+  recruiter_decision: "approve",
+  agent_decision: "approve",
+  score: 72.4,
+  misses: [],
+  mistake_cost: 0,
+  cost: 0.031,
+  seconds: 28,
   ...over,
 });

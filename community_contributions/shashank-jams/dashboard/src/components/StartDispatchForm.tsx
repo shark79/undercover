@@ -1,27 +1,16 @@
 import { useState } from "react";
 import { startDispatch } from "../api";
+import { useStart } from "../useStart";
 import { ErrorMessage } from "./ErrorMessage";
 
 export function StartDispatchForm({
   onStarted,
 }: Readonly<{ onStarted: () => void }>) {
   const [atOnce, setAtOnce] = useState("3");
-  const [error, setError] = useState<string>();
-  const [sending, setSending] = useState(false);
-
-  function submit(event: React.SyntheticEvent) {
-    event.preventDefault();
-    setError(undefined);
-    setSending(true);
-    startDispatch(Number(atOnce))
-      .then(onStarted)
-      .catch((e: unknown) => {
-        setError(e instanceof Error ? e.message : String(e));
-      })
-      .finally(() => {
-        setSending(false);
-      });
-  }
+  const { error, sending, submit } = useStart(
+    () => startDispatch(Number(atOnce)),
+    onStarted,
+  );
 
   return (
     <form className="start-dispatch" onSubmit={submit} noValidate>

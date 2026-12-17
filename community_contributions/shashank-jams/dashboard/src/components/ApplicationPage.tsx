@@ -3,6 +3,7 @@ import { getApplication, getHistory, getSteps } from "../api";
 import { safeUrl } from "../format";
 import type { Application, Step } from "../types";
 import { useLoad } from "../useLoad";
+import { usePoll } from "../usePoll";
 import { AttemptPanel } from "./AttemptPanel";
 import { ErrorMessage } from "./ErrorMessage";
 import { MonthsPanel } from "./MonthsPanel";
@@ -11,8 +12,6 @@ import { ScreenPanel } from "./ScreenPanel";
 import { SignOffPanel } from "./SignOffPanel";
 import { StepsPanel } from "./StepsPanel";
 import { StatusBadge } from "./StatusBadge";
-
-const POLL_MS = 2000;
 
 function SafeLink({ type, url }: Readonly<{ type: string; url: string }>) {
   const href = safeUrl(url);
@@ -52,17 +51,8 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
     void refresh();
   }, [refresh]);
 
-  const status = app?.status;
-  useEffect(() => {
-    // Waiting too, so a page opened before the agent starts sees the run.
-    if (status !== "waiting" && status !== "in_progress") return;
-    const timer = setInterval(() => {
-      void refresh();
-    }, POLL_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [status, refresh]);
+  // Waiting too, so a page opened before the agent starts sees the run.
+  usePoll(refresh, app?.status === "waiting" || app?.status === "in_progress");
 
   if (error) return <ErrorMessage message={error} />;
   if (!app) return <p>Loading the application</p>;
@@ -135,7 +125,7 @@ export function ApplicationPage({ id }: Readonly<{ id: string }>) {
             <AttemptPanel application={app} steps={steps} />
           )}
           {app.months && <MonthsPanel months={app.months} />}
-          {app.status === "waiting_for_sign_off" && (
+          {app.status === "waiting_for_sign_off" && !app.copy_of && (
             <SignOffPanel application={app} onChange={setApp} />
           )}
           <ReleasePanel application={app} />

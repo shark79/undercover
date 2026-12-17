@@ -279,14 +279,24 @@ Built as planned, with these departures:
 ## Phase 5: the scoreboard
 
 - Dashboard: `#/scoreboard`, a `ScoreboardPage` with the start form (set, whole or tiny, N) and the evaluations newest first with every measure; `#/scoreboard/<run_id>`, an `EvaluationPage` with each application's recruiter decision beside the agent's, the misses marked, cost and time, each linked to its page. A copy's `ApplicationPage` has no sign-off form. A Scoreboard link in the header.
-- e2e: a spec starts an evaluation from the page and checks the stand-in got the set and N; a spec plays an evaluation out through the API and checks the scoreboard and the evaluation page show its measures.
+- e2e: a spec starts an evaluation from the page and checks the stand-in got the set, tiny and N; a spec plays an evaluation out through the API and checks the scoreboard and the evaluation page show its measures.
 
 Success criteria:
 
-- [ ] Vitest for both pages, including the misses marking and a stopped evaluation.
-- [ ] The e2e specs pass.
-- [ ] Checked in the browser with the Playwright MCP server, with the brand's look (`docs/BRAND.md`).
-- [ ] `npm run check` is green.
+- [x] Vitest for both pages, including the misses marking and a stopped evaluation, the start form's messages (422, 409, 503, N sent as typed), polling, and the copy's page without a sign-off form (`ScoreboardPage.test.tsx`, `EvaluationPage.test.tsx`, `StartEvaluationForm.test.tsx`, `ApplicationPage.test.tsx`, `App.test.tsx`).
+- [x] The e2e specs pass (`e2e/evaluation.spec.ts`: the start reaches the stand-in with set, tiny and N; an evaluation played out through the API shows its measures on the scoreboard and its page, and each copy links to its page).
+- [x] Checked in a browser on stub data, in light and dark, with the brand's look (`docs/BRAND.md`). The Playwright MCP server wasn't available to the builder, so a throwaway Playwright script drove Chromium against the Vite dev server with the API stubbed, and the screenshots were read.
+- [x] `npm run check` is green.
+
+Built as planned, with these departures:
+
+- **Review fixes:** `usePoll.ts` (the 2-second interval, used by the queue, scoreboard, evaluation and application pages) and `useStartedAfter.ts` (wait for a run newer than the one shown at a start) hold the polling once. After an accepted start that never creates a run, the page gives up after 30 seconds (15 polls), stops polling and says "The dispatch hasn't appeared yet; see the agent's log." (queue) or "The evaluation hasn't appeared yet; see the agent's log." (scoreboard); fake-timer tests on both pages. The measure labels say what the backend counts (undecided counts as hold; first start to last finish; all copies; worked). A missed row is tinted rose, not amber, which the brand gives to hold. The evaluation page's polling has a test, and the scoreboard's order test serves 4 then 9 so a client re-sort fails.
+- **`useStart.ts`** holds the start request's error and sending state, which `StartDispatchForm` and `StartEvaluationForm` share (rule 10: written once).
+- **`EvaluationFacts`** shows an evaluation's run facts and measures on both pages, so the scoreboard's list and the evaluation page can't drift apart.
+- **The scoreboard polls** while any evaluation is running, or after a start until a newer evaluation than the one first shown appears (for 30 seconds at most), as the queue page does.
+- **No limit in the dashboard:** Size is a choice of whole or tiny with no count, and N is sent as typed.
+- **A miss is marked twice,** by a rose-tinted row and by the names of the checks missed ("Decision, Score band", "No screen"), so colour isn't the only signal.
+- **`playAgent` in `e2e/api.ts`** takes an optional run id so it can start a copy inside its evaluation (a copy can't be started outside one).
 
 ## Phase 6: the durable notebook, the live runs and the docs
 

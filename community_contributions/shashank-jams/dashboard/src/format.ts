@@ -1,4 +1,4 @@
-import type { Decision, RunStatus, Status } from "./types";
+import type { Decision, LabelledSet, RunStatus, Status } from "./types";
 
 export const statusLabels: Record<Status, string> = {
   waiting: "Waiting",
@@ -70,3 +70,24 @@ export function formatSection(detail: string) {
   const name = match[1].replaceAll("-", " ");
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${match[2]}. ${match[3]}`;
 }
+
+export const formatPercent = (share: number) => `${(share * 100).toFixed(1)}%`;
+
+export const formatMoney = (amount: number) =>
+  amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+export const formatOptionalSeconds = (seconds: number | null) =>
+  seconds === null ? "None" : formatSeconds(seconds);
+
+export const setLabels: Record<LabelledSet, string> = {
+  evaluation: "Evaluation set",
+  held_out: "Held-out set",
+};
+
+export const missLabels: Record<string, string> = {
+  "no screen": "No screen",
+  decision: "Decision",
+  knockouts: "Knock-outs",
+  critical: "Critical ratings",
+  score_band: "Score band",
+};

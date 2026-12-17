@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { application, stubFetch, summary } from "./test-data";
+import { application, evaluation, stubFetch, summary } from "./test-data";
 
 afterEach(() => {
   cleanup();
@@ -46,4 +46,24 @@ it("opens the instructions from the hash", async () => {
   });
   render(<App />);
   expect(await screen.findByText("Be fair.")).toBeDefined();
+});
+
+it("opens the scoreboard and an evaluation from the hash, with a link in the header", async () => {
+  window.location.hash = "#/scoreboard";
+  stubFetch({
+    "GET /health": {},
+    "GET /evaluations": [evaluation({ run_id: "run-7", number: 7 })],
+    "GET /evaluations/run-7": { ...evaluation({ run_id: "run-7" }), rows: [] },
+  });
+  render(<App />);
+  expect(
+    screen.getByRole("link", { name: "Scoreboard" }).getAttribute("href"),
+  ).toBe("#/scoreboard");
+  expect(await screen.findByText("Evaluation 7")).toBeDefined();
+  cleanup();
+  window.location.hash = "#/scoreboard/run-7";
+  render(<App />);
+  expect(
+    await screen.findByRole("link", { name: "Back to the scoreboard" }),
+  ).toBeDefined();
 });

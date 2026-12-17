@@ -1,10 +1,14 @@
 import type {
   Application,
+  EvaluationDetail,
+  Evaluation,
+  LabelledSet,
   Instructions,
   PreviousApplication,
   Recruiter,
   Run,
   StartedDispatch,
+  StartedEvaluation,
   Step,
   Summary,
 } from "./types";
@@ -47,3 +51,16 @@ export const getLatestDispatch = () =>
   request<Run | null>("/runs/latest-dispatch");
 export const startDispatch = (atOnce: number) =>
   request<StartedDispatch>("/dispatches", "POST", { at_once: atOnce });
+export const listEvaluations = () => request<Evaluation[]>("/evaluations");
+export const getEvaluation = (id: string) =>
+  request<EvaluationDetail>(`/evaluations/${id}`);
+export const startEvaluation = (
+  set: LabelledSet,
+  tiny: boolean,
+  atOnce: number,
+) =>
+  request<StartedEvaluation>("/evaluations", "POST", {
+    at_once: atOnce,
+    set,
+    tiny,
+  });

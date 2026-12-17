@@ -43,14 +43,19 @@ const ROLES = [
   },
 ];
 
-// Plays the agent's part: starts an application and, when asked, counts its
-// months, submits a screen and releases it if the backend lets it through now.
+// Plays the agent's part: starts an application (inside a run, if given) and,
+// when asked, counts its months, submits a screen and releases it if the
+// backend lets it through now.
 export async function playAgent(
   request: APIRequestContext,
   id: string,
   screen?: ReturnType<typeof screenBody>,
+  runId?: string,
 ) {
-  await post(request, `/applications/${id}/start`, { thread_id: `e2e-${id}` });
+  const start = runId
+    ? `/runs/${runId}/applications/${id}/start`
+    : `/applications/${id}/start`;
+  await post(request, start, { thread_id: `e2e-${id}` });
   if (!screen) return;
   await post(request, `/applications/${id}/months`, { roles: ROLES });
   const screened = (await post(

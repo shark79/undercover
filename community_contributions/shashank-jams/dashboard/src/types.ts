@@ -73,6 +73,7 @@ export interface Application {
   max_attempts: number;
   run_id: string | null;
   thread_id: string | null;
+  copy_of: string | null;
   screening_answers: Answer[];
   resume_text: string;
   cover_letter: string;
@@ -134,7 +135,7 @@ export interface Run {
   number: number;
   kind: "dispatch" | "evaluation";
   at_once: number;
-  set: string | null;
+  set: LabelledSet | null;
   tiny: boolean | null;
   model: string;
   effort: string;
@@ -150,4 +151,49 @@ export interface Run {
 
 export interface StartedDispatch {
   at_once: number;
+}
+
+export type LabelledSet = "evaluation" | "held_out";
+
+export interface Measures {
+  decision_accuracy: number;
+  accuracy: number;
+  mistake_cost: number;
+  straight_through: number;
+  cost: number;
+  cost_per_application: number;
+  seconds: number | null;
+  slowest: number | null;
+  seconds_per_application: number | null;
+  failed_attempts: number;
+  parked: number;
+  forced: number;
+  checked: number;
+}
+
+export interface Evaluation extends Run {
+  measures: Measures;
+}
+
+export interface EvaluationRow {
+  application_id: string;
+  original_id: string;
+  status: Status;
+  recruiter_decision: Decision;
+  agent_decision: Decision | null;
+  score: number | null;
+  misses: string[];
+  mistake_cost: number;
+  cost: number;
+  seconds: number | null;
+}
+
+export interface EvaluationDetail extends Evaluation {
+  rows: EvaluationRow[];
+}
+
+export interface StartedEvaluation {
+  at_once: number;
+  set: LabelledSet;
+  tiny: boolean;
 }
