@@ -16,6 +16,7 @@ from sqlalchemy import (
     Column,
     Connection,
     Engine,
+    Float,
     Integer,
     MetaData,
     RowMapping,
@@ -93,6 +94,30 @@ Table(
     Column("todos", Text, nullable=False, server_default="[]"),
     Column("summary", Text),
     Column("started", Text, nullable=False, server_default="[]"),
+)
+
+Table(
+    "model_calls",
+    metadata,
+    Column("call_id", Integer, primary_key=True, autoincrement=True),
+    Column("application_id", Text, nullable=False),
+    Column("run_id", Text),
+    Column("at", Text, nullable=False),
+    Column("input_tokens", Integer, nullable=False),
+    Column("output_tokens", Integer, nullable=False),
+    Column("cost", Float, nullable=False),
+    Column("seconds", Float, nullable=False),
+    sqlite_autoincrement=True,
+)
+Table(
+    "work",
+    metadata,
+    Column("work_id", Integer, primary_key=True, autoincrement=True),
+    Column("application_id", Text, nullable=False),
+    Column("run_id", Text),
+    Column("started_at", Text, nullable=False),
+    Column("finished_at", Text, nullable=False),
+    sqlite_autoincrement=True,
 )
 
 _engine: Engine | None = None

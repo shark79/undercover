@@ -7,8 +7,11 @@ application's status; the graph applies no rule of its own.
 """
 
 import json
-from typing import Annotated, TypedDict
+import logging
+import time
+from typing import Annotated, Any, TypedDict
 
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import (
     AIMessage,
@@ -17,10 +20,14 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
+from langchain_core.outputs import LLMResult
+from langchain_core.runnables.config import merge_configs
+from langgraph.config import get_config
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode
+from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
 from agent import api, checkpoints, models, tools
@@ -28,6 +35,41 @@ from agent.feedback import RepeatedFailure, screener_feedback
 from agent.forced import force_screen
 
 RESULT_LIMIT = 500
+log = logging.getLogger(__name__)
+
+
+class Meter(BaseCallbackHandler):
+    """Collects each model call's tokens, OpenRouter's cost and seconds."""
+
+    def __init__(self) -> None:
+        self.started: dict[Any, float] = {}
+        self.calls: list[dict[str, Any]] = []
+
+    def on_chat_model_start(self, serialized, messages, *, run_id, **kwargs) -> None:
+        self.started[run_id] = time.perf_counter()
+
+    def on_llm_end(self, response: LLMResult, *, run_id, **kwargs) -> None:
+        message = response.generations[0][0].message  # type: ignore[attr-defined]
+        used = message.response_metadata.get("token_usage") or {}
+        self.calls.append(
+            {
+                "input_tokens": used.get("prompt_tokens", 0),
+                "output_tokens": used.get("completion_tokens", 0),
+                "cost": used.get("cost") or 0,
+                "seconds": time.perf_counter() - self.started.pop(run_id),
+            }
+        )
+
+
+def post_calls(application_id: str, run_id: str | None, meter: Meter) -> None:
+    """Record each metered call; a failed post is logged and never stops the screen."""
+    for metered in meter.calls:
+        try:
+            api.record_model_call(application_id, run_id, metered)
+        except Exception:  # noqa: BLE001
+            log.warning(
+                "Could not record a model call on %s", application_id, exc_info=True
+            )
 
 
 class ScreenState(TypedDict):
@@ -111,13 +153,22 @@ def build(llm: BaseChatModel | None, instructions: str) -> Screener:
     """Build the screener's graph on the checkpointer, with its instructions."""
     system = SystemMessage(instructions)
 
-    def agent(state: ScreenState):
-        """Call the model with the conversation so far; force the screen if it can."""
+    def agent(state: ScreenState, runtime: Runtime[tools.ScreenerContext]):
+        """Call the model with the conversation so far; force the screen if it can.
+
+        Both model calls are metered, and recorded even if the node then fails.
+        """
         model = llm or models.model()
         messages = state["messages"]
-        reply = model.bind_tools(tools.SCREENER_TOOLS).invoke([system, *messages])
-        reply = force_screen(model, system, messages, reply)
-        record(state["application_id"], reply)
+        meter = Meter()
+        metered = merge_configs(get_config(), {"callbacks": [meter]})
+        try:
+            bound = model.bind_tools(tools.SCREENER_TOOLS)
+            reply = bound.invoke([system, *messages], metered)
+            reply = force_screen(model, system, messages, reply, metered)
+            record(state["application_id"], reply)
+        finally:
+            post_calls(state["application_id"], runtime.context.run_id, meter)
         return {"messages": [reply]}
 
     def after_agent(state: ScreenState):

@@ -23,7 +23,7 @@ Run every command from `community_contributions/shashank-jams/`.
    uv run --env-file ../../.env python -c "
    from agent import api, graph, screener
    app = api.get_application('APP-5011')
-   saved = graph.build(None, '').get_state(screener.config_for('APP-5011', app['thread_id']))
+   saved = graph.build(None, '').get_state(screener.config_for('APP-5011', app['thread_id'], app['run_id']))
    print('thread', app['thread_id'])
    print('next', saved.next, 'interrupts', [i.value for i in saved.interrupts])
    print(len(saved.values['messages']), 'messages saved')"
@@ -80,7 +80,7 @@ Each row is one step. The last row before the sign-off is where the thread pause
 ```bash
 uv run --env-file ../../.env python -c "
 from agent import graph, screener
-for s in graph.build(None, '').get_state_history(screener.config_for('APP-5011', '<thread id>')):
+for s in graph.build(None, '').get_state_history(screener.config_for('APP-5011', '<thread id>', None)):
     print(s.metadata.get('step'), s.next, len(s.values.get('messages', [])), s.created_at)"
 ```
 

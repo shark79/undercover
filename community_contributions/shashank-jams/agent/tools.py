@@ -19,9 +19,10 @@ from backend.schemas import Ratings, Role, Screen, Todo
 
 @dataclass
 class ScreenerContext:
-    """What a screener tool needs to know: the one application it screens."""
+    """What a screener needs to know: its application, and its run (None if alone)."""
 
     application_id: str
+    run_id: str | None
 
 
 @dataclass

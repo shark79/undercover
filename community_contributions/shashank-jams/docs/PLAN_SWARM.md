@@ -122,18 +122,29 @@ No rule here turns missing data into unclear, so there are no new bounds to stat
 - Backend: the `model_calls` and `work` tables; `record_model_call` and `record_work` (agent operations, every input required, `run_id` nullable but always sent).
 - `agent/graph.py`: the `Meter` callback on both model calls in `agent`; `ScreenerContext.run_id`; posts after the node.
 - `agent/screener.py`: a `record_work` span around each invoke. `agent/tracing.py`: the run tag.
+- `agent/usage.py`: the retry counter (`install()`, `reset()`, `count()`).
+
+Built as planned, with these departures:
+
+- The two operations are `POST /api/model-calls` and `POST /api/work`. The backend also answers 404 for an unknown application or run, and sets `at` itself.
+- `api.record_model_call(application_id, run_id, metered)` takes the tokens, cost and seconds as one dict, because ruff allows five arguments.
+- The retry line is "Retrying request in 0.5 seconds (retry 1 of 3)": I checked the installed openai 2.x `_base_client.py`, which logs `Retrying request in %f seconds (retry %i of %s)` at INFO. The counter matches the prefix "Retrying request" and `install()` sets the logger to INFO; nothing installs it until Phase 2's dispatch calls it.
+- The meter reads tokens from `token_usage` (`prompt_tokens`, `completion_tokens`), as the lab does; a missing cost counts as 0.
+- A span is recorded even when its invoke raises, so a failed attempt's time counts.
+- A carry-on uses the run id on the application's record, so a run's carried-on application records under its first run until Phase 2's `carry_on_in_run` moves it.
+- `ScreenerContext`, `config_for`, `traced`, `try_screen` and `run_graph` take `run_id` as a required argument.
 
 Success criteria:
 
-- [ ] A stub model whose replies carry `token_usage.cost` records one row per call, including the forced-screen call, with its run. Test.
-- [ ] A model call whose node then fails (the forced call raises after the tool call returned) still records the first call's cost, so failed attempts count. Test.
-- [ ] `record_model_call` and `record_work` refuse a body without `run_id` (it is required, and null for a screen alone). Test.
-- [ ] A log record "Retrying request in 0.5 seconds (retry 1 of 5)" on `openai._base_client` adds one to the retry count, with the logger at its default level beforehand. Test.
-- [ ] A screen that pauses for a sign-off and is resumed records two spans, and the application's time leaves out the gap. Test.
-- [ ] A screen alone records its calls and spans with no run. Test.
-- [ ] A failing `record_model_call` doesn't stop the screen. Test.
-- [ ] The screen's Langfuse metadata carries its session id and `langfuse_tags: [run_id]`. Test.
-- [ ] `npm run check` is green with `.env` moved away.
+- [x] A stub model whose replies carry `token_usage.cost` records one row per call, including the forced-screen call, with its run. Test.
+- [x] A model call whose node then fails (the forced call raises after the tool call returned) still records the first call's cost, so failed attempts count. Test.
+- [x] `record_model_call` and `record_work` refuse a body without `run_id` (it is required, and null for a screen alone). Test.
+- [x] A log record "Retrying request in 0.5 seconds (retry 1 of 5)" on `openai._base_client` adds one to the retry count, with the logger at its default level beforehand. Test.
+- [x] A screen that pauses for a sign-off and is resumed records two spans, and the application's time leaves out the gap. Test.
+- [x] A screen alone records its calls and spans with no run. Test.
+- [x] A failing `record_model_call` doesn't stop the screen. Test.
+- [x] The screen's Langfuse metadata carries its session id and `langfuse_tags: [run_id]`. Test.
+- [x] `npm run check` is green with `.env` moved away (checked by the orchestrator: pytest 251, 98.69% coverage; vitest 44; Playwright 9).
 
 ## Phase 2: the dispatcher in place of the queue agent
 

@@ -1,6 +1,10 @@
 """The screener harness: screens one application on its graph, reports in a line."""
 
+import logging
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -15,11 +19,14 @@ from agent.tracing import traced
 STEP_LIMIT = 60
 NO_SCREEN = "The agent finished without submitting a screen."
 NOT_IN_PROGRESS = 409
+log = logging.getLogger(__name__)
 
 
-def config_for(application_id: str, thread_id: str) -> RunnableConfig:
+def config_for(
+    application_id: str, thread_id: str, run_id: str | None
+) -> RunnableConfig:
     """The run config for one application's thread: its id, the limit, the trace."""
-    config = traced(application_id, thread_id)
+    config = traced(application_id, thread_id, run_id)
     config["recursion_limit"] = STEP_LIMIT
     config["configurable"] = {"thread_id": thread_id}
     return config
@@ -33,8 +40,26 @@ def first_input(application_id: str) -> dict[str, Any]:
     }
 
 
+@contextmanager
+def span(application_id: str, run_id: str | None) -> Iterator[None]:
+    """Record the time one graph invoke takes; a failed post is only logged."""
+    started = datetime.now(UTC).isoformat()
+    try:
+        yield
+    finally:
+        try:
+            finished = datetime.now(UTC).isoformat()
+            api.record_work(application_id, run_id, started, finished)
+        except Exception:  # noqa: BLE001
+            log.warning("Could not record work on %s", application_id, exc_info=True)
+
+
 def run_graph(
-    application_id: str, thread_id: str, llm: BaseChatModel | None, start: Any
+    application_id: str,
+    thread_id: str,
+    run_id: str | None,
+    llm: BaseChatModel | None,
+    start: Any,
 ) -> None:
     """Run one application's thread from `start`, saving every step.
 
@@ -42,22 +67,28 @@ def run_graph(
     once, in this process.
     """
     screener = graph.build(llm, api.get_instructions()["screen"])
-    config = config_for(application_id, thread_id)
-    context = tools.ScreenerContext(application_id)
-    screener.invoke(start, config, context=context, durability="sync")
+    config = config_for(application_id, thread_id, run_id)
+    context = tools.ScreenerContext(application_id, run_id)
+    with span(application_id, run_id):
+        screener.invoke(start, config, context=context, durability="sync")
     if screener.get_state(config).interrupts:
         signed = api.get_application(application_id)["sign_off"]
         if signed:
             resume = Command(resume=signed)
-            screener.invoke(resume, config, context=context, durability="sync")
+            with span(application_id, run_id):
+                screener.invoke(resume, config, context=context, durability="sync")
 
 
 def try_screen(
-    application_id: str, thread_id: str, llm: BaseChatModel | None, start: Any
+    application_id: str,
+    thread_id: str,
+    run_id: str | None,
+    llm: BaseChatModel | None,
+    start: Any,
 ) -> str:
     """Run the screener's thread; return the error it ends on."""
     try:
-        run_graph(application_id, thread_id, llm, start)
+        run_graph(application_id, thread_id, run_id, llm, start)
     except Exception as failure:  # noqa: BLE001
         return f"The run failed: {failure}"
     return NO_SCREEN
@@ -131,7 +162,9 @@ def screen_application(
         return f"{application_id}: could not start: {refusal.detail}"
     except Exception as failure:  # noqa: BLE001
         return f"{application_id}: could not start: {failure}"
-    error = try_screen(application_id, thread_id, llm, first_input(application_id))
+    error = try_screen(
+        application_id, thread_id, run_id, llm, first_input(application_id)
+    )
     try:
         return report(settle(application_id, error), error)
     except Exception as failure:  # noqa: BLE001
@@ -145,18 +178,22 @@ def try_carry_on(record: dict, llm: BaseChatModel | None) -> str:
     signed-off pause, or else released directly, never through the graph.
     """
     application_id, thread_id = record["application_id"], record["thread_id"]
+    run_id = record["run_id"]
     try:
-        saved = graph.build(llm, "").get_state(config_for(application_id, thread_id))
+        config = config_for(application_id, thread_id, run_id)
+        saved = graph.build(llm, "").get_state(config)
         if record["screen"]:
             if saved.interrupts and record["sign_off"]:
                 resume = Command(resume=record["sign_off"])
-                run_graph(application_id, thread_id, llm, resume)
+                run_graph(application_id, thread_id, run_id, llm, resume)
             else:
                 graph.release(application_id)
         elif saved.next:
-            run_graph(application_id, thread_id, llm, None)
+            run_graph(application_id, thread_id, run_id, llm, None)
         elif not saved.values:
-            run_graph(application_id, thread_id, llm, first_input(application_id))
+            run_graph(
+                application_id, thread_id, run_id, llm, first_input(application_id)
+            )
     except Exception as failure:  # noqa: BLE001
         return f"The run failed: {failure}"
     return NO_SCREEN
@@ -190,12 +227,8 @@ def resume_if_paused(application_id: str) -> str:
     try:
         record = api.get_application(application_id)
         thread_id = record["thread_id"]
-        paused = (
-            thread_id
-            and graph.build(None, "")
-            .get_state(config_for(application_id, thread_id))
-            .interrupts
-        )
+        config = config_for(application_id, thread_id, record["run_id"])
+        paused = thread_id and graph.build(None, "").get_state(config).interrupts
         if not (record["sign_off"] and record["status"] == "in_progress" and paused):
             return f"{application_id}: not paused at a saved sign-off, left as it is"
     except Exception as failure:  # noqa: BLE001

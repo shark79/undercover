@@ -18,12 +18,12 @@ def environment(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
-def test_the_default_model_is_luna_at_medium_effort():
+def test_the_default_model_is_luna_at_low_effort():
     llm = models.model()
     assert llm.model_name == "openai/gpt-6-luna"
-    assert llm.reasoning_effort == "medium"
+    assert llm.reasoning_effort == "low"
     assert llm.request_timeout == 120
-    assert llm.max_retries == 5
+    assert llm.max_retries == 3
     assert llm.openai_api_base == "https://openrouter.ai/api/v1"
 
 
@@ -95,3 +95,9 @@ def test_model_name_is_the_one_default(monkeypatch):
     assert models.model_name() == models.DEFAULT_MODEL
     monkeypatch.setenv("MODEL_NAME", "other/model")
     assert models.model_name() == "other/model"
+
+
+def test_a_run_records_low_effort_or_none_with_model_name(monkeypatch):
+    assert models.effort() == "low"
+    monkeypatch.setenv("MODEL_NAME", "other/model")
+    assert models.effort() == "none"

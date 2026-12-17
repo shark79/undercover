@@ -223,6 +223,26 @@ class Step(BaseModel):
     detail: str
 
 
+class RecordModelCall(BaseModel):
+    application_id: str
+    run_id: str | None
+    input_tokens: int = Field(ge=0)
+    output_tokens: int = Field(ge=0)
+    cost: float = Field(ge=0)
+    seconds: float = Field(ge=0)
+
+
+class ModelCall(RecordModelCall):
+    at: str
+
+
+class RecordWork(BaseModel):
+    application_id: str
+    run_id: str | None
+    started_at: str
+    finished_at: str
+
+
 class ScoreResult(BaseModel):
     score: float
 

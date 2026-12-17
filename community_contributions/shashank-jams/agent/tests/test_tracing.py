@@ -67,12 +67,12 @@ def thread_of(backend):
 
 
 def test_without_langfuse_keys_nothing_is_traced():
-    assert tracing.traced(APP, "t0") == {}
+    assert tracing.traced(APP, "t0", None) == {}
 
 
 def test_one_key_alone_traces_nothing(monkeypatch):
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-test")
-    assert tracing.traced(APP, "t0") == {}
+    assert tracing.traced(APP, "t0", None) == {}
 
 
 def test_every_model_call_carries_the_application_and_thread_session(
@@ -87,6 +87,25 @@ def test_every_model_call_carries_the_application_and_thread_session(
     assert recorder.metadata[0]["langfuse_trace_name"] == f"screen {APP}"
 
 
+def test_a_runs_screens_are_tagged_with_the_run(
+    backend, keys, monkeypatch, make_screen
+):
+    recorder = Recorder()
+    monkeypatch.setattr(tracing, "CallbackHandler", lambda: recorder)
+    run_id = backend.post("/api/runs", json={"cap": 1}).json()["run_id"]
+    screener.screen_application(APP, run_id, stub(*screen_script(make_screen())))
+    session = f"{APP}-{thread_of(backend)}"
+    assert {m["langfuse_session_id"] for m in recorder.metadata} == {session}
+    assert all(m["langfuse_tags"] == [run_id] for m in recorder.metadata)
+
+
+def test_a_screen_alone_has_no_tags(keys, monkeypatch):
+    monkeypatch.setattr(tracing, "CallbackHandler", Recorder)
+    assert "langfuse_tags" not in (
+        tracing.traced(APP, "t0", None).get("metadata") or {}
+    )
+
+
 def test_a_callback_that_raises_does_not_stop_the_screen(
     backend, keys, monkeypatch, make_screen
 ):
@@ -97,7 +116,7 @@ def test_a_callback_that_raises_does_not_stop_the_screen(
 
 
 def test_exported_keys_never_reach_a_test(exported):
-    assert tracing.traced(APP, "t0") == {}
+    assert tracing.traced(APP, "t0", None) == {}
     for name in EXPORTED:
         assert name not in os.environ
     with pytest.raises(KeyError, match="OPENROUTER_API_KEY"):

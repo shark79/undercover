@@ -122,6 +122,27 @@ def get_instructions() -> dict[str, str]:
     return call("GET", "/api/instructions")
 
 
+def record_model_call(
+    application_id: str, run_id: str | None, metered: dict[str, Any]
+) -> dict[str, Any]:
+    """Record one model call: its input and output tokens, cost and seconds."""
+    body = {"application_id": application_id, "run_id": run_id, **metered}
+    return call("POST", "/api/model-calls", body)
+
+
+def record_work(
+    application_id: str, run_id: str | None, started_at: str, finished_at: str
+) -> dict[str, Any]:
+    """Record one span of work on an application."""
+    body = {
+        "application_id": application_id,
+        "run_id": run_id,
+        "started_at": started_at,
+        "finished_at": finished_at,
+    }
+    return call("POST", "/api/work", body)
+
+
 def start_run(cap: int) -> dict[str, Any]:
     """Start a run with a cap."""
     return call("POST", "/api/runs", {"cap": cap})

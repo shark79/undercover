@@ -18,10 +18,13 @@ from backend.schemas import (
     FailScreening,
     FinishRun,
     Instructions,
+    ModelCall,
     Months,
     NewStep,
     PreviousApplication,
     Ratings,
+    RecordModelCall,
+    RecordWork,
     Recruiter,
     Run,
     ScoreResult,
@@ -370,6 +373,43 @@ def list_steps(application_id: str) -> list[Step]:
             id=application_id,
         )
         return [Step(**dict(r)) for r in rows]
+
+
+def known(conn: Connection, application_id: str, run_id: str | None) -> None:
+    """Raise 404 unless the application, and the run if there is one, exist."""
+    row_for(conn, application_id)
+    if run_id is not None:
+        run_for(conn, run_id)
+
+
+@app.post("/api/model-calls", operation_id="record_model_call")
+def record_model_call(body: RecordModelCall) -> ModelCall:
+    """Record one model call's tokens, cost and seconds, on a run or alone."""
+    with db.connection() as conn:
+        known(conn, body.application_id, body.run_id)
+        stored = ModelCall(**body.model_dump(), at=db.now())
+        db.write(
+            conn,
+            "INSERT INTO model_calls (application_id, run_id, at, input_tokens,"
+            " output_tokens, cost, seconds) VALUES (:application_id, :run_id, :at,"
+            " :input_tokens, :output_tokens, :cost, :seconds)",
+            **stored.model_dump(),
+        )
+        return stored
+
+
+@app.post("/api/work", operation_id="record_work")
+def record_work(body: RecordWork) -> RecordWork:
+    """Record one span of the agent's work on an application, on a run or alone."""
+    with db.connection() as conn:
+        known(conn, body.application_id, body.run_id)
+        db.write(
+            conn,
+            "INSERT INTO work (application_id, run_id, started_at, finished_at)"
+            " VALUES (:application_id, :run_id, :started_at, :finished_at)",
+            **body.model_dump(),
+        )
+        return body
 
 
 @app.post("/api/score", operation_id="calculate_score")

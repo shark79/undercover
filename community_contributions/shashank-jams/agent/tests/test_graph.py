@@ -32,13 +32,13 @@ def kinds(backend, application_id=APP):
 def state_of(application_id=APP):
     thread_id = api.get_application(application_id)["thread_id"]
     compiled = graph.build(None, "Screen it.")
-    return compiled.get_state(screener.config_for(application_id, thread_id))
+    return compiled.get_state(screener.config_for(application_id, thread_id, None))
 
 
 def carry_on_thread(application_id, llm):
     """Invoke an application's saved thread again, from where it stopped."""
     thread_id = api.get_application(application_id)["thread_id"]
-    screener.run_graph(application_id, thread_id, llm, None)
+    screener.run_graph(application_id, thread_id, None, llm, None)
 
 
 def sign_off(backend, application_id=APP):
@@ -103,10 +103,10 @@ def test_a_sign_off_resumes_the_thread_and_releases_once(
     screener.screen_application(APP, None, stub(*screen_script(make_screen("reject"))))
     signed = sign_off(backend)["sign_off"]
     thread_id = application(backend)["thread_id"]
-    config = screener.config_for(APP, thread_id)
+    config = screener.config_for(APP, thread_id, None)
     compiled = graph.build(None, "Screen it.")
     paused_at = compiled.get_state(config).config
-    context = tools.ScreenerContext(APP)
+    context = tools.ScreenerContext(APP, None)
     compiled.invoke(Command(resume=signed), config, context=context)
     body = application(backend)
     assert (body["status"], bool(body["released_at"])) == ("decided", True)
@@ -363,5 +363,5 @@ def test_the_same_failure_twice_across_a_restart_ends_the_attempt(backend):
     with pytest.raises(KeyboardInterrupt):
         screener.screen_application(APP, None, first)
     thread_id = application(backend)["thread_id"]
-    error = screener.try_screen(APP, thread_id, stub(unknown()), None)
+    error = screener.try_screen(APP, thread_id, None, stub(unknown()), None)
     assert "failed twice in a row" in error

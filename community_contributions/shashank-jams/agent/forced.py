@@ -5,6 +5,7 @@ from typing import Any, cast
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
 
 from agent import models
 from backend.schemas import Screen
@@ -20,6 +21,7 @@ def force_screen(
     system: SystemMessage,
     messages: list[AnyMessage],
     reply: AIMessage,
+    config: RunnableConfig | None = None,
 ) -> AIMessage:
     """Have the server force each submit_screen call's screen, where it can.
 
@@ -30,7 +32,7 @@ def force_screen(
     for call in reply.tool_calls:
         if call["name"] == "submit_screen":
             forced = (
-                ask(model, system, messages, call["args"])
+                ask(model, system, messages, call["args"], config)
                 if models.forces_schema()
                 else None
             )
@@ -49,11 +51,12 @@ def ask(
     system: SystemMessage,
     messages: list[AnyMessage],
     draft: dict[str, Any],
+    config: RunnableConfig | None = None,
 ) -> dict[str, Any] | None:
     """Ask the same model, with no tools, for the screen; None if the server refuses."""
     structured = model.with_structured_output(Screen, method="json_schema", strict=True)
     prompt = [system, *messages, HumanMessage(ASK.format(draft=json.dumps(draft)))]
     try:
-        return cast(Screen, structured.invoke(prompt)).model_dump()
+        return cast(Screen, structured.invoke(prompt, config)).model_dump()
     except Exception:  # noqa: BLE001
         return None

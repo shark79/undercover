@@ -39,7 +39,7 @@ def kinds(backend, application_id=APP):
 def saved(application_id=APP):
     thread_id = api.get_application(application_id)["thread_id"]
     return graph.build(None, "").get_state(
-        screener.config_for(application_id, thread_id)
+        screener.config_for(application_id, thread_id, None)
     )
 
 

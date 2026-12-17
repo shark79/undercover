@@ -1,9 +1,20 @@
 from typing import Any
 
+from langchain_core.callbacks import CallbackManager
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, LLMResult
 from langchain_core.runnables import RunnableLambda
 from pydantic import Field
+
+CALL_COST = 0.001
+FORCED_COST = 0.002
+
+
+def usage(cost):
+    """The reply metadata OpenRouter sends: tokens and the call's cost."""
+    token_usage = {"prompt_tokens": 7, "completion_tokens": 3, "cost": cost}
+    return {"token_usage": token_usage}
 
 
 class StubModel(GenericFakeChatModel):
@@ -24,8 +35,15 @@ class StubModel(GenericFakeChatModel):
         return super()._generate(messages, *args, **kwargs)
 
     def with_structured_output(self, schema, **kwargs):
-        def reply(messages):
+        def reply(messages, config):
             self.calls.append(messages)
+            # A real model reports to the callbacks; the stub's lambda must too.
+            manager = CallbackManager.configure(
+                inheritable_callbacks=config["callbacks"]
+            )
+            run = manager.on_chat_model_start({}, [messages])[0]
+            message = AIMessage(content="", response_metadata=usage(FORCED_COST))
+            run.on_llm_end(LLMResult(generations=[[ChatGeneration(message=message)]]))
             item = self.forced.pop(0)
             if isinstance(item, Exception):
                 raise item
@@ -41,7 +59,9 @@ class FailingModel(StubModel):
 
 def tool_call(name, args=None, call_id="1"):
     return AIMessage(
-        content="", tool_calls=[{"name": name, "args": args or {}, "id": call_id}]
+        content="",
+        tool_calls=[{"name": name, "args": args or {}, "id": call_id}],
+        response_metadata=usage(CALL_COST),
     )
 
 
