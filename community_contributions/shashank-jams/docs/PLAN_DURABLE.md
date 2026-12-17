@@ -337,10 +337,10 @@ The docs come first, and they cost nothing:
   - A carry-on after a kill gets a fresh step limit.
 
 The live checks are paid, about $0.10 on GPT-6 Luna for at most about 15 screens. They run after your go. Each one reseeds first and caps the run at five, and UnderCover isn't run against the same Supabase project meanwhile:
-- [ ] `npm run seed`, `npm run dev`, then `uv run -m agent --cap 5` works five applications. A rejection waits for a sign-off; if none of the five is one, screen the next waiting applications alone until one is.
-- [ ] Signed off on the dashboard through the Playwright MCP server, the rejection shows as released within 5 seconds, with the recruiter and the time.
-- [ ] Reseeded, a run is started with `--cap 2` and killed (`kill -9`) after its first application's first steps. The next `uv run -m agent --cap 2` carries that application on with the same thread (one `start` step), its attempts unchanged and one screen. It then finishes the stopped run.
-- [ ] During the live run, the Supabase MCP server shows no more than 12 connections in `pg_stat_activity` whose user is postgres.
-- [ ] Through Langfuse's API, the signed-off application's session has traces from before and after the sign-off.
+- [x] `npm run seed`, `npm run dev`, then `uv run -m agent --cap 5` works five applications. A rejection waits for a sign-off; if none of the five is one, screen the next waiting applications alone until one is.
+- [x] Signed off on the dashboard through the Playwright MCP server, the rejection shows as released within 5 seconds, with the recruiter and the time.
+- [x] Reseeded, a run is started with `--cap 2` and killed (`kill -9`) after its first application's first steps. The next `uv run -m agent --cap 2` carries that application on with the same thread (one `start` step), its attempts unchanged and one screen. It then finishes the stopped run.
+- [x] During the live run, the Supabase MCP server shows no more than 12 connections in `pg_stat_activity` whose user is postgres.
+- [x] Through Langfuse's API, the signed-off application's session has traces from before and after the sign-off.
 
 Each phase is reviewed by the code review agent (`docs/reviews/DURABLE_<n>.md`), with its findings fixed and its process gaps written back, as `docs/PROCESS.md` says. Each phase is committed once its criteria pass. Phase 6's docs are committed before its live checks.
