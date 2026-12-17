@@ -176,13 +176,11 @@ tbody tr:hover {
   background: color-mix(in srgb, var(--iris) 18%, transparent);
   color: var(--iris-text);
 }
-.badge.status-left_for_recruiter,
-.todo-state.left_for_recruiter {
+.badge.status-left_for_recruiter {
   background: color-mix(in srgb, var(--rose) 16%, transparent);
   color: var(--rose-text);
 }
-.badge.status-in_progress,
-.todo-state.to_do {
+.badge.status-in_progress {
   background: color-mix(in srgb, var(--sky) 18%, transparent);
   color: var(--sky-text);
 }
@@ -360,30 +358,16 @@ button.primary:disabled {
 .run-panel {
   margin-bottom: 1rem;
 }
-.todos {
+.run-applications {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   margin: 0.75rem 0 0;
 }
-.todo {
+.run-application {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-}
-.todo-state {
-  padding: 0.1rem 0.7rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.todo-state.done {
-  background: color-mix(in srgb, var(--teal) 18%, transparent);
-  color: var(--teal-text);
-}
-.todo-state.in_progress {
-  background: color-mix(in srgb, var(--amber) 22%, transparent);
-  color: var(--amber-text);
 }
 .last-error {
   color: var(--rose-text);

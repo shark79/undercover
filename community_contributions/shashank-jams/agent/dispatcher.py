@@ -1,0 +1,158 @@
+"""The dispatcher: a graph with no model that works a run's applications at once.
+
+In the shape of the course lab: `list` asks the backend for the run's work, `fan_out`
+sends each application to `work`, and `max_concurrency` caps how many run together.
+It saves no progress of its own: each application saves its own thread, and the
+next dispatch finishes what a stopped one left.
+"""
+
+import contextvars
+import logging
+import operator
+from typing import Annotated, TypedDict
+
+from langchain_core.language_models import BaseChatModel
+from langgraph.errors import NodeError
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.runtime import Runtime
+from langgraph.types import RetryPolicy, Send
+
+from agent import api, checkpoints, models, screener, usage
+
+# The wait before a rate-limited application's first retry, doubling each time.
+INTERVAL = 0.5
+# Up to a second of jitter keeps 25 rate-limited branches from retrying together.
+JITTER = True
+ATTEMPTS = 3
+log = logging.getLogger(__name__)
+
+
+class Dispatch(TypedDict):
+    """What the dispatcher keeps for one run."""
+
+    run_id: str
+    ids: list[str]
+    results: Annotated[list[str], operator.add]
+
+
+class Job(TypedDict):
+    """One application to work, in one run."""
+
+    run_id: str
+    application_id: str
+
+
+def list_work(state: Dispatch) -> dict[str, list[str]]:
+    """The applications this run works: the backend chooses and orders them."""
+    return {"ids": api.get_run_work(state["run_id"])}
+
+
+def fan_out(state: Dispatch) -> list[Send]:
+    """Send each application to a screener."""
+    run_id = state["run_id"]
+    return [Send("work", Job(run_id=run_id, application_id=i)) for i in state["ids"]]
+
+
+def park(job: Job) -> None:
+    """Leave an application in progress for the next dispatch, freeing its slot."""
+    try:
+        api.park_screening(job["run_id"], job["application_id"])
+    except Exception:  # noqa: BLE001
+        log.warning("Could not park %s", job["application_id"], exc_info=True)
+
+
+def retries_ran_out(job: Job, error: NodeError) -> dict[str, list[str]]:
+    """The node's error handler: report the application, which `work` has parked."""
+    reason = f"{type(error.error).__name__}: {error.error}"
+    line = f"{job['application_id']}: still in progress after retries ({reason})"
+    return {"results": [line]}
+
+
+def build(llm: BaseChatModel | None = None) -> CompiledStateGraph:
+    """Build the dispatcher; `llm` is the screeners' model, or the default."""
+
+    def worked(job: Job) -> str:
+        """Work one application; a failed attempt gets one more try in this dispatch.
+
+        Everything but a rate limit or a timeout is caught here, so no error leaves
+        the superstep and cancels the applications still to be sent.
+        """
+        run_id, application_id = job["run_id"], job["application_id"]
+        try:
+            before = api.get_application(application_id)["attempts"]
+            report = screener.work(application_id, run_id, llm)
+            after = api.get_application(application_id)
+            if after["status"] == "waiting" and after["attempts"] > before:
+                report = screener.work(application_id, run_id, llm)
+        except screener.RETRYABLE:
+            raise
+        except Exception as failure:  # noqa: BLE001
+            return f"{application_id}: could not be worked: {failure}"
+        return report
+
+    def work_node(state: Job, runtime: Runtime) -> dict[str, list[str]]:
+        """Run `worked` in a fresh context, parking the application on its last try.
+
+        The error handler runs only after the other branches (checked on LangGraph
+        1.2.24), too late at N=1 to free the slot they wait for, so the last try parks.
+        """
+        try:
+            # A fresh context: the screener's graph would otherwise inherit this
+            # graph's callbacks, and the dispatcher's trace would catch every screen.
+            report = contextvars.Context().run(worked, state)
+        except screener.RETRYABLE:
+            info = runtime.execution_info
+            if info and info.node_attempt >= ATTEMPTS:
+                park(state)
+            raise
+        return {"results": [report]}
+
+    retry = RetryPolicy(
+        initial_interval=INTERVAL,
+        jitter=JITTER,
+        max_attempts=ATTEMPTS,
+        retry_on=screener.RETRYABLE,
+    )
+    builder = StateGraph(Dispatch)
+    builder.add_node("list", list_work)
+    builder.add_node(  # pyright: ignore[reportCallIssue]  LangGraph's overloads
+        "work",
+        work_node,
+        input_schema=Job,
+        retry_policy=retry,
+        error_handler=retries_ran_out,  # pyright: ignore[reportArgumentType]
+    )
+    builder.add_edge(START, "list")
+    builder.add_conditional_edges("list", fan_out, ["work"])
+    builder.add_edge("work", END)
+    return builder.compile()
+
+
+def dispatch(run_id: str, at_once: int, llm: BaseChatModel | None = None) -> list[str]:
+    """Work the run's applications, up to `at_once` together; return each one's line.
+
+    The checkpoint pool is built here, before the fan-out: `checkpoints.shared` is a
+    cache with no lock, so branches reaching it first together could each build one.
+    """
+    checkpoints.shared()
+    graph = build(llm)
+    state = graph.invoke({"run_id": run_id}, {"max_concurrency": at_once})  # type: ignore[arg-type]
+    return state["results"]
+
+
+def run_dispatch(at_once: int, llm: BaseChatModel | None = None) -> dict:
+    """Start a dispatch, work it and finish it; return the finished run.
+
+    A run a kill left running is stopped first, since only one runs at a time. The
+    run is finished whatever happens, with the retries the OpenAI client made.
+    """
+    api.stop_running_runs()
+    run = api.start_dispatch_run(at_once, models.model_name(), models.effort())
+    usage.install()
+    usage.reset()
+    try:
+        dispatch(run["run_id"], at_once, llm)
+    finally:
+        finished = api.finish_run(run["run_id"], usage.count())
+    return finished

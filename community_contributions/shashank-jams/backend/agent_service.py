@@ -5,7 +5,10 @@ import httpx
 from backend import db, settings
 
 TIMEOUT_SECONDS = 5
-UNREACHABLE = "The agent could not be reached; its next run picks this up."
+UNREACHABLE = (
+    "The agent could not be reached; the next dispatch picks this up, or for a"
+    " screen started alone, its own command (uv run -m agent <id>)."
+)
 
 
 def send(application_id: str) -> None:

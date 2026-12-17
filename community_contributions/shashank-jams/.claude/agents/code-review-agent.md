@@ -30,7 +30,7 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 
 ## Check
 
-- Bugs: wrong results, crashes, races (the queue agent's tool calls in one turn run in parallel threads), unhandled failure paths.
+- Bugs: wrong results, crashes, races (the dispatcher's branches, and the screener's tool calls in one turn, run in parallel threads), unhandled failure paths.
 - Every question in `docs/PROCESS.md` "Reviewing", answered with the place in the code.
 - Each numbered rule in `docs/CODE_STANDARDS.md`.
 - For each lock, guard or rule the stage adds, every other writer of the same rows or state: does it honour the guard?

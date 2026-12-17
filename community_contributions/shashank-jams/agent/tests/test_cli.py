@@ -10,25 +10,11 @@ def seen(monkeypatch):
         cli, "load_dotenv", lambda **kwargs: calls.append(("dotenv", kwargs))
     )
     monkeypatch.setattr(
-        cli, "run_queue", lambda cap: calls.append(("queue", cap)) or "Summary"
-    )
-    monkeypatch.setattr(
         cli,
         "screen_alone",
         lambda i: calls.append(("screen", i)) or f"{i}: report",
     )
     return calls
-
-
-def test_no_arguments_works_the_whole_queue(seen, capsys):
-    cli.main([])
-    assert seen == [("dotenv", {"override": True}), ("queue", None)]
-    assert capsys.readouterr().out == "Summary\n"
-
-
-def test_cap_sets_the_cap(seen):
-    cli.main(["--cap", "5"])
-    assert seen[1:] == [("queue", 5)]
 
 
 def test_application_ids_run_the_screener_alone_with_no_run(seen, capsys):
@@ -37,8 +23,17 @@ def test_application_ids_run_the_screener_alone_with_no_run(seen, capsys):
     assert capsys.readouterr().out == "APP-5001: report\nAPP-5002: report\n"
 
 
-def test_a_cap_under_one_is_refused_without_a_traceback(seen, capsys):
+def test_no_ids_print_the_usage_and_work_nothing(seen, capsys):
+    with pytest.raises(SystemExit) as stop:
+        cli.main([])
+    assert stop.value.code == 2
+    err = capsys.readouterr().err
+    assert "name the applications to screen" in err
+    assert "usage:" in err
+    assert seen[1:] == []
+
+
+def test_the_queue_flags_are_gone(seen, capsys):
     with pytest.raises(SystemExit):
-        cli.main(["--cap", "0"])
-    assert "--cap must be at least 1" in capsys.readouterr().err
+        cli.main(["--cap", "5"])
     assert seen[1:] == []

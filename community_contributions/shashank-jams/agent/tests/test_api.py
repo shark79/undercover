@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 
@@ -44,3 +46,55 @@ def test_waiting_applications_is_the_one_waiting_filter(monkeypatch):
     ]
     serve(monkeypatch, lambda r: httpx.Response(200, json=queue))
     assert api.waiting_applications() == [queue[0]]
+
+
+def test_the_client_waits_300_seconds_not_30():
+    assert api.backend().timeout == httpx.Timeout(300)
+
+
+@pytest.mark.parametrize(
+    ("call", "method", "path"),
+    [
+        (lambda: api.get_run_work("r1"), "GET", "/api/runs/r1/work"),
+        (api.stop_running_runs, "POST", "/api/runs/stop-running"),
+        (
+            lambda: api.carry_on_in_run("r1", "APP-1"),
+            "POST",
+            "/api/runs/r1/applications/APP-1/carry-on",
+        ),
+        (
+            lambda: api.park_screening("r1", "APP-1"),
+            "POST",
+            "/api/runs/r1/applications/APP-1/park",
+        ),
+        (lambda: api.finish_run("r1", 4), "POST", "/api/runs/r1/finish"),
+        (lambda: api.start_dispatch_run(3, "m", "low"), "POST", "/api/runs"),
+    ],
+)
+def test_the_run_operations_call_their_backend_paths(monkeypatch, call, method, path):
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.path, request.content))
+        return httpx.Response(200, json=[])
+
+    serve(monkeypatch, handler)
+    call()
+    assert seen[0][:2] == (method, path)
+
+
+def test_start_dispatch_run_sends_every_input(monkeypatch):
+    bodies = []
+    serve(
+        monkeypatch,
+        lambda r: bodies.append(r.content) or httpx.Response(200, json={}),
+    )
+    api.start_dispatch_run(3, "openai/gpt-6-luna", "low")
+    assert json.loads(bodies[0]) == {
+        "kind": "dispatch",
+        "at_once": 3,
+        "set": None,
+        "tiny": None,
+        "model": "openai/gpt-6-luna",
+        "effort": "low",
+    }

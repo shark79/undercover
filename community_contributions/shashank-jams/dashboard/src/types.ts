@@ -103,7 +103,9 @@ export interface Step {
     | "reply"
     | "read"
     | "release"
-    | "error";
+    | "error"
+    | "carry_on"
+    | "parked";
   detail: string;
 }
 
@@ -115,22 +117,33 @@ export interface Recruiter {
 }
 
 export interface Instructions {
-  queue: string;
   screen: string;
 }
 
-export type TodoState = "to_do" | "in_progress" | "done" | "left_for_recruiter";
+export type RunStatus = "running" | "finished" | "stopped";
 
-export interface Todo {
+export interface RunApplication {
   application_id: string;
-  state: TodoState;
+  status: Status;
+  cost: number;
+  seconds: number;
 }
 
 export interface Run {
   run_id: string;
-  cap: number;
+  number: number;
+  kind: "dispatch" | "evaluation";
+  at_once: number;
+  set: string | null;
+  tiny: boolean | null;
+  model: string;
+  effort: string;
+  status: RunStatus;
+  client_retries: number | null;
+  summary: string | null;
   started_at: string;
   finished_at: string | null;
-  todos: Todo[];
-  summary: string | null;
+  applications: RunApplication[];
+  cost: number;
+  seconds: number | null;
 }

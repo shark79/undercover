@@ -13,7 +13,7 @@ it("shows that the backend is up, with the queue on the home route", async () =>
   stubFetch({
     "GET /health": {},
     "GET /applications": [summary()],
-    "GET /runs/latest": null,
+    "GET /runs/latest-dispatch": null,
   });
   render(<App />);
   expect(await screen.findByText("Backend: up")).toBeDefined();
@@ -42,7 +42,7 @@ it("opens the instructions from the hash", async () => {
   window.location.hash = "#/instructions";
   stubFetch({
     "GET /health": {},
-    "GET /instructions": { queue: "Be quick.", screen: "Be fair." },
+    "GET /instructions": { screen: "Be fair." },
   });
   render(<App />);
   expect(await screen.findByText("Be fair.")).toBeDefined();

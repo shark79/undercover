@@ -1,4 +1,4 @@
-import type { Decision, Status, TodoState } from "./types";
+import type { Decision, RunStatus, Status } from "./types";
 
 export const statusLabels: Record<Status, string> = {
   waiting: "Waiting",
@@ -52,11 +52,10 @@ export function safeUrl(url: string) {
   }
 }
 
-export const todoLabels: Record<TodoState, string> = {
-  to_do: "To do",
-  in_progress: statusLabels.in_progress,
-  done: "Done",
-  left_for_recruiter: statusLabels.left_for_recruiter,
+export const runStatusLabels: Record<RunStatus, string> = {
+  running: "Running",
+  finished: "Finished",
+  stopped: "Stopped",
 };
 
 // "rubric-3: Knock-outs" becomes "Rubric 3. Knock-outs".

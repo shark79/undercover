@@ -33,8 +33,8 @@ def test_a_record_is_stored_with_no_run(client, path, body, table):
 
 
 @pytest.mark.parametrize(("path", "body", "table"), OPERATIONS)
-def test_a_record_is_stored_with_its_run(client, path, body, table):
-    run_id = client.post("/api/runs", json={"cap": 1}).json()["run_id"]
+def test_a_record_is_stored_with_its_run(client, new_run, path, body, table):
+    run_id = new_run()
     assert client.post(path, json={**body, "run_id": run_id}).status_code == 200
     assert rows(table)[0]["run_id"] == run_id
 

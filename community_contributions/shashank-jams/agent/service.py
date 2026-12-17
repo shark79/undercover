@@ -22,7 +22,7 @@ log = logging.getLogger("uvicorn.error")
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Built once before any request: two resumes at once can't build two pools.
-    checkpoints.checkpointer()
+    checkpoints.shared()
     yield
 
 

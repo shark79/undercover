@@ -9,6 +9,8 @@ const kindLabels: Record<Step["kind"], string> = {
   read: "Read",
   release: "Release",
   error: "Error",
+  carry_on: "Carried on",
+  parked: "Parked",
 };
 
 export function StepsPanel({ steps }: Readonly<{ steps: Step[] }>) {

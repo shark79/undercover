@@ -1,9 +1,10 @@
+import re
 from typing import Any
 
 from langchain_core.callbacks import CallbackManager
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage
-from langchain_core.outputs import ChatGeneration, LLMResult
+from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.outputs import ChatGeneration, ChatResult, LLMResult
 from langchain_core.runnables import RunnableLambda
 from pydantic import Field
 
@@ -117,3 +118,33 @@ class FlakyModel(StubModel):
 class InterruptedModel(StubModel):
     def _generate(self, *args, **kwargs):
         raise KeyboardInterrupt
+
+
+class ByApplication(StubModel):
+    """A model with one script per application, so parallel branches don't mix.
+
+    It finds the application from the thread's first message, "Screen APP-5001.".
+    A script item is a reply, or an exception to raise. `hook(application_id)` runs
+    first on every call, for a test to watch or slow the model.
+    """
+
+    scripts: dict[str, Any] = Field(default_factory=dict)
+    hook: Any = None
+
+    def _generate(self, messages, *args, **kwargs):
+        self.calls.append(messages)
+        first = next(m for m in messages if isinstance(m, HumanMessage))
+        application_id = re.search(r"APP-\d+", first.text).group()  # type: ignore[union-attr]
+        if self.hook:
+            self.hook(application_id)
+        reply = next(self.scripts[application_id])
+        if isinstance(reply, BaseException):
+            raise reply
+        return ChatResult(generations=[ChatGeneration(message=reply)])
+
+
+def by_application(scripts, hook=None):
+    """A model that plays each application's script, in the order it is asked."""
+    return ByApplication(
+        messages=iter(()), scripts={k: iter(v) for k, v in scripts.items()}, hook=hook
+    )

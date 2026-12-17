@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getLatestRun, listApplications } from "../api";
+import { getLatestDispatch, listApplications } from "../api";
 import { formatScore, statusLabels } from "../format";
 import type { Run, Status, Summary } from "../types";
 import { ErrorMessage } from "./ErrorMessage";
@@ -17,7 +17,7 @@ export function QueuePage() {
 
   const refresh = useCallback(
     () =>
-      Promise.all([listApplications(), getLatestRun()])
+      Promise.all([listApplications(), getLatestDispatch()])
         .then(([apps, latest]) => {
           setData(apps);
           setRun(latest);
@@ -32,8 +32,8 @@ export function QueuePage() {
     void refresh();
   }, [refresh]);
 
-  // Poll with no run too, so a page opened before a run starts sees it.
-  const polling = run === null || (run !== undefined && !run.finished_at);
+  // Poll with no dispatch too, so a page opened before one starts sees it.
+  const polling = run === null || run?.status === "running";
   useEffect(() => {
     if (!polling) return;
     const timer = setInterval(() => {

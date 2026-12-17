@@ -1,35 +1,40 @@
 import { expect, test } from "@playwright/test";
-import { post, put } from "./api";
+import { post } from "./api";
 
-test("the queue page follows a run's to-do list without a reload", async ({
+test("the queue page follows a dispatch without a reload", async ({
   page,
   request,
 }) => {
-  const run = (await post(request, "/runs", { cap: 2 })) as { run_id: string };
-  await put(request, `/runs/${run.run_id}/todos`, {
-    todos: [
-      { application_id: "APP-5021", state: "in_progress" },
-      { application_id: "APP-5022", state: "to_do" },
-    ],
-  });
+  const run = (await post(request, "/runs", {
+    kind: "dispatch",
+    at_once: 2,
+    set: null,
+    tiny: null,
+    model: "stand-in",
+    effort: "low",
+  })) as { run_id: string };
+  const start = `/runs/${run.run_id}/applications`;
+  await post(request, `${start}/APP-5021/start`, { thread_id: "e2e-run-1" });
   await page.goto("/");
-  const states = page.getByTestId("todo-state");
-  await expect(states).toHaveText(["In progress", "To do"]);
-  await expect(page.getByText("0 of 2 done")).toBeVisible();
+  await expect(page.getByText("2 at once")).toBeVisible();
+  const states = page.getByTestId("run-application-status");
+  await expect(states).toHaveText(["In progress"]);
+  await expect(page.getByRole("status")).toHaveText("Running");
 
-  await put(request, `/runs/${run.run_id}/todos`, {
-    todos: [
-      { application_id: "APP-5021", state: "done" },
-      { application_id: "APP-5022", state: "in_progress" },
-    ],
+  await post(request, `${start}/APP-5022/start`, { thread_id: "e2e-run-2" });
+  await post(request, "/applications/APP-5021/fail", {
+    error: "First failure",
   });
-  await expect(states).toHaveText(["Done", "In progress"]);
-  await expect(page.getByText("1 of 2 done")).toBeVisible();
+  await expect(states).toHaveText(["Waiting", "In progress"]);
 
-  await post(request, `/runs/${run.run_id}/finish`, {
-    summary: "Screened two applications.",
+  await post(request, "/applications/APP-5022/fail", {
+    error: "First failure",
   });
-  await expect(page.getByText("Screened two applications.")).toBeVisible();
+  await post(request, `/runs/${run.run_id}/finish`, { client_retries: 0 });
+  await expect(page.getByRole("status")).toHaveText("Finished");
+  await expect(
+    page.getByText("Approved 0, rejected 0, held 0. Back in the queue"),
+  ).toBeVisible();
 });
 
 test("read steps recorded through the API show with their section", async ({

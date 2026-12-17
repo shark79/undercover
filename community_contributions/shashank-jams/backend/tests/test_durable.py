@@ -113,9 +113,9 @@ def run_start(client, run_id, application_id):
 
 @pytest.mark.parametrize("decision", ["approve", "reject"])
 def test_a_screened_application_left_unreleased_does_not_block_its_run(
-    client, make_screen, decision
+    client, new_run, make_screen, decision
 ):
-    run_id = client.post("/api/runs", json={"cap": 2}).json()["run_id"]
+    run_id = new_run(2)
     assert run_start(client, run_id, APP).status_code == 200
     count(client, APP, [role()])
     submit(client, APP, make_screen(decision))
@@ -135,30 +135,32 @@ def test_a_screened_application_cannot_be_failed(client, make_screen):
     assert (body["status"], body["attempts"], body["months"]) == ("waiting", 1, None)
 
 
-def test_a_restart_leaves_in_progress_work_and_unfinished_runs_alone(client, tmp_path):
-    run_id = client.post("/api/runs", json={"cap": 1}).json()["run_id"]
+def test_a_restart_leaves_in_progress_work_and_running_runs_alone(
+    client, new_run, tmp_path
+):
+    run_id = new_run()
     run_start(client, run_id, APP)
     db.init()
     with TestClient(app) as restarted:
         body = application(restarted)
         assert (body["status"], body["attempts"]) == ("in_progress", 0)
-        assert restarted.get("/api/runs/latest").json()["finished_at"] is None
+        assert restarted.get(f"/api/runs/{run_id}").json()["status"] == "running"
 
 
-def test_finishing_a_run_fails_only_its_unscreened_application(client, make_screen):
-    run_id = client.post("/api/runs", json={"cap": 2}).json()["run_id"]
+def test_finishing_a_run_fails_no_application(client, new_run, make_screen):
+    run_id = new_run(2)
     run_start(client, run_id, APP)
     count(client, APP, [role()])
     submit(client, APP, make_screen("approve"))
     run_start(client, run_id, "APP-5002")
-    client.post(f"/api/runs/{run_id}/finish", json={"summary": "Stopped."})
+    client.post(f"/api/runs/{run_id}/finish", json={"client_retries": 0})
     assert application(client)["status"] == "in_progress"
     second = application(client, "APP-5002")
-    assert (second["status"], second["attempts"]) == ("waiting", 1)
+    assert (second["status"], second["attempts"]) == ("in_progress", 0)
 
 
-def test_an_application_returns_its_run_and_thread(client):
-    run_id = client.post("/api/runs", json={"cap": 1}).json()["run_id"]
+def test_an_application_returns_its_run_and_thread(client, new_run):
+    run_id = new_run()
     run_start(client, run_id, APP)
     body = application(client)
     assert (body["run_id"], body["thread_id"]) == (run_id, f"t-{APP}")

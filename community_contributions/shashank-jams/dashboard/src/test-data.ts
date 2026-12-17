@@ -112,10 +112,20 @@ export const step = (id: number, kind: Step["kind"], detail: string): Step => ({
 
 export const run = (over: Partial<Run> = {}): Run => ({
   run_id: "run-1",
-  cap: 5,
+  number: 1,
+  kind: "dispatch",
+  at_once: 3,
+  set: null,
+  tiny: null,
+  model: "openai/gpt-6-luna",
+  effort: "low",
+  status: "running",
+  client_retries: null,
+  summary: null,
   started_at: "2026-11-05T10:00:00+00:00",
   finished_at: null,
-  todos: [],
-  summary: null,
+  applications: [],
+  cost: 0,
+  seconds: null,
   ...over,
 });

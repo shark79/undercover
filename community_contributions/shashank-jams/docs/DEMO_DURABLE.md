@@ -29,7 +29,7 @@ Run every command from `community_contributions/shashank-jams/`.
    print(len(saved.values['messages']), 'messages saved')"
    ```
 4. Choose REC-01 and click "Sign off". The status turns to "In progress" with "The agent releases it next". Within a few seconds it shows "Released" and "Signed off by REC-01 Avery Chen". The `[agent]` log shows the `POST .../resume` with `202 Accepted`, then the released line.
-5. To see the agent pick a sign-off up later instead, stop `npm run dev`, sign off on a second waiting rejection with `curl -X POST localhost:8100/api/applications/APP-50xx/sign-off -H "Content-Type: application/json" -d '{"recruiter_id":"REC-01"}'`, and start the backend only (`npm run dev:backend`). Then `uv run -m agent --cap 1` releases it before it starts its own run.
+5. To see the agent pick a sign-off up later instead, stop `npm run dev`, sign off on a second waiting rejection with `curl -X POST localhost:8100/api/applications/APP-50xx/sign-off -H "Content-Type: application/json" -d '{"recruiter_id":"REC-01"}'`, and start the backend only (`npm run dev:backend`). Then `uv run -m agent APP-50xx`, the command that screened it, carries it on and releases it. A dispatch leaves a screen started alone to its own command.
 
 ## 2. The graph's nodes and edges
 
@@ -86,16 +86,16 @@ for s in graph.build(None, '').get_state_history(screener.config_for('APP-5011',
 
 ## 5. A crash partway through
 
-**A run killed outright:**
-1. Start a run: `uv run -m agent --cap 2`.
-2. Open the dashboard on APP-5001. Once a few steps show, kill the process: close the terminal, or run `pkill -9 -f "agent --cap 2"` from another one. On Windows, use `taskkill /F` on the `python` process.
-3. APP-5001 stays "In progress" on attempt 0, and the run is unfinished. Section 4's query shows its last saved step.
-4. Run `uv run -m agent --cap 2` again. Its first line is APP-5001's result. It carried on from the last saved step:
+**A screen killed outright:**
+1. Start one: `uv run -m agent APP-5001`.
+2. Open the dashboard on APP-5001. Once a few steps show, kill the process: close the terminal, or run `pkill -9 -f "agent APP-5001"` from another one. On Windows, use `taskkill /F` on the `python` process.
+3. APP-5001 stays "In progress" on attempt 0. Section 4's query shows its last saved step.
+4. Run `uv run -m agent APP-5001` again. It carried on from the last saved step:
    - on the same thread, with one "Started screening" step;
    - with no new attempt and no error;
    - with one screen.
 
-   The killed run is closed as "The run stopped before it finished; the next run carried on its applications.", and the new run then screens two more.
+   A dispatch killed partway is carried on by the next dispatch in the same way, into its own run, for every application it left in progress in a run.
 
 **A kernel shutdown in a notebook:** in a notebook on the `.venv` kernel, with `npm run dev` running:
 
@@ -117,6 +117,5 @@ screen_alone("APP-5012")
 
 **Ctrl-C:**
 - **Alone:** Ctrl-C on `uv run -m agent APP-50xx` leaves the application in progress. The same command carries it on.
-- **In a queue run:** Ctrl-C leaves the run unfinished, but the screen it was on finishes first. The screener runs on the queue agent's tool thread. Use a kill to stop it partway.
 
 **What to expect:** the step that was running when the process died runs again. So its tool calls and section reads can show twice in the steps. Nothing is screened or released twice: the backend counts a repeated screen, count or release as done.

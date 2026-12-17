@@ -40,9 +40,9 @@ def rows(table):
 
 
 def test_every_model_call_is_recorded_with_its_cost_and_run(
-    backend, forcing, make_screen
+    backend, forcing, make_screen, new_run
 ):
-    run_id = backend.post("/api/runs", json={"cap": 1}).json()["run_id"]
+    run_id = new_run()
     script = screen_script(make_screen())
     llm = stub(*script, forced=[Screen(**make_screen())])
     screener.screen_application(APP, run_id, llm)

@@ -20,7 +20,7 @@ Evaluations run the same dispatcher on copies of a labelled set, and a new Score
 - **Retries, as Ed's brief sets them:**
   - The OpenAI client retries one call up to 3 times on its own (`MODEL_RETRIES = 3` in `agent/models.py`, down from 5, at the student's request, so with the `RetryPolicy`'s 3 attempts a call is tried at most 12 times before the application is parked). A counter on `openai._base_client`'s "Retrying request" log records counts them, and the run records the total when it finishes. That line is logged at INFO and the logger sits at WARNING by default, so the counter sets the logger to INFO (with no handler of its own printing it).
   - `ModelRateLimitError` and `ModelTimeoutError` pass through `work()` without settling the attempt, on both of its paths: `try_screen` (a fresh start) and `try_carry_on` (a carry-on, which is how every retry runs). Both re-raise those two types before their `except Exception`. The `work` node's `RetryPolicy(retry_on=(ModelRateLimitError, ModelTimeoutError), max_attempts=3)` reruns it after a backoff, and `work()` carries the application on from its last saved step, as the same attempt.
-  - When the retries run out, the node's `error_handler` calls `park_screening`: the application stays in progress with its thread and attempt for the next dispatch, but is parked, so it no longer holds one of the run's N slots. Without this, at N=1 a rate-limited application would stop the rest of its dispatch. Starting or carrying an application on clears the flag.
+  - When the retries run out, the application is parked (`park_screening`): it stays in progress with its thread and attempt for the next dispatch, but is parked, so it no longer holds one of the run's N slots. Without this, at N=1 a rate-limited application would stop the rest of its dispatch. Starting or carrying an application on clears the flag. Built differently from the first plan: LangGraph runs a node's `error_handler` only after the other branches of the superstep (I checked 1.2.24 with a three-branch graph at `max_concurrency` 1: `start a, start a, start a, start b, start c, handler a`), so at N=1 the others would have been refused by the unparked application's slot before it ran. The `work` node therefore parks the application itself on its last attempt (`Runtime.execution_info.node_attempt`), before re-raising the error, and the node's `error_handler` only turns the error into a result line, so no error leaves the superstep.
   - Any other error settles the attempt as today: the backend counts it and puts the application back in the queue. The `work` node then reads the application. If it is waiting again and its attempts went up, it calls `work()` once more, in the same dispatch. A refused start (a 409 at the limit, or another process got there first) leaves attempts unchanged, so it is reported, not retried. A second failure leaves it for a recruiter (`MAX_ATTEMPTS` is 2).
   - The `work` node catches anything else, so no error leaves the superstep and cancels the `Send`s still pending.
 - **Every wait is designed, at N=25.** A branch waits on four shared things. Each waits rather than fails, with a timeout far above any wait the queue can make, and the backend measures its lock:
@@ -59,7 +59,7 @@ You asked to go ahead with the build, so it follows the recommendation on each o
 | Rule | Where |
 |---|---|
 | A run has at most N unscreened, unparked applications in progress, not counting the one being started | `start_run_screening` and `carry_on_in_run`, under the write lock |
-| An application whose rate-limit retries ran out keeps its attempt and frees its slot | `park_screening` |
+| An application whose rate-limit retries ran out keeps its attempt and frees its slot | `park_screening`, called by the `work` node on its last attempt |
 | N is from 1 to 25 | `StartDispatch` and `StartEvaluation` schemas |
 | One dispatch or evaluation at a time | `start_run` (backend) and the service's own refusal |
 | What a dispatch works, in what order | `GET /api/runs/{run_id}/work` |
@@ -83,7 +83,7 @@ The `runs` table changes shape, the one-at-a-time guard widens to N, `finish_run
 | `fail_screening`, `submit_screen` | clear `parked` (a parked application is never worked, so this only matters if a later run works it) |
 | `carry_on_in_run` (new) | moves an in-progress application into the run under the same check, with a step |
 | `finish_run` | sets `finished`, the client retry count and the summary from the records; no longer fails in-progress applications |
-| `stop_running_runs` (new) | sets every `running` run to `stopped`; the service calls it on startup |
+| `stop_running_runs` (new) | sets every `running` run to `stopped`; the service calls it each time it accepts a start (Phase 3), and `run_dispatch` calls it before starting |
 | `get_run`, `get_latest_dispatch` (in place of `get_latest_run`), `Run` schema | the new columns, the run's applications with status, cost and time, and its totals |
 | `update_todos`, `to_screen`, `cap`, `started` | removed |
 | `list_applications`, the queue counts, `waiting_applications`, `GET /api/runs/{run_id}/work` | filter `copy_of IS NULL` |
@@ -104,7 +104,7 @@ Phase 4 adds a criterion that lists every `SELECT` on `applications` and says fo
 One application never stops the dispatch, and a stopped dispatch is finished by the next. Each test runs a dispatch of at least three applications on stub models and fails one at the harmful moment, asserting the others finish.
 
 - **A rate limit on one application, then success:** the `RetryPolicy` reruns it, it carries on from its last saved step as the same attempt (attempts unchanged), and it has one screen. Test.
-- **A rate limit that never stops:** after 3 tries the `error_handler` returns. The application stays in progress with its attempt, the others are screened, and the next dispatch carries it on. Test.
+- **A rate limit that never stops:** the third try parks the application and the `error_handler` reports it. The application stays in progress with its attempt, the others are screened, and the next dispatch carries it on. Test.
 - **Any other error, once:** the attempt is counted, the same dispatch screens it again, and it ends screened. Twice: left for a recruiter. Test.
 - **The `work` node's own read fails, or a bug raises:** the node returns a result with the error; the pending `Send`s still run. Test.
 - **A checkpoint write fails or the pool times out mid-screen:** inside the screener, so the attempt fails, as now, and is tried once more. Test.
@@ -151,27 +151,42 @@ Success criteria:
 - Backend: `runs` reshaped (kind, `at_once`, set, tiny, model, effort, status, client retries, summary); `start_run_screening`'s N check; `carry_on_in_run`; `GET /api/runs/{run_id}/work`; `finish_run` writing the summary; `stop_running_runs`.
 - `agent/checkpoints.py`: a saver per thread on the shared pool.
 - `agent/screener.py`: `work(application_id, run_id)`; `try_screen` lets `ModelRateLimitError` and `ModelTimeoutError` through; `screen_alone` reports them as "still in progress: run the same command again".
-- `agent/dispatcher.py`: the graph, the `work` node (fresh context, the second try, catch-all), `RetryPolicy` and `error_handler`; `dispatch(run_id, at_once)`.
+- `agent/dispatcher.py`: the graph, the `work` node (fresh context, the second try, catch-all, parking on its last attempt), `RetryPolicy` and `error_handler`; `dispatch(run_id, at_once, llm)`, and `run_dispatch(at_once, llm)`, which stops running runs, starts the run, dispatches and finishes it in a `finally`: the function Phase 3's service calls.
 - `agent/usage.py`: the client retry counter.
 - Removed: the queue agent and everything listed above. `uv run -m agent` without an id prints its usage.
 - `agent/tests/stubs.py`: a stub model keyed by application, reading the id from the thread's first message, so parallel branches each get their own script whatever order they run in.
 
+Built as planned, with these departures:
+
+- **Parking happens in the `work` node, not the `error_handler`** (see "Retries" above): the handler runs after the other branches, too late at N=1. The handler reports the application. The test at N=1 failed with the handler parking, and passes with the node parking.
+- **Routes and names:** one `start_run` operation (`POST /api/runs`) takes the kind; `get_latest_dispatch` is `GET /api/runs/latest-dispatch`; `stop_running_runs` is `POST /api/runs/stop-running` (returns the count); `carry_on_in_run` and `park_screening` are `POST /api/runs/{run_id}/applications/{application_id}/carry-on` and `/park`; the work list is `GET /api/runs/{run_id}/work` (`get_run_work`). The agent's client has `start_dispatch_run(at_once, model, effort)`, which sends the nulls.
+- **`runs.set` is the column `set_name`**, since SET is an SQL keyword; the API field is still `set`. `at_once` is from 1 to 25 on `StartRun` already (the dispatch and evaluation schemas of Phase 3 and 4 can reuse `MAX_AT_ONCE`).
+- **`get_run` already returns the run's applications** (status, model cost, time) **and its totals** (cost, and `seconds` from the first span's start to the last one's end), since the panel needs them; the dashboard shows only the applications and their status until Phase 3.
+- **Two new step kinds**, `carry_on` and `parked`, written by the backend with the new operations, and shown by the dashboard's steps panel.
+- **`finish_run`'s summary** also lists "Back in the queue" applications (waiting again after a failed attempt), so none is missing from it.
+- **The SQLite engine gets the Postgres engine's pool settings** (4 connections, no overflow, 300-second wait), so the tests run the pool the product does. The write-lock wait is measured on Postgres around the advisory lock alone, and on SQLite around the whole begin, which takes it.
+- **Checkpointer:** `checkpoints.shared()` is the cached pool (or the one memory saver) and `checkpoints.checkpointer()` the per-thread saver; the service builds `shared()` at startup.
+- **`work` and `dispatch` take the model** (`llm`), as the screener functions do, so the tests can pass a stub. The retry's wait is `dispatcher.INTERVAL` and `JITTER`, which the tests set small.
+- **`scripts/benchmark.py`** calls `screen_application`, which now raises a rate limit or a timeout, so the benchmark stops on one instead of counting a failed attempt (in Known limits).
+- **`docs/DEMO_DURABLE.md`:** the commands of the removed queue run are replaced by a screen alone, killed and run again. The docs sweep is Phase 6.
+- The dashboard and the end-to-end tests changed only as far as the new `Run` shape needs: the run panel lists the latest dispatch's applications, their status, N and its summary; there is no way to start one yet; the to-do spec became a dispatch spec.
+
 Success criteria:
 
-- [ ] A dispatch of 6 applications at N=3 screens each once, on one thread each, and never has more than 3 in progress (a stub records the peak). At N=1 they never overlap. Tests.
-- [ ] Two threads starting applications at once in a run with N=1: one gets 409. Test.
-- [ ] Every failure path above has its test and passes.
-- [ ] The `error_handler` runs only after the retries run out: a stub raising `ModelRateLimitError` three times reaches it, and one raising twice doesn't. Test.
-- [ ] At N=1, with the rate-limited application first in the queue and its retries run out, it is parked and the other applications are all screened. Test.
-- [ ] A rate limit on a fresh start and one on a carry-on both reach the `RetryPolicy` with the attempt unchanged. Tests, one per path.
-- [ ] A retry at N=1 is not refused by its own count. Test.
-- [ ] A start refused with 409 is not tried a second time; a failed attempt is. Test.
-- [ ] With the backend's pool held by slow requests, a write waits and succeeds rather than failing at 30 seconds (a test with short timeouts scaled down), and `GET /api/stats/waits` reports the wait. Test.
-- [ ] A screener invoked from a branch saves under the root namespace, `get_state` reads it, and a callback on the dispatcher's config sees none of the screener's calls. Test.
-- [ ] Two threads get two savers on one pool on Postgres (a fake pool), and the same saver in memory. Test.
-- [ ] `finish_run`'s summary matches one worked out by hand for a run with every outcome. Test.
-- [ ] `grep -rn "queue.md\|QUEUE_TOOLS\|update_todos\|run_queue" agent backend dashboard e2e` finds nothing.
-- [ ] `npm run check` is green.
+- [x] A dispatch of 6 applications at N=3 screens each once, on one thread each, and never has more than 3 in progress (a stub records the peak). At N=1 they never overlap. Tests (`test_a_dispatch_screens_each_application_once_and_never_exceeds_n`, N=1 and 3: the stub's peak of simultaneous model calls equals N, and the backend's count of unscreened in-progress applications, read on every call, never passes N).
+- [x] Two threads starting applications at once in a run with N=1: one gets 409. Test (`test_two_parallel_starts_at_n_1_let_only_one_through`).
+- [x] Every failure path above that Phase 2 builds has its test and passes (rate limit then success, never-ending, another error once and twice, the node's own read failing, a bug in `work`, a failed park, a checkpoint write failing, each record post failing, a killed dispatch carried on into its own run with its cost, time and tag, a rejection waiting for a sign-off, a screen alone left alone). The service's two (down, a second start) are Phase 3's; the backend's 409 on a second run is tested here.
+- [x] The `error_handler` runs only after the retries run out: raising three times reaches it, twice doesn't. Test (parametrized).
+- [x] At N=1, with the rate-limited application first in the queue and its retries run out, it is parked and the other applications are all screened. Test.
+- [x] A rate limit on a fresh start and one on a carry-on both reach the `RetryPolicy` with the attempt unchanged. Tests, one per path.
+- [x] A retry at N=1 is not refused by its own count. Tests (the dispatcher's rate-limit-then-success test at N=1, and the backend's carry-on at N=1).
+- [x] A start refused with 409 is not tried a second time; a failed attempt is. Tests.
+- [x] With the backend's pool held by slow requests, a write waits and succeeds rather than failing at 30 seconds (a test with the pool at 1 connection and a 5-second wait, scaled down), and `GET /api/stats/waits` reports the wait. Test; and both engines are built with a 300-second wait.
+- [x] A screener invoked from a branch saves under the root namespace, `get_state` reads it, and a callback on the dispatcher's config sees none of the screener's calls. Test; a second test shows that without the fresh context the callbacks do see them.
+- [x] Two threads get two savers on one pool on Postgres (a fake pool), and the same saver in memory. Test.
+- [x] `finish_run`'s summary matches one worked out by hand for a run with every outcome. Test.
+- [x] `grep -rn "queue.md\|QUEUE_TOOLS\|update_todos\|run_queue" agent backend dashboard e2e` finds nothing.
+- [x] `npm run check` is green (pytest 275 at 98.67% coverage, pyright 0 errors, vitest 45, Playwright 9).
 
 ## Phase 3: starting a dispatch from the dashboard
 

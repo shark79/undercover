@@ -3,6 +3,7 @@
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -27,6 +28,7 @@ from backend.schemas import (
     RecordWork,
     Recruiter,
     Run,
+    RunApplication,
     ScoreResult,
     Screen,
     ScreeningInput,
@@ -36,11 +38,11 @@ from backend.schemas import (
     StartRun,
     StartScreening,
     Step,
+    StoppedRuns,
     StoredScreen,
-    UpdateTodos,
+    Waits,
 )
 
-RUN_UNFINISHED = "The run stopped before this application was finished"
 INSTRUCTIONS = Path(__file__).resolve().parent / "instructions"
 
 
@@ -272,19 +274,34 @@ def get_screening_input(application_id: str) -> ScreeningInput:
     )
 
 
-def in_progress_in(conn: Connection, run_id: str) -> list[str]:
-    """Return the run's in-progress applications with no screen yet.
+def in_progress_in(conn: Connection, run_id: str, besides: str = "") -> list[str]:
+    """Return the run's in-progress applications that hold one of its slots.
 
-    A screened one needs no model and no slot to be released, so it never blocks.
+    Those with no screen yet (a screened one needs no model and no slot to be
+    released) and not parked, leaving out `besides`: the application the check is
+    for, so a retry is never refused by its own count.
     """
     rows = db.all_rows(
         conn,
         "SELECT application_id FROM applications"
-        " WHERE run_id = :run_id AND status = 'in_progress'"
+        " WHERE run_id = :run_id AND status = 'in_progress' AND parked = 0"
+        " AND application_id <> :besides"
         " AND application_id NOT IN (SELECT application_id FROM screens)",
         run_id=run_id,
+        besides=besides,
     )
     return [r["application_id"] for r in rows]
+
+
+def require_room(conn: Connection, run: RowMapping, application_id: str) -> None:
+    """Refuse with 409 when the run's other applications fill its N slots."""
+    busy = in_progress_in(conn, run["run_id"], application_id)
+    if len(busy) >= run["at_once"]:
+        raise HTTPException(
+            409,
+            f"{len(busy)} applications are being screened;"
+            f" this run allows {run['at_once']} at once",
+        )
 
 
 def begin(
@@ -295,7 +312,7 @@ def begin(
     db.write(
         conn,
         "UPDATE applications SET status = 'in_progress', run_id = :run_id,"
-        " thread_id = :thread_id WHERE application_id = :id",
+        " thread_id = :thread_id, parked = 0 WHERE application_id = :id",
         run_id=run_id,
         thread_id=thread_id,
         id=application_id,
@@ -318,27 +335,68 @@ def start_screening(application_id: str, body: StartScreening) -> Application:
 def start_run_screening(
     run_id: str, application_id: str, body: StartScreening
 ) -> Application:
-    """Move a waiting application to in progress in a run, one at a time."""
+    """Move a waiting application to in progress in a run, up to its N at once."""
     with db.connection() as conn:
-        unfinished_run(conn, run_id)
-        run = run_for(conn, run_id)
-        started = json.loads(run["started"])
-        busy = in_progress_in(conn, run_id)
-        if busy:
+        run = running_run(conn, run_id)
+        require_room(conn, run, application_id)
+        return begin(conn, application_id, body.thread_id, run_id)
+
+
+@app.post(
+    "/api/runs/{run_id}/applications/{application_id}/carry-on",
+    operation_id="carry_on_in_run",
+)
+def carry_on_in_run(run_id: str, application_id: str) -> Application:
+    """Move an application left in progress in a run into this run, up to its N."""
+    with db.connection() as conn:
+        run = running_run(conn, run_id)
+        row = row_for(conn, application_id)
+        require_status(row, "in_progress")
+        if row["run_id"] is None:
             raise HTTPException(
-                409, f"{busy[0]} is being screened; screen one application at a time"
+                409,
+                f"{application_id} was screened alone; its own command carries it on",
             )
-        if application_id not in started and len(started) >= run["cap"]:
-            raise HTTPException(409, f"This run is capped at {run['cap']} applications")
-        result = begin(conn, application_id, body.thread_id, run_id)
-        if application_id not in started:
+        if not screen_for(conn, application_id):
+            require_room(conn, run, application_id)
+        if row["run_id"] != run_id or row["parked"]:
             db.write(
                 conn,
-                "UPDATE runs SET started = :started WHERE run_id = :run_id",
-                started=json.dumps([*started, application_id]),
+                "UPDATE applications SET run_id = :run_id, parked = 0"
+                " WHERE application_id = :id",
                 run_id=run_id,
+                id=application_id,
             )
-        return result
+            db.add_step(
+                conn, application_id, "carry_on", f"Carried on in run {run['number']}"
+            )
+        return application(conn, application_id)
+
+
+@app.post(
+    "/api/runs/{run_id}/applications/{application_id}/park",
+    operation_id="park_screening",
+)
+def park_screening(run_id: str, application_id: str) -> Application:
+    """Free an in-progress application's slot: it stays for the next dispatch."""
+    with db.connection() as conn:
+        running_run(conn, run_id)
+        row = row_for(conn, application_id)
+        require_status(row, "in_progress")
+        if row["run_id"] != run_id:
+            raise HTTPException(409, f"{application_id} is not in run {run_id}")
+        db.write(
+            conn,
+            "UPDATE applications SET parked = 1 WHERE application_id = :id",
+            id=application_id,
+        )
+        db.add_step(
+            conn,
+            application_id,
+            "parked",
+            "Still rate limited or timing out; left in progress for the next dispatch",
+        )
+        return application(conn, application_id)
 
 
 @app.post("/api/applications/{application_id}/fail", operation_id="fail_screening")
@@ -479,6 +537,11 @@ def submit_screen(application_id: str, body: Screen) -> Application:
             record=stored.model_dump_json(),
             at=db.now(),
         )
+        db.write(
+            conn,
+            "UPDATE applications SET parked = 0 WHERE application_id = :id",
+            id=application_id,
+        )
         if stored.requires_sign_off:
             set_status(conn, application_id, "waiting_for_sign_off")
         elif stored.decision == "hold":
@@ -564,10 +627,7 @@ def read_section(section_id: str) -> Section:
 @app.get("/api/instructions", operation_id="get_instructions")
 def get_instructions() -> Instructions:
     """Return the agent's instructions, read only."""
-    return Instructions(
-        queue=(INSTRUCTIONS / "queue.md").read_text(encoding="utf-8"),
-        screen=(INSTRUCTIONS / "screen.md").read_text(encoding="utf-8"),
-    )
+    return Instructions(screen=(INSTRUCTIONS / "screen.md").read_text(encoding="utf-8"))
 
 
 def run_for(conn: Connection, run_id: str) -> RowMapping:
@@ -578,115 +638,191 @@ def run_for(conn: Connection, run_id: str) -> RowMapping:
     return row
 
 
-def unfinished_run(conn: Connection, run_id: str) -> None:
-    """Refuse with 409 if the run has finished, or 404 if there is none."""
-    if run_for(conn, run_id)["finished_at"]:
-        raise HTTPException(409, f"Run {run_id} has finished")
+def running_run(conn: Connection, run_id: str) -> RowMapping:
+    """Return a run that is running; refuse with 409 if it finished or stopped."""
+    row = run_for(conn, run_id)
+    if row["status"] != "running":
+        raise HTTPException(409, f"Run {run_id} is {row['status']}, not running")
+    return row
+
+
+def seconds_between(start: str, end: str) -> float:
+    """Return the seconds from one ISO time to another."""
+    return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
 
 
 def run_out(conn: Connection, run_id: str) -> Run:
-    """Return a run as the API shows it."""
+    """Return a run as the API shows it, with its applications' cost and time."""
     row = dict(run_for(conn, run_id))
-    started = json.loads(row["started"])
-    waiting = [
-        r["application_id"]
+    cost = {
+        r["application_id"]: r["cost"]
         for r in db.all_rows(
             conn,
-            "SELECT application_id FROM applications WHERE status = 'waiting'"
-            " ORDER BY submitted_on, application_id",
+            "SELECT application_id, SUM(cost) AS cost FROM model_calls"
+            " WHERE run_id = :run_id GROUP BY application_id",
+            run_id=run_id,
         )
-    ]
-    room = row["cap"] - len(started)
-    to_screen = [a for a in waiting if a in started]
-    to_screen += [a for a in waiting if a not in started][: max(room, 0)]
-    return Run(
-        **{**row, "todos": json.loads(row["todos"]), "started": started},
-        to_screen=to_screen,
+    }
+    spans = db.all_rows(
+        conn,
+        "SELECT application_id, started_at, finished_at FROM work"
+        " WHERE run_id = :run_id",
+        run_id=run_id,
     )
+    seconds: dict[str, float] = {}
+    for span in spans:
+        spent = seconds_between(span["started_at"], span["finished_at"])
+        seconds[span["application_id"]] = seconds.get(span["application_id"], 0) + spent
+    members = db.all_rows(
+        conn,
+        "SELECT application_id, status FROM applications WHERE run_id = :run_id"
+        " ORDER BY submitted_on, application_id",
+        run_id=run_id,
+    )
+    return Run(
+        **{k: v for k, v in row.items() if k not in ("set_name", "tiny")},
+        set=row["set_name"],
+        tiny=None if row["tiny"] is None else bool(row["tiny"]),
+        applications=[
+            RunApplication(
+                application_id=m["application_id"],
+                status=m["status"],
+                cost=cost.get(m["application_id"], 0),
+                seconds=seconds.get(m["application_id"], 0),
+            )
+            for m in members
+        ],
+        cost=sum(cost.values()),
+        seconds=seconds_between(
+            min(s["started_at"] for s in spans), max(s["finished_at"] for s in spans)
+        )
+        if spans
+        else None,
+    )
+
+
+def run_summary(conn: Connection, run_id: str) -> str:
+    """Write a run's summary from the records: no model writes it."""
+    rows = db.all_rows(
+        conn,
+        "SELECT a.application_id, a.status, s.record FROM applications a"
+        " LEFT JOIN screens s ON s.application_id = a.application_id"
+        " WHERE a.run_id = :run_id ORDER BY a.submitted_on, a.application_id",
+        run_id=run_id,
+    )
+    decisions = [json.loads(r["record"])["decision"] for r in rows if r["record"]]
+    lines = [
+        f"Approved {decisions.count('approve')}, rejected {decisions.count('reject')},"
+        f" held {decisions.count('hold')}."
+    ]
+    unscreened = [r["application_id"] for r in rows if not r["record"]]
+    for label, status, ids in (
+        ("Waiting for a sign-off", "waiting_for_sign_off", None),
+        ("Left for a recruiter", "left_for_recruiter", None),
+        ("Back in the queue", "waiting", None),
+        ("Still in progress", "in_progress", unscreened),
+    ):
+        named = [
+            r["application_id"]
+            for r in rows
+            if r["status"] == status and (ids is None or r["application_id"] in ids)
+        ]
+        if named:
+            lines.append(f"{label}: {', '.join(named)}.")
+    return " ".join(lines)
 
 
 @app.post("/api/runs", operation_id="start_run")
 def start_run(body: StartRun) -> Run:
-    """Start a run that screens at most cap applications; one run at a time."""
+    """Start a dispatch or an evaluation; one run at a time."""
     with db.connection() as conn:
-        if db.one_row(conn, "SELECT 1 FROM runs WHERE finished_at IS NULL"):
-            raise HTTPException(409, "A run is unfinished")
+        if db.one_row(conn, "SELECT 1 FROM runs WHERE status = 'running'"):
+            raise HTTPException(409, "A run is running")
         run_id = uuid4().hex
         db.write(
             conn,
-            "INSERT INTO runs (run_id, number, cap, started_at)"
-            " SELECT :run_id, COALESCE(MAX(number), 0) + 1, :cap, :at FROM runs",
+            "INSERT INTO runs (run_id, number, kind, at_once, set_name, tiny, model,"
+            " effort, status, started_at)"
+            " SELECT :run_id, COALESCE(MAX(number), 0) + 1, :kind, :at_once, :set,"
+            " :tiny, :model, :effort, 'running', :at FROM runs",
             run_id=run_id,
-            cap=body.cap,
+            kind=body.kind,
+            at_once=body.at_once,
+            set=body.set,
+            tiny=None if body.tiny is None else int(body.tiny),
+            model=body.model,
+            effort=body.effort,
             at=db.now(),
         )
         return run_out(conn, run_id)
 
 
-@app.put("/api/runs/{run_id}/todos", operation_id="update_todos")
-def update_todos(run_id: str, body: UpdateTodos) -> Run:
-    """Replace the run's to-do list."""
+@app.post("/api/runs/stop-running", operation_id="stop_running_runs")
+def stop_running_runs() -> StoppedRuns:
+    """Mark every run still running as stopped, as one left by a kill is."""
     with db.connection() as conn:
-        unfinished_run(conn, run_id)
-        cap = run_for(conn, run_id)["cap"]
-        ids = {t.application_id for t in body.todos}
-        if len(ids) > cap:
-            raise HTTPException(
-                422, f"The list has more applications than the run's cap of {cap}"
-            )
-        for todo in body.todos:
-            row = db.one_row(
-                conn,
-                "SELECT status FROM applications WHERE application_id = :id",
-                id=todo.application_id,
-            )
-            if row is None:
-                raise HTTPException(422, f"No application {todo.application_id}")
-            if todo.state == "left_for_recruiter" and (
-                row["status"] != "left_for_recruiter"
-            ):
-                raise HTTPException(
-                    422,
-                    f"{todo.application_id} has not failed {db.MAX_ATTEMPTS} times,"
-                    " so is not left for a recruiter",
-                )
-        db.write(
-            conn,
-            "UPDATE runs SET todos = :todos WHERE run_id = :run_id",
-            todos=json.dumps([t.model_dump() for t in body.todos]),
-            run_id=run_id,
-        )
-        return run_out(conn, run_id)
+        ids = db.all_rows(conn, "SELECT run_id FROM runs WHERE status = 'running'")
+        db.write(conn, "UPDATE runs SET status = 'stopped' WHERE status = 'running'")
+        return StoppedRuns(count=len(ids))
 
 
-@app.post("/api/runs/{run_id}/finish", operation_id="finish_run")
-def finish_run(run_id: str, body: FinishRun) -> Run:
-    """Finish the run with a summary."""
-    with db.connection() as conn:
-        unfinished_run(conn, run_id)
-        for application_id in in_progress_in(conn, run_id):
-            db.fail_attempt(conn, application_id, RUN_UNFINISHED)
-        db.write(
-            conn,
-            "UPDATE runs SET finished_at = :at, summary = :summary"
-            " WHERE run_id = :run_id",
-            at=db.now(),
-            summary=body.summary,
-            run_id=run_id,
-        )
-        return run_out(conn, run_id)
-
-
-@app.get("/api/runs/latest", operation_id="get_latest_run")
-def get_latest_run() -> Run | None:
-    """Return the latest run, or null when there has been none."""
+@app.get("/api/runs/latest-dispatch", operation_id="get_latest_dispatch")
+def get_latest_dispatch() -> Run | None:
+    """Return the newest dispatch, never an evaluation, or null when there is none."""
     with db.reader() as conn:
-        row = db.one_row(conn, "SELECT run_id FROM runs ORDER BY number DESC LIMIT 1")
+        row = db.one_row(
+            conn,
+            "SELECT run_id FROM runs WHERE kind = 'dispatch'"
+            " ORDER BY number DESC LIMIT 1",
+        )
         return run_out(conn, row["run_id"]) if row else None
 
 
 @app.get("/api/runs/{run_id}", operation_id="get_run")
 def get_run(run_id: str) -> Run:
-    """Return one run, with the applications it should still screen."""
+    """Return one run, with its applications' cost and time."""
     with db.reader() as conn:
         return run_out(conn, run_id)
+
+
+@app.get("/api/runs/{run_id}/work", operation_id="get_run_work")
+def get_run_work(run_id: str) -> list[str]:
+    """List what a dispatch works: in progress in a dispatch, then waiting."""
+    with db.reader() as conn:
+        run_for(conn, run_id)
+        rows = db.all_rows(
+            conn,
+            "SELECT application_id FROM applications WHERE"
+            " (status = 'waiting' OR (status = 'in_progress' AND run_id IN"
+            " (SELECT run_id FROM runs WHERE kind = 'dispatch')))"
+            " ORDER BY status = 'waiting', submitted_on, application_id",
+        )
+        return [r["application_id"] for r in rows]
+
+
+@app.post("/api/runs/{run_id}/finish", operation_id="finish_run")
+def finish_run(run_id: str, body: FinishRun) -> Run:
+    """Finish the run, writing its summary from the records."""
+    with db.connection() as conn:
+        running_run(conn, run_id)
+        db.write(
+            conn,
+            "UPDATE runs SET status = 'finished', finished_at = :at,"
+            " client_retries = :retries, summary = :summary WHERE run_id = :run_id",
+            at=db.now(),
+            retries=body.client_retries,
+            summary=run_summary(conn, run_id),
+            run_id=run_id,
+        )
+        return run_out(conn, run_id)
+
+
+@app.get("/api/stats/waits", operation_id="get_wait_stats")
+def get_wait_stats() -> Waits:
+    """Return how long writes have waited for the write lock since the backend began."""
+    with db.waits.lock:
+        return Waits(
+            count=db.waits.count,
+            total_ms=db.waits.total_ms,
+            longest_ms=db.waits.longest_ms,
+        )

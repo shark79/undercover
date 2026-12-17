@@ -31,15 +31,6 @@ export async function post(
   return (await response.json()) as unknown;
 }
 
-export async function put(
-  request: APIRequestContext,
-  path: string,
-  data: object,
-) {
-  const response = await request.put(`${API}${path}`, { data });
-  if (!response.ok()) throw new Error(`${path}: ${await response.text()}`);
-}
-
 // One role on which K1 and K2 both pass, as screenBody says.
 const ROLES = [
   {

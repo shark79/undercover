@@ -216,7 +216,15 @@ def test_a_model_error_fails_the_attempt_and_the_next_starts_afresh(
 
 def run_two(backend, make_screen, llm_first):
     """A run whose first application hits a failure after its screen, then a second."""
-    run_id = backend.post("/api/runs", json={"cap": 2}).json()["run_id"]
+    body = {
+        "kind": "dispatch",
+        "at_once": 2,
+        "set": None,
+        "tiny": None,
+        "model": "test-model",
+        "effort": "low",
+    }
+    run_id = backend.post("/api/runs", json=body).json()["run_id"]
     screener.screen_application(APP, run_id, llm_first)
     first = application(backend)
     second_report = screener.screen_application(

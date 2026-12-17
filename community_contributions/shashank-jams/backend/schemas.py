@@ -208,7 +208,7 @@ class FailScreening(BaseModel):
 # reason an attempt failed, which the dashboard shows) or a release, so none of
 # them can be forged through the API.
 AgentStepKind = Literal["tool_call", "tool_result", "reply", "read"]
-StepKind = AgentStepKind | Literal["start", "error", "release"]
+StepKind = AgentStepKind | Literal["start", "error", "release", "carry_on", "parked"]
 
 
 class NewStep(BaseModel):
@@ -252,7 +252,6 @@ class SignOffRequest(BaseModel):
 
 
 class Instructions(BaseModel):
-    queue: str
     screen: str
 
 
@@ -263,29 +262,55 @@ class Section(BaseModel):
     text: str
 
 
-class Todo(BaseModel):
+RunKind = Literal["dispatch", "evaluation"]
+RunStatus = Literal["running", "finished", "stopped"]
+MAX_AT_ONCE = 25
+
+
+class RunApplication(BaseModel):
     application_id: str
-    state: Literal["to_do", "in_progress", "done", "left_for_recruiter"]
+    status: Status
+    cost: float
+    seconds: float
 
 
 class Run(BaseModel):
     run_id: str
-    cap: int
+    number: int
+    kind: RunKind
+    at_once: int
+    set: str | None
+    tiny: bool | None
+    model: str
+    effort: str
+    status: RunStatus
+    client_retries: int | None
+    summary: str | None
     started_at: str
     finished_at: str | None
-    todos: list[Todo]
-    summary: str | None
-    started: list[str]
-    to_screen: list[str]
+    applications: list[RunApplication]
+    cost: float
+    seconds: float | None
 
 
 class StartRun(BaseModel):
-    cap: int = Field(ge=1)
-
-
-class UpdateTodos(BaseModel):
-    todos: list[Todo]
+    kind: RunKind
+    at_once: int = Field(ge=1, le=MAX_AT_ONCE)
+    set: str | None
+    tiny: bool | None
+    model: str = Field(min_length=1)
+    effort: str = Field(min_length=1)
 
 
 class FinishRun(BaseModel):
-    summary: str = Field(min_length=1)
+    client_retries: int = Field(ge=0)
+
+
+class StoppedRuns(BaseModel):
+    count: int
+
+
+class Waits(BaseModel):
+    count: int
+    total_ms: float
+    longest_ms: float

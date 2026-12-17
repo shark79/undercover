@@ -88,11 +88,11 @@ def test_every_model_call_carries_the_application_and_thread_session(
 
 
 def test_a_runs_screens_are_tagged_with_the_run(
-    backend, keys, monkeypatch, make_screen
+    backend, keys, monkeypatch, make_screen, new_run
 ):
     recorder = Recorder()
     monkeypatch.setattr(tracing, "CallbackHandler", lambda: recorder)
-    run_id = backend.post("/api/runs", json={"cap": 1}).json()["run_id"]
+    run_id = new_run()
     screener.screen_application(APP, run_id, stub(*screen_script(make_screen())))
     session = f"{APP}-{thread_of(backend)}"
     assert {m["langfuse_session_id"] for m in recorder.metadata} == {session}

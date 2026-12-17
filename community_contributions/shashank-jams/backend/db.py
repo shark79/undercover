@@ -5,6 +5,8 @@ schema, set as the search path on each connection.
 """
 
 import json
+import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -35,6 +37,7 @@ DATA = ROOT / "data"
 MAX_ATTEMPTS = 2
 SCHEMA = "resumescreener"
 POOL_SIZE = 4
+POOL_TIMEOUT = 300
 WRITE_LOCK = 7101
 READ_ONLY = "read_only"
 
@@ -63,6 +66,7 @@ Table(
     Column("attempts", Integer, nullable=False, server_default="0"),
     Column("run_id", Text),
     Column("thread_id", Text),
+    Column("parked", Integer, nullable=False, server_default="0"),
 )
 record_table("screens")
 record_table("months")
@@ -88,12 +92,17 @@ Table(
     metadata,
     Column("run_id", Text, primary_key=True),
     Column("number", Integer, nullable=False),
-    Column("cap", Integer, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("at_once", Integer, nullable=False),
+    Column("set_name", Text),
+    Column("tiny", Integer),
+    Column("model", Text, nullable=False),
+    Column("effort", Text, nullable=False),
+    Column("status", Text, nullable=False),
+    Column("client_retries", Integer),
+    Column("summary", Text),
     Column("started_at", Text, nullable=False),
     Column("finished_at", Text),
-    Column("todos", Text, nullable=False, server_default="[]"),
-    Column("summary", Text),
-    Column("started", Text, nullable=False, server_default="[]"),
 )
 
 Table(
@@ -121,6 +130,25 @@ Table(
 )
 
 _engine: Engine | None = None
+
+
+class Waits:
+    """How long writes waited for the write lock: how many, in all, the longest."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.count, self.total_ms, self.longest_ms = 0, 0.0, 0.0
+
+    def add(self, seconds: float) -> None:
+        """Count one wait."""
+        ms = seconds * 1000
+        with self.lock:
+            self.count += 1
+            self.total_ms += ms
+            self.longest_ms = max(self.longest_ms, ms)
+
+
+waits = Waits()
 
 
 def now() -> str:
@@ -163,6 +191,7 @@ def postgres_engine(url: str) -> Engine:
         make_url(url).set(drivername="postgresql+psycopg"),
         pool_size=POOL_SIZE,
         max_overflow=0,
+        pool_timeout=POOL_TIMEOUT,
         pool_pre_ping=True,
         connect_args={"options": f"-c search_path={SCHEMA}"},
     )
@@ -170,7 +199,12 @@ def postgres_engine(url: str) -> Engine:
 
 def sqlite_engine(path: str) -> Engine:
     """An engine on a SQLite file that takes the write lock as each write begins."""
-    engine = create_engine(f"sqlite:///{path}")
+    engine = create_engine(
+        f"sqlite:///{path}",
+        pool_size=POOL_SIZE,
+        max_overflow=0,
+        pool_timeout=POOL_TIMEOUT,
+    )
 
     @event.listens_for(engine, "connect")
     def take_over_begin(dbapi_connection, _):
@@ -196,13 +230,17 @@ def connection() -> Iterator[Connection]:
     """Open one transaction holding the write lock, and commit on success.
 
     Taking the lock first means every check-then-write is atomic, whichever
-    endpoint writes the rows.
+    endpoint writes the rows. The wait for the lock is counted in `waits`: on
+    Postgres the advisory lock alone, on SQLite the whole begin, which takes it.
     """
+    started = time.perf_counter()
     with engine().begin() as conn:
         if conn.dialect.name == "postgresql":
+            started = time.perf_counter()
             conn.execute(
                 text("SELECT pg_advisory_xact_lock(:key)"), {"key": WRITE_LOCK}
             )
+        waits.add(time.perf_counter() - started)
         yield conn
 
 
@@ -255,7 +293,7 @@ def fail_attempt(conn: Connection, application_id: str, error: str) -> None:
     write(conn, "DELETE FROM months WHERE application_id = :id", id=application_id)
     write(
         conn,
-        "UPDATE applications SET attempts = attempts + 1,"
+        "UPDATE applications SET attempts = attempts + 1, parked = 0,"
         " status = CASE WHEN attempts + 1 < :limit THEN 'waiting'"
         " ELSE 'left_for_recruiter' END"
         " WHERE application_id = :id",

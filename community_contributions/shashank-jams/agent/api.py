@@ -5,6 +5,8 @@ from typing import Any
 import httpx
 
 BACKEND_URL = "http://localhost:8100"
+# A request may queue behind the backend's pool and its write lock: wait, not fail.
+TIMEOUT_SECONDS = 300
 REFUSAL = "Refused"
 
 
@@ -19,7 +21,7 @@ class Refused(Exception):
 
 def backend() -> httpx.Client:
     """Return a client for the ResumeScreener backend."""
-    return httpx.Client(base_url=BACKEND_URL, timeout=30)
+    return httpx.Client(base_url=BACKEND_URL, timeout=TIMEOUT_SECONDS)
 
 
 def call(method: str, path: str, body: Any = None) -> Any:
@@ -143,14 +145,22 @@ def record_work(
     return call("POST", "/api/work", body)
 
 
-def start_run(cap: int) -> dict[str, Any]:
-    """Start a run with a cap."""
-    return call("POST", "/api/runs", {"cap": cap})
+def start_dispatch_run(at_once: int, model: str, effort: str) -> dict[str, Any]:
+    """Start a dispatch of up to `at_once` screeners at once."""
+    body = {
+        "kind": "dispatch",
+        "at_once": at_once,
+        "set": None,
+        "tiny": None,
+        "model": model,
+        "effort": effort,
+    }
+    return call("POST", "/api/runs", body)
 
 
-def get_latest_run() -> dict[str, Any] | None:
-    """Return the latest run, or None when there has been none."""
-    return call("GET", "/api/runs/latest")
+def stop_running_runs() -> dict[str, Any]:
+    """Mark every run still running as stopped."""
+    return call("POST", "/api/runs/stop-running")
 
 
 def get_run(run_id: str) -> dict[str, Any]:
@@ -158,11 +168,23 @@ def get_run(run_id: str) -> dict[str, Any]:
     return call("GET", f"/api/runs/{run_id}")
 
 
-def update_todos(run_id: str, todos: list[dict[str, str]]) -> dict[str, Any]:
-    """Replace a run's to-do list."""
-    return call("PUT", f"/api/runs/{run_id}/todos", {"todos": todos})
+def get_run_work(run_id: str) -> list[str]:
+    """Return the ids a dispatch works: in progress in a dispatch, then waiting."""
+    return call("GET", f"/api/runs/{run_id}/work")
 
 
-def finish_run(run_id: str, summary: str) -> dict[str, Any]:
-    """Finish a run with its summary."""
-    return call("POST", f"/api/runs/{run_id}/finish", {"summary": summary})
+def carry_on_in_run(run_id: str, application_id: str) -> dict[str, Any]:
+    """Move an application left in progress in a run into this run."""
+    return call("POST", f"/api/runs/{run_id}/applications/{application_id}/carry-on")
+
+
+def park_screening(run_id: str, application_id: str) -> dict[str, Any]:
+    """Leave an application in progress for the next dispatch, freeing its slot."""
+    return call("POST", f"/api/runs/{run_id}/applications/{application_id}/park")
+
+
+def finish_run(run_id: str, client_retries: int) -> dict[str, Any]:
+    """Finish a run; the backend writes its summary from its records."""
+    return call(
+        "POST", f"/api/runs/{run_id}/finish", {"client_retries": client_retries}
+    )

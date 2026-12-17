@@ -1,11 +1,10 @@
-"""Every tool of both agents. They call the backend and add no rules of their own.
+"""Every tool of the screener. They call the backend and add no rules of their own.
 
 Run state reaches a tool through `runtime`, from the context the agent was created
 with. A refusal is raised, and the feedback middleware turns it into text.
 """
 
 import json
-from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -14,7 +13,7 @@ from langchain_core.tools import InjectedToolArg, tool
 from pydantic import ConfigDict
 
 from agent import api
-from backend.schemas import Ratings, Role, Screen, Todo
+from backend.schemas import Ratings, Role, Screen
 
 
 @dataclass
@@ -23,14 +22,6 @@ class ScreenerContext:
 
     application_id: str
     run_id: str | None
-
-
-@dataclass
-class QueueContext:
-    """What a queue tool needs to know: the run, and how to screen one application."""
-
-    run_id: str
-    screen: Callable[[str], str]
 
 
 class SubmitScreen(Screen):
@@ -102,28 +93,6 @@ def submit_screen(runtime: ToolRuntime[ScreenerContext], **screen: Any) -> str:
     return f"Accepted: {stored['decision']}, score {stored['score']:.1f}, {where}"
 
 
-@tool
-def list_waiting_applications() -> str:
-    """List the waiting applications, oldest first, with their attempts."""
-    keys = ("application_id", "submitted_on", "attempts")
-    return json.dumps([{k: a[k] for k in keys} for a in api.waiting_applications()])
-
-
-@tool
-def write_todos(todos: list[Todo], runtime: ToolRuntime[QueueContext]) -> str:
-    """Store the run's to-do list, replacing the last one."""
-    api.update_todos(runtime.context.run_id, [t.model_dump() for t in todos])
-    return "Saved"
-
-
-@tool("screen_application")
-def screen_one_application(
-    application_id: str, runtime: ToolRuntime[QueueContext]
-) -> str:
-    """Screen one application with a fresh screener; it replies in one line."""
-    return runtime.context.screen(application_id)
-
-
 SCREENER_TOOLS = [
     get_screening_input,
     get_candidate_history,
@@ -132,7 +101,6 @@ SCREENER_TOOLS = [
     calculate_score,
     submit_screen,
 ]
-QUEUE_TOOLS = [list_waiting_applications, write_todos, screen_one_application]
 
 _RATING = '{"rating": 3, "evidence": "the resume line it rests on"}'
 TOOL_EXAMPLES = {
@@ -152,9 +120,4 @@ TOOL_EXAMPLES = {
         'hold_reasons=[], decision="approve", reference=["C1", "C3"], '
         'rationale="Two or three sentences citing ids.")'
     ),
-    "list_waiting_applications": "list_waiting_applications()",
-    "write_todos": (
-        'write_todos(todos=[{"application_id": "APP-5001", "state": "to_do"}])'
-    ),
-    "screen_application": 'screen_application(application_id="APP-5001")',
 }

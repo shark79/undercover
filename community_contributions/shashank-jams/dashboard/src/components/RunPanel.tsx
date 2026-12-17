@@ -1,32 +1,32 @@
-import { todoLabels } from "../format";
+import { runStatusLabels } from "../format";
 import type { Run } from "../types";
+import { StatusBadge } from "./StatusBadge";
 
 export function RunPanel({ run }: Readonly<{ run: Run | null }>) {
   if (!run)
     return (
       <section className="panel run-panel">
-        <h2>Run</h2>
-        <p>No run yet</p>
+        <h2>Dispatch</h2>
+        <p>No dispatch yet</p>
       </section>
     );
-  const done = run.todos.filter((t) => t.state === "done").length;
   return (
     <section className="panel run-panel" aria-labelledby="run-heading">
       <div className="run-head">
-        <h2 id="run-heading">Run</h2>
-        <span className="muted">Cap of {run.cap} applications</span>
+        <h2 id="run-heading">Dispatch {run.number}</h2>
+        <span className="muted">{run.at_once} at once</span>
         <span className="mono" role="status">
-          {done} of {run.todos.length} done
+          {runStatusLabels[run.status]}
         </span>
       </div>
-      <ul className="plain todos">
-        {run.todos.map((t) => (
-          <li key={t.application_id} className="todo">
-            <a className="mono" href={`#/applications/${t.application_id}`}>
-              {t.application_id}
+      <ul className="plain run-applications">
+        {run.applications.map((a) => (
+          <li key={a.application_id} className="run-application">
+            <a className="mono" href={`#/applications/${a.application_id}`}>
+              {a.application_id}
             </a>
-            <span className={`todo-state ${t.state}`} data-testid="todo-state">
-              {todoLabels[t.state]}
+            <span data-testid="run-application-status">
+              <StatusBadge status={a.status} />
             </span>
           </li>
         ))}

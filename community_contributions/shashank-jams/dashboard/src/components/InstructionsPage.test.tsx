@@ -10,17 +10,13 @@ afterEach(() => {
 
 it("shows the agent's instructions with nothing to edit", async () => {
   stubFetch({
-    "GET /instructions": {
-      queue: "Work the queue in order.",
-      screen: "Screen one application at a time.",
-    },
+    "GET /instructions": { screen: "Screen one application at a time." },
   });
   render(<InstructionsPage />);
   expect(
     await screen.findByText("Screen one application at a time."),
   ).toBeDefined();
-  expect(screen.getByText("Work the queue in order.")).toBeDefined();
-  expect(screen.getByText("Running the queue")).toBeDefined();
+  expect(screen.queryByText("Running the queue")).toBeNull();
   expect(screen.getByText("Screening an application")).toBeDefined();
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.queryByRole("button")).toBeNull();

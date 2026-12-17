@@ -34,6 +34,26 @@ def make_screen():
     return build
 
 
+@pytest.fixture
+def new_run(client):
+    """Start a dispatch of N at once; return its id."""
+
+    def start(at_once=1, kind="dispatch"):
+        body = {
+            "kind": kind,
+            "at_once": at_once,
+            "set": None if kind == "dispatch" else "evaluation",
+            "tiny": None if kind == "dispatch" else False,
+            "model": "test-model",
+            "effort": "low",
+        }
+        reply = client.post("/api/runs", json=body)
+        assert reply.status_code == 200, reply.text
+        return reply.json()["run_id"]
+
+    return start
+
+
 LIVE = (
     "DATABASE_URL",
     "LANGFUSE_PUBLIC_KEY",
@@ -63,7 +83,7 @@ def agent_calls(monkeypatch):
 @pytest.fixture(autouse=True)
 def fresh_checkpoints():
     """Give each test its own in-memory checkpointer: tests reuse thread ids."""
-    checkpoints.checkpointer.cache_clear()
+    checkpoints.shared.cache_clear()
 
 
 @pytest.fixture(autouse=True)

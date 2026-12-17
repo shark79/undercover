@@ -5,51 +5,67 @@ import { RunPanel } from "./RunPanel";
 
 afterEach(cleanup);
 
-it("says when there has been no run", () => {
+it("says when there has been no dispatch", () => {
   render(<RunPanel run={null} />);
-  expect(screen.getByText("No run yet")).toBeDefined();
+  expect(screen.getByText("No dispatch yet")).toBeDefined();
 });
 
-it("shows the cap, the progress and each item with its state", () => {
+it("shows N at once, the status and each application with where it stands", () => {
   render(
     <RunPanel
       run={run({
-        todos: [
-          { application_id: "APP-5001", state: "done" },
-          { application_id: "APP-5002", state: "in_progress" },
-          { application_id: "APP-5003", state: "to_do" },
-          { application_id: "APP-5004", state: "left_for_recruiter" },
+        number: 2,
+        at_once: 5,
+        applications: [
+          {
+            application_id: "APP-5001",
+            status: "decided",
+            cost: 0,
+            seconds: 0,
+          },
+          {
+            application_id: "APP-5002",
+            status: "in_progress",
+            cost: 0,
+            seconds: 0,
+          },
+          {
+            application_id: "APP-5003",
+            status: "left_for_recruiter",
+            cost: 0,
+            seconds: 0,
+          },
         ],
       })}
     />,
   );
-  expect(screen.getByText("1 of 4 done")).toBeDefined();
-  expect(screen.getByText("Cap of 5 applications")).toBeDefined();
+  expect(screen.getByText("Dispatch 2")).toBeDefined();
+  expect(screen.getByText("5 at once")).toBeDefined();
+  expect(screen.getByRole("status").textContent).toBe("Running");
   const link = screen.getByRole("link", { name: "APP-5002" });
   expect(link.getAttribute("href")).toBe("#/applications/APP-5002");
-  const states = screen.getAllByTestId("todo-state").map((s) => s.textContent);
-  expect(states).toEqual([
-    "Done",
-    "In progress",
-    "To do",
-    "Left for a recruiter",
-  ]);
-  expect(screen.getByText("Left for a recruiter").className).toContain(
-    "left_for_recruiter",
-  );
+  const states = screen
+    .getAllByTestId("run-application-status")
+    .map((s) => s.textContent);
+  expect(states).toEqual(["Decided", "In progress", "Left for a recruiter"]);
   expect(screen.queryByText("Summary")).toBeNull();
 });
 
-it("shows the summary once the run has finished", () => {
+it("shows the summary once the dispatch has finished", () => {
   render(
     <RunPanel
       run={run({
+        status: "finished",
         finished_at: "2026-11-05T10:05:00+00:00",
-        summary: "Screened 5 applications.",
-        todos: [{ application_id: "APP-5001", state: "done" }],
+        summary: "Approved 5, rejected 0, held 0.",
       })}
     />,
   );
-  expect(screen.getByText("Screened 5 applications.")).toBeDefined();
-  expect(screen.getByText("1 of 1 done")).toBeDefined();
+  expect(screen.getByText("Approved 5, rejected 0, held 0.")).toBeDefined();
+  expect(screen.getByRole("status").textContent).toBe("Finished");
+});
+
+it("shows a stopped dispatch as stopped", () => {
+  render(<RunPanel run={run({ status: "stopped" })} />);
+  expect(screen.getByRole("status").textContent).toBe("Stopped");
 });

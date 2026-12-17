@@ -8,7 +8,7 @@ Company XYZ is hiring Forward Deployed AI Engineers. Our three recruiters work t
 
 ## The pilot
 
-We want an AI agent, the ResumeScreener Agent, to work the queue the way a recruiter does. One run works the whole waiting queue, or a capped number of applications, or one named application, and ends with a short summary for the recruiters. It plans the run as a to-do list and hands each application to a fresh helper that works that one application. For each application it should:
+We want an AI agent, the ResumeScreener Agent, to work the queue the way a recruiter does. One dispatch works every application left in progress and every waiting one, with up to N screeners at once, or one named application, and ends with a short summary for the recruiters. Code chooses the applications and keeps track of the run, and each application is screened by its own helper. For each application it should:
 
 - read the application and the candidate's history, then find and read the sections of the screening rubric and the job description it needs, rather than whole documents
 - check the four knock-outs, rate the eight criteria and work out the score
@@ -23,10 +23,10 @@ Our goal is to screen applications straight through, as accurately as our recrui
 ## What the team needs to see
 
 - The queue, with where each application stands: waiting, in progress, waiting for sign-off, decided, or left for a recruiter.
-- The current run's to-do list, each application to do, in progress, done or left for a recruiter, and the run's summary once it finishes.
+- The latest dispatch, each of its applications and where it stands, and its summary once it finishes.
 - Each application in full, with the agent's knock-outs, ratings, score, decision and reasons.
 - What the agent is doing on an application while it works, step by step, including which sections of the rubric and the job description it read.
-- The agent's instructions for running the queue and for screening an application, read only.
+- The agent's instructions for screening an application, read only.
 
 ## Rules
 

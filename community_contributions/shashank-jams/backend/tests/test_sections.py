@@ -31,6 +31,5 @@ def test_the_documents_are_only_read_as_sections(client):
 
 def test_instructions(client):
     body = client.get("/api/instructions").json()
-    assert set(body) == {"queue", "screen"}
+    assert set(body) == {"screen"}
     assert body["screen"].startswith("# The ResumeScreener Agent")
-    assert body["queue"].startswith("# ")

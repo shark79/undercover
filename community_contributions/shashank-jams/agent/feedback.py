@@ -1,13 +1,12 @@
 """Feed an agent's failed tool calls back to it, with an example of a correct call.
 
-This is the one place a refusal from the backend becomes text for the model. The
-queue agent gets it as middleware; the screener's tools node, as its wrapper.
+This is the one place a refusal from the backend becomes text for the model: the
+screener's tools node gets it as its wrapper.
 """
 
 from collections.abc import Callable
 from typing import Any, cast
 
-from langchain.agents.middleware import AgentMiddleware, wrap_tool_call
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool
 from langgraph.prebuilt.tool_node import ToolCallRequest
@@ -81,17 +80,6 @@ def repeats(state: dict[str, Any], result: Any) -> bool:
         and last.status == "error"
         and (last.name, last.text) == (result.name, result.text)
     )
-
-
-def feedback(tools: list[BaseTool]) -> AgentMiddleware[Any, Any, Any]:
-    """Return the queue agent's middleware: failed calls become feedback."""
-    names = [t.name for t in tools]
-
-    @wrap_tool_call
-    def give_feedback(request, handler):
-        return run_with_feedback(request, handler, names)
-
-    return give_feedback
 
 
 def screener_feedback(

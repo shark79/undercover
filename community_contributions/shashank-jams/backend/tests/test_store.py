@@ -68,13 +68,13 @@ def test_two_starts_of_one_application_at_once_give_one_success(client):
     assert sorted(outcomes) == [200, 409]
 
 
-def test_the_latest_run_is_the_newest_of_three(client):
+def test_the_latest_dispatch_is_the_newest_of_three(client, new_run):
     ids = []
     for _ in range(3):
-        run = client.post("/api/runs", json={"cap": 1}).json()
-        client.post(f"/api/runs/{run['run_id']}/finish", json={"summary": "Done"})
-        ids.append(run["run_id"])
-    assert client.get("/api/runs/latest").json()["run_id"] == ids[-1]
+        run_id = new_run()
+        client.post(f"/api/runs/{run_id}/finish", json={"client_retries": 0})
+        ids.append(run_id)
+    assert client.get("/api/runs/latest-dispatch").json()["run_id"] == ids[-1]
 
 
 def test_a_read_does_not_wait_for_a_write_in_progress(client):
@@ -86,17 +86,17 @@ def test_a_read_does_not_wait_for_a_write_in_progress(client):
             assert row["n"] == 25
 
 
-def test_reseeding_resets_a_worked_queue(client, make_screen):
+def test_reseeding_resets_a_worked_queue(client, new_run, make_screen):
     start(client, "APP-5001")
     assert submit(client, "APP-5001", make_screen("reject")).status_code == 200
     signed = client.post(
         "/api/applications/APP-5001/sign-off", json={"recruiter_id": "REC-01"}
     )
     assert signed.json()["sign_off"]
-    assert client.post("/api/runs", json={"cap": 1}).status_code == 200
+    new_run()
     db.reseed()
     assert len(waiting(client)) == 25
     body = client.get("/api/applications/APP-5001").json()
     assert (body["screen"], body["months"], body["sign_off"]) == (None, None, None)
     assert client.get("/api/applications/APP-5001/steps").json() == []
-    assert client.get("/api/runs/latest").json() is None
+    assert client.get("/api/runs/latest-dispatch").json() is None
