@@ -275,9 +275,12 @@ def test_the_work_lists_in_progress_then_waiting_oldest_first(client, new_run):
 
 def test_the_work_leaves_out_an_evaluations_applications(client, new_run):
     evaluation = new_run(2, kind="evaluation")
-    run_start(client, evaluation, "APP-5001")
+    copy = "E1-APP-5001"
+    assert run_start(client, evaluation, copy).status_code == 200
     client.post("/api/runs/stop-running")
-    assert "APP-5001" not in work(client, new_run(2))
+    ids = work(client, new_run(2))
+    assert copy not in ids
+    assert len(ids) == 25
 
 
 def test_the_work_leaves_out_applications_waiting_for_a_sign_off(

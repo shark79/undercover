@@ -115,9 +115,7 @@ def test_a_run_left_running_is_stopped_when_the_next_start_is_accepted(
     assert (new["status"], new["at_once"]) == ("finished", 4)
 
 
-@pytest.mark.parametrize(
-    "broken", ["stop_running_runs", "start_dispatch_run", "finish_run"]
-)
+@pytest.mark.parametrize("broken", ["stop_running_runs", "start_run", "finish_run"])
 def test_an_error_on_the_api_path_clears_the_busy_flag(
     agent, backend, empty_queue, monkeypatch, broken
 ):
@@ -181,3 +179,103 @@ def test_a_resume_that_fails_is_removed_from_the_set(monkeypatch):
     with pytest.raises(RuntimeError):
         service.resume_and_log("APP-5001")
     assert not service.resuming
+
+
+def start_evaluation(agent, **over):
+    body = {"at_once": 4, "set": "held_out", "tiny": True, **over}
+    return agent.post("/api/evaluations", json=body)
+
+
+def test_an_accepted_evaluation_runs_with_its_set_tiny_and_n_then_records_it(
+    agent, monkeypatch
+):
+    seen = []
+
+    def run_evaluation(set_name, tiny, at_once, llm=None):
+        seen.append(("run", set_name, tiny, at_once))
+        return {"run_id": "r1", "number": 3, "summary": "s"}
+
+    monkeypatch.setattr(dispatcher, "run_evaluation", run_evaluation)
+    monkeypatch.setattr(
+        service.experiments,
+        "record_experiment",
+        lambda run: seen.append(("record", run["run_id"])),
+    )
+    answer = start_evaluation(agent)
+    assert answer.status_code == 202
+    assert answer.json() == {"at_once": 4, "set": "held_out", "tiny": True}
+    wait_idle()
+    assert seen == [("run", "held_out", True, 4), ("record", "r1")]
+
+
+def test_a_dispatch_and_an_evaluation_share_one_busy_lock(agent, monkeypatch):
+    release, started = threading.Event(), threading.Event()
+
+    def slow(*args, **kwargs):
+        started.set()
+        release.wait(10)
+        return {}
+
+    monkeypatch.setattr(dispatcher, "run_evaluation", slow)
+    monkeypatch.setattr(service.experiments, "record_experiment", lambda run: None)
+    assert start_evaluation(agent).status_code == 202
+    assert started.wait(10)
+    for refused in (start(agent), start_evaluation(agent)):
+        assert refused.status_code == 409
+        assert "already running" in refused.json()["detail"]
+    release.set()
+    wait_idle()
+    monkeypatch.setattr(dispatcher, "run_dispatch", lambda *a, **k: {})
+    assert start(agent).status_code == 202
+    wait_idle()
+
+
+@pytest.mark.parametrize("over", [{"at_once": 0}, {"at_once": 26}, {"set": "nope"}])
+def test_the_service_refuses_a_bad_evaluation_start(agent, over):
+    assert start_evaluation(agent, **over).status_code == 422
+    assert not service.running.locked()
+
+
+@pytest.mark.parametrize("broken", ["run_evaluation", "record_experiment"])
+def test_an_error_in_an_evaluation_clears_the_busy_flag(agent, monkeypatch, broken):
+    def fail(*args, **kwargs):
+        raise RuntimeError("it broke")
+
+    monkeypatch.setattr(
+        dispatcher, "run_evaluation", lambda *a, **k: {"run_id": "r", "number": 1}
+    )
+    monkeypatch.setattr(service.experiments, "record_experiment", lambda run: None)
+    if broken == "run_evaluation":
+        monkeypatch.setattr(dispatcher, "run_evaluation", fail)
+    else:
+        monkeypatch.setattr(service.experiments, "record_experiment", fail)
+    assert start_evaluation(agent).status_code == 202
+    wait_idle()
+    monkeypatch.setattr(dispatcher, "run_evaluation", lambda *a, **k: {})
+    monkeypatch.setattr(service.experiments, "record_experiment", lambda run: None)
+    assert start_evaluation(agent).status_code == 202
+    wait_idle()
+
+
+def test_a_real_evaluation_on_an_empty_service_stops_a_left_run_and_finishes(
+    agent, backend, monkeypatch
+):
+    """With no model call: every copy is already decided, so nothing is screened."""
+    monkeypatch.setattr(dispatcher, "dispatch", lambda *a, **k: [])
+    left = backend.post(
+        "/api/runs",
+        json={
+            "kind": "dispatch",
+            "at_once": 2,
+            "set": None,
+            "tiny": None,
+            "model": "m",
+            "effort": "low",
+        },
+    ).json()
+    assert start_evaluation(agent).status_code == 202
+    wait_idle()
+    by_id = {r["run_id"]: r for r in runs(backend)}
+    assert by_id[left["run_id"]]["status"] == "stopped"
+    (new,) = [r for r in by_id.values() if r["run_id"] != left["run_id"]]
+    assert (new["status"], new["at_once"]) == ("finished", 4)

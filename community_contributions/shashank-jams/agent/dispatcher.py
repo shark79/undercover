@@ -153,16 +153,10 @@ def dispatch(
     return state["results"]
 
 
-def run_dispatch(
-    at_once: int, llm: BaseChatModel | None = None, skip: Collection[str] = ()
+def finished_run(
+    run: dict, at_once: int, llm: BaseChatModel | None, skip: Collection[str]
 ) -> dict:
-    """Start a dispatch, work it and finish it; return the finished run.
-
-    A run a kill left running is stopped first, since only one runs at a time. The
-    run is finished whatever happens, with the retries the OpenAI client made.
-    """
-    api.stop_running_runs()
-    run = api.start_dispatch_run(at_once, models.model_name(), models.effort())
+    """Work a started run and finish it whatever happens, with the client's retries."""
     usage.install()
     usage.reset()
     try:
@@ -170,3 +164,55 @@ def run_dispatch(
     finally:
         finished = api.finish_run(run["run_id"], usage.count())
     return finished
+
+
+def run_dispatch(
+    at_once: int, llm: BaseChatModel | None = None, skip: Collection[str] = ()
+) -> dict:
+    """Start a dispatch, work it and finish it; return the finished run.
+
+    A run a kill left running is stopped first, since only one runs at a time.
+    """
+    api.stop_running_runs()
+    run = api.start_run("dispatch", at_once, models.model_name(), models.effort())
+    return finished_run(run, at_once, llm, skip)
+
+
+def forget_waiting_threads(run_id: str) -> None:
+    """Delete the saved thread of each copy waiting for a sign-off nobody can give.
+
+    A copy's rejection counts as finished, so its progress is cleared. Nothing here
+    raises: a thread that can't be cleared is logged, and stays as harmless storage.
+    """
+    try:
+        members = api.get_run(run_id)["applications"]
+    except Exception:  # noqa: BLE001
+        log.warning("Could not list the copies of run %s", run_id, exc_info=True)
+        return
+    for member in members:
+        if member["status"] != "waiting_for_sign_off":
+            continue
+        try:
+            thread_id = api.get_application(member["application_id"])["thread_id"]
+            checkpoints.checkpointer().delete_thread(thread_id)
+        except Exception:  # noqa: BLE001
+            log.warning("Could not clear %s", member["application_id"], exc_info=True)
+
+
+def run_evaluation(
+    set_name: str, tiny: bool, at_once: int, llm: BaseChatModel | None = None
+) -> dict:
+    """Start an evaluation, work its copies, finish it and clear the waiting threads.
+
+    The copies are the backend's, made when the run starts; the work list is just
+    this run's own, so no queue application is touched. The threads are cleared
+    even if the dispatch failed.
+    """
+    api.stop_running_runs()
+    run = api.start_run(
+        "evaluation", at_once, models.model_name(), models.effort(), (set_name, tiny)
+    )
+    try:
+        return finished_run(run, at_once, llm, ())
+    finally:
+        forget_waiting_threads(run["run_id"])

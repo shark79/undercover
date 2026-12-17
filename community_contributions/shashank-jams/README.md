@@ -16,7 +16,7 @@ uv sync
 npm install
 npm run dev      # backend on 8100, dashboard on http://localhost:5273
 uv run -m agent APP-5001  # the screener alone on one application
-uv run scripts/evaluate.py --tiny   # check the screens against the answer key
+uv run -m scripts.evaluate --tiny   # check the screens against the answer key
 npm run check    # every check
 ```
 

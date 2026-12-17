@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 Status = Literal[
     "waiting",
@@ -158,6 +158,7 @@ class Application(BaseModel):
     months: Months | None
     sign_off: SignOff | None
     released_at: str | None
+    copy_of: str | None
 
 
 class PreviousApplication(BaseModel):
@@ -263,6 +264,7 @@ class Section(BaseModel):
 
 
 RunKind = Literal["dispatch", "evaluation"]
+LabelledSet = Literal["evaluation", "held_out"]
 RunStatus = Literal["running", "finished", "stopped"]
 MIN_AT_ONCE = 1
 MAX_AT_ONCE = 25
@@ -298,14 +300,27 @@ class Run(BaseModel):
 class StartRun(BaseModel):
     kind: RunKind
     at_once: int = Field(ge=MIN_AT_ONCE, le=MAX_AT_ONCE)
-    set: str | None
+    set: LabelledSet | None
     tiny: bool | None
     model: str = Field(min_length=1)
     effort: str = Field(min_length=1)
 
+    @model_validator(mode="after")
+    def evaluations_name_their_set(self) -> "StartRun":
+        """An evaluation names its set and tiny; a dispatch names neither."""
+        given = (self.set is not None, self.tiny is not None)
+        if given != ((self.kind == "evaluation",) * 2):
+            raise ValueError("An evaluation names its set and tiny; a dispatch neither")
+        return self
+
 
 class StartDispatch(BaseModel):
     at_once: int = Field(ge=MIN_AT_ONCE, le=MAX_AT_ONCE)
+
+
+class StartEvaluation(StartDispatch):
+    set: LabelledSet
+    tiny: bool
 
 
 class FinishRun(BaseModel):
@@ -320,3 +335,59 @@ class Waits(BaseModel):
     count: int
     total_ms: float
     longest_ms: float
+
+
+class Measures(BaseModel):
+    """An evaluation's scoreboard figures; shares are from 0 to 1."""
+
+    decision_accuracy: float
+    accuracy: float
+    mistake_cost: float
+    straight_through: float
+    cost: float
+    cost_per_application: float
+    seconds: float | None
+    slowest: float | None
+    seconds_per_application: float | None
+    failed_attempts: int
+    parked: int
+    forced: int
+    checked: int
+
+
+class Evaluation(Run):
+    measures: Measures
+
+
+class EvaluationRow(BaseModel):
+    application_id: str
+    original_id: str
+    status: Status
+    recruiter_decision: Decision
+    agent_decision: Decision | None
+    score: float | None
+    misses: list[str]
+    mistake_cost: float
+    cost: float
+    seconds: float | None
+
+
+class EvaluationDetail(Evaluation):
+    rows: list[EvaluationRow]
+
+
+class ItemScore(BaseModel):
+    """One application's score numbers, for the Langfuse experiment: no key field."""
+
+    application_id: str
+    copy_id: str
+    decision_correct: int
+    correct: int
+    mistake_cost: float
+    llm_cost: float
+    seconds: float
+
+
+class ItemScores(BaseModel):
+    measures: dict[str, float]
+    items: list[ItemScore]

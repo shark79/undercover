@@ -67,6 +67,7 @@ Table(
     Column("run_id", Text),
     Column("thread_id", Text),
     Column("parked", Integer, nullable=False, server_default="0"),
+    Column("copy_of", Text),
 )
 record_table("screens")
 record_table("months")
@@ -129,6 +130,28 @@ Table(
     sqlite_autoincrement=True,
 )
 
+# The two labelled sets an evaluation copies: the applications, and the recruiters'
+# decisions on them. Only backend/evaluations.py reads `answers`.
+Table(
+    "labelled_applications",
+    metadata,
+    Column("set_name", Text, primary_key=True),
+    Column("application_id", Text, primary_key=True),
+    Column("tiny", Integer, nullable=False),
+    Column("record", Text, nullable=False),
+)
+Table(
+    "answers",
+    metadata,
+    Column("set_name", Text, primary_key=True),
+    Column("application_id", Text, primary_key=True),
+    Column("record", Text, nullable=False),
+)
+LABELLED = {
+    "evaluation": ("applications.json", "evals/decisions.json"),
+    "held_out": ("evals/held_out_applications.json", "evals/held_out_decisions.json"),
+}
+
 _engine: Engine | None = None
 
 
@@ -154,6 +177,50 @@ waits = Waits()
 def now() -> str:
     """Return the current time in ISO 8601, to the second."""
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def seconds_between(start: str, end: str) -> float:
+    """Return the seconds from one ISO time to another."""
+    return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
+
+
+def cost_by_application(conn: Connection, run_id: str) -> dict[str, float]:
+    """Return each application's model cost in a run, failed attempts included."""
+    rows = all_rows(
+        conn,
+        "SELECT application_id, SUM(cost) AS cost FROM model_calls"
+        " WHERE run_id = :run_id GROUP BY application_id",
+        run_id=run_id,
+    )
+    return {r["application_id"]: r["cost"] for r in rows}
+
+
+def work_spans(conn: Connection, run_id: str) -> list[RowMapping]:
+    """Return a run's work spans: started, finished, and whose."""
+    return all_rows(
+        conn,
+        "SELECT application_id, started_at, finished_at FROM work"
+        " WHERE run_id = :run_id",
+        run_id=run_id,
+    )
+
+
+def seconds_by_application(spans: list[RowMapping]) -> dict[str, float]:
+    """Sum each application's spans: a wait for a sign-off falls between them."""
+    seconds: dict[str, float] = {}
+    for span in spans:
+        spent = seconds_between(span["started_at"], span["finished_at"])
+        seconds[span["application_id"]] = seconds.get(span["application_id"], 0) + spent
+    return seconds
+
+
+def elapsed(spans: list[RowMapping]) -> float | None:
+    """Return the seconds from the first span's start to the last one's end."""
+    if not spans:
+        return None
+    return seconds_between(
+        min(s["started_at"] for s in spans), max(s["finished_at"] for s in spans)
+    )
 
 
 def load(name: str) -> Any:
@@ -311,18 +378,46 @@ def build_engine() -> Engine:
 
 
 def seed(conn: Connection) -> None:
-    """Fill an empty queue from data/applications.json."""
-    if one_row(conn, "SELECT 1 FROM applications"):
-        return
-    for a in load("applications.json"):
-        write(
-            conn,
-            "INSERT INTO applications (application_id, submitted_on, status, record)"
-            " VALUES (:id, :submitted_on, 'waiting', :record)",
-            id=a["application_id"],
-            submitted_on=a["submitted_on"],
-            record=json.dumps(a),
-        )
+    """Fill an empty queue from data/applications.json, and the labelled sets."""
+    if not one_row(conn, "SELECT 1 FROM applications"):
+        for a in load("applications.json"):
+            write(
+                conn,
+                "INSERT INTO applications (application_id, submitted_on, status,"
+                " record) VALUES (:id, :submitted_on, 'waiting', :record)",
+                id=a["application_id"],
+                submitted_on=a["submitted_on"],
+                record=json.dumps(a),
+            )
+    if not one_row(conn, "SELECT 1 FROM labelled_applications"):
+        seed_labelled(conn)
+
+
+def seed_labelled(conn: Connection) -> None:
+    """Store each labelled set, and its answer key apart from the applications.
+
+    `tiny` is copied onto the application, so picking the tiny set never reads the key.
+    """
+    for set_name, (applications, key) in LABELLED.items():
+        answers = {k["application_id"]: k for k in load(key)}
+        for a in load(applications):
+            answer = answers[a["application_id"]]
+            params = {"set": set_name, "id": a["application_id"]}
+            write(
+                conn,
+                "INSERT INTO labelled_applications (set_name, application_id, tiny,"
+                " record) VALUES (:set, :id, :tiny, :record)",
+                tiny=int(answer["tiny"]),
+                record=json.dumps(a),
+                **params,
+            )
+            write(
+                conn,
+                "INSERT INTO answers (set_name, application_id, record)"
+                " VALUES (:set, :id, :record)",
+                record=json.dumps(answer),
+                **params,
+            )
 
 
 def connect() -> None:

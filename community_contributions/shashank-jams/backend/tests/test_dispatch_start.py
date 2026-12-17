@@ -89,3 +89,73 @@ def test_other_operations_keep_fastapis_422_detail(client):
     answer = client.post("/api/runs", json={})
     assert answer.status_code == 422
     assert isinstance(answer.json()["detail"], list)
+
+
+def start_evaluation(client, **over):
+    body = {"at_once": 5, "set": "evaluation", "tiny": True, **over}
+    return client.post("/api/evaluations", json=body)
+
+
+def test_an_evaluation_start_passes_its_set_tiny_and_n_and_writes_nothing(
+    client, monkeypatch
+):
+    calls = []
+
+    def post(url, **kwargs):
+        calls.append((url, kwargs["json"]))
+        return reply(202, {})
+
+    monkeypatch.setattr(agent_service.httpx, "post", post)
+    before = tables(client)
+    answer = start_evaluation(client, set="held_out", at_once=7)
+    assert answer.status_code == 202
+    assert answer.json() == {"at_once": 7, "set": "held_out", "tiny": True}
+    assert calls == [
+        (
+            "http://127.0.0.1:9/api/evaluations",
+            {"at_once": 7, "set": "held_out", "tiny": True},
+        )
+    ]
+    assert tables(client) == before
+
+
+def test_an_evaluation_start_with_the_service_down_answers_503_and_writes_nothing(
+    client,
+):
+    before = tables(client)
+    answer = start_evaluation(client)
+    assert (answer.status_code, answer.json()) == (503, {"detail": UNREACHABLE})
+    assert tables(client) == before
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"), [(409, 409), (500, 502)], ids=["busy", "failed"]
+)
+def test_an_evaluation_start_relays_the_services_refusals(
+    client, monkeypatch, status, expected
+):
+    monkeypatch.setattr(
+        agent_service.httpx,
+        "post",
+        lambda *a, **k: reply(status, {"detail": "A run is running"}),
+    )
+    answer = start_evaluation(client)
+    assert answer.status_code == expected
+
+
+@pytest.mark.parametrize("at_once", [0, 26])
+def test_an_evaluation_start_refuses_n_with_the_same_message(
+    client, monkeypatch, at_once
+):
+    monkeypatch.setattr(
+        agent_service.httpx, "post", lambda *a, **k: pytest.fail("called the service")
+    )
+    answer = start_evaluation(client, at_once=at_once)
+    assert answer.status_code == 422
+    assert answer.json() == {"detail": "N must be a whole number from 1 to 25."}
+
+
+def test_an_evaluation_start_with_an_unknown_set_keeps_fastapis_detail(client):
+    answer = start_evaluation(client, set="nope")
+    assert answer.status_code == 422
+    assert isinstance(answer.json()["detail"], list)

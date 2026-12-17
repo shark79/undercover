@@ -3,7 +3,6 @@
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,16 +12,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import Connection, RowMapping
 
-from backend import agent_service, db, documents, months, scoring
+from backend import agent_service, db, documents, evaluations, months, scoring
 from backend.schemas import (
     AT_ONCE_MESSAGE,
     Answer,
     Application,
     ApplicationSummary,
     CountMonths,
+    Evaluation,
+    EvaluationDetail,
     FailScreening,
     FinishRun,
     Instructions,
+    ItemScores,
     ModelCall,
     Months,
     NewStep,
@@ -40,6 +42,7 @@ from backend.schemas import (
     SignOff,
     SignOffRequest,
     StartDispatch,
+    StartEvaluation,
     StartRun,
     StartScreening,
     Step,
@@ -63,7 +66,8 @@ app = FastAPI(title="ResumeScreener", lifespan=lifespan)
 @app.exception_handler(RequestValidationError)
 async def refuse_invalid(request: Request, error: RequestValidationError):
     """Answer a refused start with a readable message; leave other refusals as is."""
-    if request.url.path == "/api/dispatches":
+    starts = request.url.path in ("/api/dispatches", "/api/evaluations")
+    if starts and any(e["loc"][-1] == "at_once" for e in error.errors()):
         return JSONResponse({"detail": AT_ONCE_MESSAGE}, status_code=422)
     return await request_validation_exception_handler(request, error)
 
@@ -207,6 +211,7 @@ def application(conn: Connection, application_id: str) -> Application:
         if sign_off
         else None,
         released_at=row["released_at"],
+        copy_of=row["copy_of"],
     )
 
 
@@ -223,7 +228,7 @@ def list_applications() -> list[ApplicationSummary]:
         rows = db.all_rows(
             conn,
             "SELECT application_id, submitted_on, status, attempts, run_id, thread_id"
-            " FROM applications"
+            " FROM applications WHERE copy_of IS NULL"
             " ORDER BY submitted_on, application_id",
         )
         summaries = []
@@ -317,6 +322,20 @@ def require_room(conn: Connection, run: RowMapping, application_id: str) -> None
         )
 
 
+def require_belongs(row: RowMapping, run: RowMapping) -> None:
+    """Refuse with 409 a copy outside its own evaluation, or a queue one inside it."""
+    owns = row["run_id"] == run["run_id"]
+    if row["copy_of"] is not None and not owns:
+        raise HTTPException(
+            409, f"{row['application_id']} is a copy; only its own evaluation runs it"
+        )
+    if row["copy_of"] is None and run["kind"] == "evaluation":
+        raise HTTPException(
+            409,
+            f"{row['application_id']} is a queue application; evaluations run copies",
+        )
+
+
 def begin(
     conn: Connection, application_id: str, thread_id: str, run_id: str | None
 ) -> Application:
@@ -338,6 +357,10 @@ def begin(
 def start_screening(application_id: str, body: StartScreening) -> Application:
     """Move a waiting application to in progress, outside any run."""
     with db.connection() as conn:
+        if row_for(conn, application_id)["copy_of"]:
+            raise HTTPException(
+                409, f"{application_id} is a copy; only its own evaluation runs it"
+            )
         return begin(conn, application_id, body.thread_id, None)
 
 
@@ -351,6 +374,7 @@ def start_run_screening(
     """Move a waiting application to in progress in a run, up to its N at once."""
     with db.connection() as conn:
         run = running_run(conn, run_id)
+        require_belongs(row_for(conn, application_id), run)
         require_room(conn, run, application_id)
         return begin(conn, application_id, body.thread_id, run_id)
 
@@ -364,6 +388,7 @@ def carry_on_in_run(run_id: str, application_id: str) -> Application:
     with db.connection() as conn:
         run = running_run(conn, run_id)
         row = row_for(conn, application_id)
+        require_belongs(row, run)
         require_status(row, "in_progress")
         if row["run_id"] is None:
             raise HTTPException(
@@ -530,6 +555,14 @@ def submit_screen(application_id: str, body: Screen) -> Application:
                     409, f"{application_id} is screened; a different screen is refused"
                 )
             return application(conn, application_id)
+        if row["copy_of"]:
+            evaluation = run_for(conn, row["run_id"])
+            if evaluation["status"] != "running":
+                raise HTTPException(
+                    409,
+                    f"{application_id} belongs to a {evaluation['status']} evaluation;"
+                    " it is not screened",
+                )
         require_status(row, "in_progress")
         answers = json.loads(row["record"])["screening_answers"]
         score = scoring.score(scoring.ratings_of(body.ratings.model_dump()))
@@ -577,7 +610,12 @@ def sign_off_rejection(
     if not recruiter["can_sign_off_rejections"]:
         raise HTTPException(403, f"{body.recruiter_id} can't sign off rejections")
     with db.connection() as conn:
-        require_status(row_for(conn, application_id), "waiting_for_sign_off")
+        row = row_for(conn, application_id)
+        if row["copy_of"]:
+            raise HTTPException(
+                409, f"{application_id} is a copy; it can't be signed off"
+            )
+        require_status(row, "waiting_for_sign_off")
         db.write(
             conn,
             "INSERT INTO sign_offs (application_id, recruiter_id, at)"
@@ -659,33 +697,12 @@ def running_run(conn: Connection, run_id: str) -> RowMapping:
     return row
 
 
-def seconds_between(start: str, end: str) -> float:
-    """Return the seconds from one ISO time to another."""
-    return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
-
-
 def run_out(conn: Connection, run_id: str) -> Run:
     """Return a run as the API shows it, with its applications' cost and time."""
     row = dict(run_for(conn, run_id))
-    cost = {
-        r["application_id"]: r["cost"]
-        for r in db.all_rows(
-            conn,
-            "SELECT application_id, SUM(cost) AS cost FROM model_calls"
-            " WHERE run_id = :run_id GROUP BY application_id",
-            run_id=run_id,
-        )
-    }
-    spans = db.all_rows(
-        conn,
-        "SELECT application_id, started_at, finished_at FROM work"
-        " WHERE run_id = :run_id",
-        run_id=run_id,
-    )
-    seconds: dict[str, float] = {}
-    for span in spans:
-        spent = seconds_between(span["started_at"], span["finished_at"])
-        seconds[span["application_id"]] = seconds.get(span["application_id"], 0) + spent
+    cost = db.cost_by_application(conn, run_id)
+    spans = db.work_spans(conn, run_id)
+    seconds = db.seconds_by_application(spans)
     members = db.all_rows(
         conn,
         "SELECT application_id, status FROM applications WHERE run_id = :run_id"
@@ -706,11 +723,7 @@ def run_out(conn: Connection, run_id: str) -> Run:
             for m in members
         ],
         cost=sum(cost.values()),
-        seconds=seconds_between(
-            min(s["started_at"] for s in spans), max(s["finished_at"] for s in spans)
-        )
-        if spans
-        else None,
+        seconds=db.elapsed(spans),
     )
 
 
@@ -747,7 +760,7 @@ def run_summary(conn: Connection, run_id: str) -> str:
 
 @app.post("/api/runs", operation_id="start_run")
 def start_run(body: StartRun) -> Run:
-    """Start a dispatch or an evaluation; one run at a time."""
+    """Start a dispatch or an evaluation, with its copies; one run at a time."""
     with db.connection() as conn:
         if db.one_row(conn, "SELECT 1 FROM runs WHERE status = 'running'"):
             raise HTTPException(409, "A run is running")
@@ -767,6 +780,9 @@ def start_run(body: StartRun) -> Run:
             effort=body.effort,
             at=db.now(),
         )
+        if body.set is not None and body.tiny is not None:
+            number = run_for(conn, run_id)["number"]
+            evaluations.copy_set(conn, run_id, number, body.set, body.tiny)
         return run_out(conn, run_id)
 
 
@@ -774,6 +790,50 @@ def start_run(body: StartRun) -> Run:
 def start_dispatch(body: StartDispatch) -> StartDispatch:
     """Ask the agent's service to start a dispatch of up to N applications at once."""
     return agent_service.start_dispatch(body.at_once)
+
+
+@app.post("/api/evaluations", operation_id="start_evaluation", status_code=202)
+def start_evaluation(body: StartEvaluation) -> StartEvaluation:
+    """Ask the agent's service to start an evaluation of a labelled set."""
+    return agent_service.start_evaluation(body)
+
+
+def evaluation_out(conn: Connection, run_id: str) -> tuple[Evaluation, list]:
+    """Return an evaluation with its measures, and its rows, or raise 404."""
+    run = run_out(conn, run_id)
+    if run.kind != "evaluation" or run.set is None:
+        raise HTTPException(404, f"No evaluation {run_id}")
+    measured, rows = evaluations.score_evaluation(conn, run)
+    return Evaluation(**run.model_dump(), measures=measured), rows
+
+
+@app.get("/api/evaluations", operation_id="list_evaluations")
+def list_evaluations() -> list[Evaluation]:
+    """List the evaluations, newest first, with their measures."""
+    with db.reader() as conn:
+        ids = db.all_rows(
+            conn,
+            "SELECT run_id FROM runs WHERE kind = 'evaluation' ORDER BY number DESC",
+        )
+        return [evaluation_out(conn, r["run_id"])[0] for r in ids]
+
+
+@app.get("/api/evaluations/{run_id}", operation_id="get_evaluation")
+def get_evaluation(run_id: str) -> EvaluationDetail:
+    """Return one evaluation: its measures, and each application's rows."""
+    with db.reader() as conn:
+        evaluation, rows = evaluation_out(conn, run_id)
+        return EvaluationDetail(**evaluation.model_dump(), rows=rows)
+
+
+@app.get("/api/evaluations/{run_id}/item_scores", operation_id="get_item_scores")
+def get_item_scores(run_id: str) -> ItemScores:
+    """Return an evaluation's score numbers for the service's Langfuse experiment."""
+    with db.reader() as conn:
+        evaluation, rows = evaluation_out(conn, run_id)
+        return evaluations.item_scores(
+            evaluation.measures, rows, evaluation.client_retries
+        )
 
 
 @app.post("/api/runs/stop-running", operation_id="stop_running_runs")
@@ -806,16 +866,24 @@ def get_run(run_id: str) -> Run:
 
 @app.get("/api/runs/{run_id}/work", operation_id="get_run_work")
 def get_run_work(run_id: str) -> list[str]:
-    """List what a dispatch works: in progress in a dispatch, then waiting."""
+    """List what a run works: a dispatch's, or an evaluation's own copies."""
     with db.reader() as conn:
-        run_for(conn, run_id)
-        rows = db.all_rows(
-            conn,
-            "SELECT application_id FROM applications WHERE"
-            " (status = 'waiting' OR (status = 'in_progress' AND run_id IN"
-            " (SELECT run_id FROM runs WHERE kind = 'dispatch')))"
-            " ORDER BY status = 'waiting', submitted_on, application_id",
-        )
+        if run_for(conn, run_id)["kind"] == "evaluation":
+            rows = db.all_rows(
+                conn,
+                "SELECT application_id FROM applications WHERE run_id = :run_id"
+                " AND copy_of IS NOT NULL AND status IN ('waiting', 'in_progress')"
+                " ORDER BY copy_of",
+                run_id=run_id,
+            )
+        else:
+            rows = db.all_rows(
+                conn,
+                "SELECT application_id FROM applications WHERE copy_of IS NULL AND"
+                " (status = 'waiting' OR (status = 'in_progress' AND run_id IN"
+                " (SELECT run_id FROM runs WHERE kind = 'dispatch')))"
+                " ORDER BY status = 'waiting', submitted_on, application_id",
+            )
         return [r["application_id"] for r in rows]
 
 

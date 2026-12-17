@@ -1,26 +1,28 @@
 """The agent's service, its entry point beside the CLI: uv run -m agent.service.
 
-The backend calls it to start a dispatch, and once a sign-off is saved, to pick that
-application back up. It listens on the address in RESUMESCREENER_AGENT, the one the
-backend calls.
+The backend calls it to start a dispatch or an evaluation, and once a sign-off is
+saved, to pick that application back up. It listens on the address in
+RESUMESCREENER_AGENT, the one the backend calls.
 """
 
 import logging
 import threading
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from urllib.parse import urlparse
 
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
+from pydantic import BaseModel
 
-from agent import checkpoints, dispatcher, screener
+from agent import checkpoints, dispatcher, experiments, screener
 from backend import settings
-from backend.schemas import StartDispatch
+from backend.schemas import StartDispatch, StartEvaluation
 
+BUSY = "A dispatch or an evaluation is already running"
 log = logging.getLogger("uvicorn.error")
-# Held for as long as a dispatch runs: a second start finds it taken and gets a 409.
+# Held for as long as a dispatch or an evaluation runs: a second start gets a 409.
 running = threading.Lock()
 # The applications being resumed after a sign-off, which a dispatch leaves alone.
 resuming: set[str] = set()
@@ -45,13 +47,13 @@ def resume_and_log(application_id: str) -> None:
         resuming.discard(application_id)
 
 
-def dispatch_and_log(at_once: int) -> None:
+def dispatch_and_log(body: StartDispatch) -> None:
     """Run a dispatch, log how it ended, and free the busy flag whatever happens.
 
     `run_dispatch` stops any run a kill left running before it starts its own.
     """
     try:
-        run = dispatcher.run_dispatch(at_once, skip=resuming)
+        run = dispatcher.run_dispatch(body.at_once, skip=resuming)
         log.info("Dispatch %s: %s", run.get("number"), run.get("summary"))
     except Exception:
         log.exception("The dispatch failed")
@@ -59,19 +61,49 @@ def dispatch_and_log(at_once: int) -> None:
         running.release()
 
 
-@app.post("/api/dispatches", operation_id="start_dispatch", status_code=202)
-def start_dispatch(body: StartDispatch) -> StartDispatch:
-    """Start a dispatch of up to N applications at once, unless one is running."""
+def evaluate_and_log(body: StartEvaluation) -> None:
+    """Run an evaluation, record its experiment, and free the busy flag whatever.
+
+    `run_evaluation` stops any run a kill left running, finishes its own run and
+    clears the copies' waiting threads. The experiment is recorded last, and a
+    failed upload is logged by `experiments.record_experiment`, never raised.
+    """
+    try:
+        run = dispatcher.run_evaluation(body.set, body.tiny, body.at_once)
+        log.info("Evaluation %s: %s", run.get("number"), run.get("summary"))
+        experiments.record_experiment(run)
+    except Exception:
+        log.exception("The evaluation failed")
+    finally:
+        running.release()
+
+
+def start_in_background(target: Callable[..., None], body: BaseModel) -> None:
+    """Take the busy flag and run `target(body)` on a thread, which releases it.
+
+    The one lock covers dispatches and evaluations: a second start gets a 409.
+    """
     if not running.acquire(blocking=False):
-        raise HTTPException(409, "A dispatch is already running")
-    thread = threading.Thread(
-        target=dispatch_and_log, args=(body.at_once,), daemon=True
-    )
+        raise HTTPException(409, BUSY)
+    thread = threading.Thread(target=target, args=(body,), daemon=True)
     try:
         thread.start()
     except BaseException:
         running.release()
         raise
+
+
+@app.post("/api/dispatches", operation_id="start_dispatch", status_code=202)
+def start_dispatch(body: StartDispatch) -> StartDispatch:
+    """Start a dispatch of up to N applications at once, unless a run is going."""
+    start_in_background(dispatch_and_log, body)
+    return body
+
+
+@app.post("/api/evaluations", operation_id="start_evaluation", status_code=202)
+def start_evaluation(body: StartEvaluation) -> StartEvaluation:
+    """Start an evaluation of a labelled set, unless a run is going."""
+    start_in_background(evaluate_and_log, body)
     return body
 
 

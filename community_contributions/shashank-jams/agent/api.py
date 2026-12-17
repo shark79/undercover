@@ -145,13 +145,23 @@ def record_work(
     return call("POST", "/api/work", body)
 
 
-def start_dispatch_run(at_once: int, model: str, effort: str) -> dict[str, Any]:
-    """Start a dispatch of up to `at_once` screeners at once."""
+def start_run(
+    kind: str,
+    at_once: int,
+    model: str,
+    effort: str,
+    labelled: tuple[str | None, bool | None] = (None, None),
+) -> dict[str, Any]:
+    """Start a run of up to `at_once` screeners: a dispatch, or an evaluation.
+
+    `labelled` is an evaluation's set and whether it is tiny; a dispatch has neither.
+    """
+    set_name, tiny = labelled
     body = {
-        "kind": "dispatch",
+        "kind": kind,
         "at_once": at_once,
-        "set": None,
-        "tiny": None,
+        "set": set_name,
+        "tiny": tiny,
         "model": model,
         "effort": effort,
     }
@@ -161,6 +171,11 @@ def start_dispatch_run(at_once: int, model: str, effort: str) -> dict[str, Any]:
 def stop_running_runs() -> dict[str, Any]:
     """Mark every run still running as stopped."""
     return call("POST", "/api/runs/stop-running")
+
+
+def get_item_scores(run_id: str) -> dict[str, Any]:
+    """Return an evaluation's score numbers: no recruiter decision among them."""
+    return call("GET", f"/api/evaluations/{run_id}/item_scores")
 
 
 def get_run(run_id: str) -> dict[str, Any]:

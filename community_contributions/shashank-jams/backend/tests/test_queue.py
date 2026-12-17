@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from backend import db
@@ -48,11 +49,29 @@ def test_seeding_once(client):
     assert {a["status"] for a in client.get("/api/applications").json()} == {"decided"}
 
 
-def test_nothing_reads_the_answer_key():
-    here = Path(__file__).resolve()
-    root = here.parents[2]
-    forbidden = "eval" + "s"
-    for folder in ("backend", "agent"):
+def sources(*folders):
+    root = Path(__file__).resolve().parents[2]
+    for folder in folders:
         for path in (root / folder).rglob("*"):
-            if path.is_file() and path.suffix in {".py", ".md"} and path != here:
-                assert forbidden not in path.read_text(encoding="utf-8"), path
+            if path.is_file() and path.suffix in {".py", ".md"}:
+                yield path
+
+
+def test_only_the_seed_opens_the_data_folder_of_answer_keys():
+    here = Path(__file__).resolve()
+    forbidden = "eval" + "s"
+    named = {
+        p.name
+        for p in sources("backend", "agent")
+        if p != here and forbidden in p.read_text(encoding="utf-8")
+    }
+    assert named == {"db.py"}
+
+
+def test_only_the_scorer_reads_the_answers_table():
+    named = {
+        p.name
+        for p in sources("backend", "agent")
+        if "tests" not in p.parts and re.search(r"(FROM|JOIN) answers", p.read_text())
+    }
+    assert named == {"evaluations.py"}

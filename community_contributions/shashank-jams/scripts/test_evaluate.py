@@ -1,6 +1,7 @@
 import pytest
 
-from scripts.evaluate import band, check, evaluate
+from backend.scoring import band, check
+from scripts.evaluate import evaluate
 
 
 def expected(

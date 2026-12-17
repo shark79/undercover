@@ -23,6 +23,7 @@ When asked to plan, as in "Please plan the screening pilot", write the plan to `
 - When a plan lets an error through for a retry, list every function on the retry's path that catches exceptions (the first try's and each later one's), and say what each does with that error.
 - For every wait on a shared resource (a connection pool, a lock, an HTTP client), give its timeout and what happens when it expires, at the largest concurrency the plan allows.
 - Check every success criterion against `docs/CODE_STANDARDS.md`. A criterion that needs a rule broken (such as the dashboard checking a limit before sending) is rewritten so the backend's refusal, shown by the dashboard, meets it.
+- When rows gain a kind that some operations must never touch (a copy, an archived row), each write operation on those rows refuses that kind itself; a filtered read list is not the guard.
 - For each process-wide resource built lazily (a pool, a client, a cached singleton), list every entry point that can reach it first (the service, a CLI, a notebook, a dispatch's branches), and build it in each one before any fan-out.
 - Check each library claim that depends on configuration (a log level, a default timeout, an inherited context) against the installed code, not the docs, and say in the plan that you did.
 - Then stop and wait until you are asked to implement the plan.

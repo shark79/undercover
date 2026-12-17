@@ -1,7 +1,7 @@
 import pytest
 
 from backend.schemas import Answer
-from backend.scoring import k4, score
+from backend.scoring import band, check, k4, mistake_cost, score
 
 
 def answers(sq1, sq2):
@@ -49,3 +49,42 @@ def test_k4_on_the_queue(client):
     assert from_queue("APP-5009") == "fail"
     assert from_queue("APP-5010") == "fail"
     assert from_queue("APP-5020") == "unclear"
+
+
+def test_band_edges_and_check_live_in_the_backend():
+    assert [band(s) for s in (59.9, 60.0, 79.9, 80.0)] == [
+        "<60",
+        "60-79",
+        "60-79",
+        "80+",
+    ]
+    expected = {
+        "decision": "approve",
+        "knockouts": {"K1": "pass"},
+        "critical": None,
+        "score_band": None,
+    }
+    assert check(expected, None) == {
+        "decision": False,
+        "knockouts": False,
+        "critical": None,
+        "score_band": None,
+    }
+
+
+@pytest.mark.parametrize(
+    ("recruiter", "agent", "cost"),
+    [
+        ("approve", "approve", 0),
+        ("reject", "reject", 0),
+        ("hold", "hold", 0),
+        ("approve", "reject", 2000),
+        ("hold", "reject", 2000),
+        ("reject", "approve", 150),
+        ("hold", "approve", 150),
+        ("approve", "hold", 40),
+        ("reject", "hold", 40),
+    ],
+)
+def test_the_cost_of_each_mistake(recruiter, agent, cost):
+    assert mistake_cost(recruiter, agent) == cost

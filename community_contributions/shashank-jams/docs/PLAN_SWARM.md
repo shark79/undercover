@@ -69,7 +69,7 @@ You asked to go ahead with the build, so it follows the recommendation on each o
 | A failed attempt is counted; at 2 the application is left for a recruiter | `fail_screening`, unchanged |
 | A rejection is released only after a sign-off, except on K4's answers | `release_decision`, unchanged |
 | The summary, the measures and the cost of mistakes | `finish_run` and `backend/scoring.py`; no model writes them |
-| The answer key is never read by an application operation | `answers` is read only by `backend/scoring.py` |
+| The answer key is never read by an application operation | `answers` is read only by `backend/evaluations.py`, with the pure functions of `backend/scoring.py` (Phase 4 departure) |
 
 ## Every reader and writer of the changed rows
 
@@ -77,7 +77,7 @@ The `runs` table changes shape, the one-at-a-time guard widens to N, `finish_run
 
 | Reader or writer | What it does now |
 |---|---|
-| `start_run` (now called by `start_dispatch_run` and `start_evaluation_run`, the service's operations) | writes kind, N, set, tiny, model, effort, status `running`; refuses while a run is running |
+| `start_run` (now called by the service's operations through the agent client's one `start_run`) | writes kind, N, set, tiny, model, effort, status `running`; refuses while a run is running |
 | `start_run_screening` / `in_progress_in` | refuses at N unscreened, unparked in-progress applications, leaving out the one being started; clears its `parked` flag |
 | `park_screening` (new) | sets `parked` on an in-progress application of the run; refuses one not in progress |
 | `fail_screening`, `submit_screen` | clear `parked` (a parked application is never worked, so this only matters if a later run works it) |
@@ -159,7 +159,7 @@ Success criteria:
 Built as planned, with these departures:
 
 - **Parking happens in the `work` node, not the `error_handler`** (see "Retries" above): the handler runs after the other branches, too late at N=1. The handler reports the application. The test at N=1 failed with the handler parking, and passes with the node parking.
-- **Routes and names:** one `start_run` operation (`POST /api/runs`) takes the kind; `get_latest_dispatch` is `GET /api/runs/latest-dispatch`; `stop_running_runs` is `POST /api/runs/stop-running` (returns the count); `carry_on_in_run` and `park_screening` are `POST /api/runs/{run_id}/applications/{application_id}/carry-on` and `/park`; the work list is `GET /api/runs/{run_id}/work` (`get_run_work`). The agent's client has `start_dispatch_run(at_once, model, effort)`, which sends the nulls.
+- **Routes and names:** one `start_run` operation (`POST /api/runs`) takes the kind; `get_latest_dispatch` is `GET /api/runs/latest-dispatch`; `stop_running_runs` is `POST /api/runs/stop-running` (returns the count); `carry_on_in_run` and `park_screening` are `POST /api/runs/{run_id}/applications/{application_id}/carry-on` and `/park`; the work list is `GET /api/runs/{run_id}/work` (`get_run_work`). The agent's client has `start_dispatch_run(at_once, model, effort)` (now `api.start_run`, Phase 4), which sends the nulls.
 - **`runs.set` is the column `set_name`**, since SET is an SQL keyword; the API field is still `set`. `at_once` is from 1 to 25 on `StartRun` already (the dispatch and evaluation schemas of Phase 3 and 4 can reuse `MAX_AT_ONCE`).
 - **`get_run` already returns the run's applications** (status, model cost, time) **and its totals** (cost, and `seconds` from the first span's start to the last one's end), since the panel needs them; the dashboard shows only the applications and their status until Phase 3.
 - **Two new step kinds**, `carry_on` and `parked`, written by the backend with the new operations, and shown by the dashboard's steps panel.
@@ -220,27 +220,61 @@ Built as planned, with these departures:
 - **The evaluation criterion** ("after an evaluation, the queue page's run panel still shows the latest dispatch") is the backend's `get_latest_dispatch` (tested in Phase 2: `test_the_latest_dispatch_is_never_an_evaluation`) plus a vitest that the page asks for no run route but that one. Evaluations themselves are Phase 4.
 ## Phase 4: evaluations
 
-- Backend: the `labelled_applications` and `answers` tables, seeded from `data/applications.json`, `data/evals/decisions.json`, `data/evals/held_out_applications.json` and `data/evals/held_out_decisions.json`; `copy_of` on `applications`; `start_evaluation_run` making the copies; the copy filter on every queue reader; the copy refusal in `sign_off_rejection`; `backend/scoring.py`, with `scripts/evaluate.py` importing from it; `GET /api/evaluations` and `GET /api/evaluations/{run_id}`.
+- Backend: the `labelled_applications` and `answers` tables, seeded from `data/applications.json`, `data/evals/decisions.json`, `data/evals/held_out_applications.json` and `data/evals/held_out_decisions.json`; `copy_of` on `applications`; `start_run` with kind `evaluation` making the copies; the copy filter on every queue reader; the copy refusal in `sign_off_rejection`; `backend/scoring.py`, with `scripts/evaluate.py` importing from it; `GET /api/evaluations` and `GET /api/evaluations/{run_id}`.
 - `agent/service.py`: `POST /api/evaluations` (set, tiny, N), which dispatches the copies, deletes the threads of copies waiting for a sign-off at the end, then records the Langfuse experiment (`agent/experiments.py`).
 - Backend: `GET /api/evaluations/{run_id}/item_scores`, numbers only (no field of the key), for the service's experiment.
 - `backend/agent_service.py` / `backend/main.py`: `start_evaluation`.
 
 Success criteria:
 
-- [ ] An evaluation of the tiny evaluation set on stub models leaves the queue's counts and every queue row exactly as they were. Test.
-- [ ] A copy rejected with a sign-off needed counts as finished, a reject, and its thread is gone. Test.
-- [ ] `get_application` on a copy holds nothing from `answers` (no field of the key's record appears in it). Test.
-- [ ] A sign-off on a copy is refused with 409. Test.
-- [ ] The measures for a hand-built evaluation (one of each mistake, one undecided, set times and costs) match the figures worked out by hand: decision accuracy, accuracy, the cost of mistakes, straight-through, cost per application, `seconds`, the slowest and the average. Test.
-- [ ] A stopped evaluation shows as stopped, and the next dispatch doesn't touch its copies. Test.
-- [ ] Picking the tiny set reads only `labelled_applications`: a test with `answers` empty still starts a tiny evaluation of 5.
-- [ ] Each evaluation reports its failed attempts, parked applications, and forced and checked screens, matching a hand-built run. Test.
-- [ ] A dispatch doesn't carry on an application in progress with no run (a screen alone), per decision 5. Test.
-- [ ] Every `SELECT` on `applications` is listed here with whether it filters copies, and why.
-- [ ] `uv run scripts/evaluate.py` prints the same as before. Test.
-- [ ] With a fake Langfuse client, an evaluation records one experiment on its set's dataset, one item per application with the five item scores, and the run-level measures and retry counts; the dataset items and the experiment hold no field of the answer key; a raising client leaves the evaluation finished. Tests.
-- [ ] With no Langfuse keys, no experiment is recorded and nothing fails. Test.
-- [ ] `npm run check` is green.
+- [x] An evaluation of the tiny evaluation set on stub models leaves the queue's counts and every queue row exactly as they were. Test (`agent/tests/test_evaluation.py::test_an_evaluation_screens_copies_and_leaves_the_queue_as_it_was`, which compares the whole queue before and after; removing the filter from `list_applications` fails it, and `backend/tests/test_evaluations.py::test_a_tiny_evaluation_copies_five_applications_and_the_queue_is_untouched`).
+- [x] A copy rejected with a sign-off needed counts as finished, a reject, and its thread is gone. Test (`test_a_rejection_waiting_for_a_sign_off_counts_and_its_thread_is_gone`; the approved copy's thread is kept; one thread that can't be cleared leaves the others cleared; the threads are cleared even when the dispatch fails; a failed read there leaves the finished run as it is).
+- [x] `get_application` on a copy holds nothing from `answers` (no field of the key's record appears in it). Test (`test_a_copy_holds_nothing_from_the_answer_key`: no key field name, and neither the `reason` nor the `tests` text of any key, in the copy's page or the queue list).
+- [x] A sign-off on a copy is refused with 409. Test.
+- [x] The measures for a hand-built evaluation (one of each mistake, one undecided, set times and costs) match the figures worked out by hand: decision accuracy 2/5, accuracy 1/5, the cost of mistakes $2,190, straight-through 3/5, cost $0.155 and $0.031 each, `seconds` 60, the slowest 50 and the average 28. Test (`test_the_measures_match_a_hand_built_evaluation`), and a row test for the recruiter's decision beside the agent's and the misses.
+- [x] A stopped evaluation shows as stopped, and the next dispatch doesn't touch its copies. Tests (`test_a_stopped_evaluation_shows_stopped_and_the_next_one_leaves_it_alone`; `test_a_dispatch_leaves_a_stopped_evaluations_copies_alone`, a copy left in progress by a stopped evaluation with a real dispatch after it; a dispatch's work list never lists a copy).
+- [x] Picking the tiny set reads only `labelled_applications`: a test with `answers` empty still starts a tiny evaluation of 5.
+- [x] Each evaluation reports its failed attempts, parked applications, and forced and checked screens (each accepted screen counted once, by its last `submit_screen` call), matching a hand-built run. Test (`test_counts_of_failed_parked_forced_and_checked_screens`: a refused forced call before an accepted checked one, and a failed attempt with a forced call, are not counted twice or at all).
+- [x] A dispatch doesn't carry on an application in progress with no run (a screen alone), per decision 5. Tests (Phase 2's `test_a_screen_alone_in_progress_is_not_carried_on_by_a_dispatch` and the backend's work-list test).
+- [x] Every `SELECT` on `applications` is listed here with whether it filters copies, and why. See "Every SELECT on `applications`" below.
+- [x] `uv run -m scripts.evaluate` prints the same as before. Test (`scripts/test_evaluate.py`, which now imports `check` and `band` from `backend/scoring.py`, is unchanged apart from that import).
+- [x] With a fake Langfuse client, an evaluation records one experiment on its set's dataset, one item per application with the five item scores, and the run-level measures and retry counts; the dataset items and the experiment hold no field of the answer key; a raising client leaves the evaluation finished. Tests (`agent/tests/test_experiments.py`).
+- [x] With no Langfuse keys, no experiment is recorded and nothing fails. Test.
+- [x] `npm run check` is green (see the hand-over).
+
+Built as planned, with these departures:
+
+- **`start_evaluation_run` is `start_run` with kind `evaluation`:** one operation (`POST /api/runs`) makes the run and its copies, so the agent's client has `start_evaluation_run(set, tiny, at_once, model, effort)` beside `start_dispatch_run`. `StartRun` now refuses an evaluation without a set and `tiny`, a dispatch with either, and a set other than `evaluation` or `held_out` (422). The copy's `run_id` is its evaluation's from the moment it is made, which is how an evaluation's work list, its run panel and its scoring find its copies; a copy's `copy_of` is the original id.
+- **The answer key is read in `backend/evaluations.py`, not `scoring.py`:** `scoring.py` stays pure functions (`check`, `band`, `mistake_cost` and the rubric's arithmetic) and `evaluations.py` holds the SQL on `answers`, the copies and the measures. `backend/tests/test_queue.py` now checks that `data/evals` is named only in `backend/db.py` and `answers` read only in `backend/evaluations.py` (the old test forbade the name everywhere, which seeding needs to break). `docs/CODE_STANDARDS.md` rule 9 says the same.
+- **`uv run -m scripts.evaluate`, not `uv run scripts/evaluate.py`:** the script now imports from `backend`, which a script path run doesn't find; the module form is what `scripts/benchmark.py` uses. `docs/STATUS.md`'s commands say so; the older dated lines in it and in earlier plans keep the old command as history.
+- **The dispatcher's work list for an evaluation** is `get_run_work` on a run of kind `evaluation`: that run's own copies that are waiting or in progress, so no queue application is listed and a stopped evaluation's copies are never listed again. A dispatch's list adds `copy_of IS NULL`.
+- **`run_evaluation(set, tiny, at_once)` is in `agent/dispatcher.py`** beside `run_dispatch`, sharing `finished_run`, and clears the waiting threads in a `finally` after the run is finished, `forget_waiting_threads`, which never raises; the service then records the experiment. `dispatcher.checkpoints` is the module the tests replace (the importing module's name), never `checkpoints.checkpointer` itself.
+- **The service's busy lock is shared:** `start_in_background` takes it for both starts; the 409 message is "A dispatch or an evaluation is already running". The backend's `ask` is one function for both starts in `backend/agent_service.py`. The 422 handler for N covers `/api/dispatches` and `/api/evaluations` when the error is about `at_once` (a bad set keeps FastAPI's detail), so the limit is still written once.
+- **`submit_screen` refuses a copy whose evaluation isn't `running`** (409), the one guard every path meets, including `uv run -m agent <copy id>` on a copy a stopped evaluation left in progress, which calls no start or carry-on operation. A copy screened inside its running evaluation, and an idempotent repeat of its accepted screen, are unaffected.
+- **One client function:** `api.start_run(kind, at_once, model, effort, labelled=(set, tiny))` in place of `start_dispatch_run` and `start_evaluation_run` (the backend has one operation, `start_run`; ruff allows five arguments, so the set and tiny travel as one pair).
+- **Renamed so no two functions of different jobs share a name:** `evaluations.score_row` (not `row_for`, which is `main.row_for`), `evaluations.score_evaluation` (not `score`), `experiments.record_experiment` (not `record`, which is `graph.record`).
+- **Cost and time are owned once:** `db.cost_by_application`, `db.work_spans`, `db.seconds_by_application` and `db.elapsed` serve `run_out` and the scoreboard; `evaluations.score_evaluation` takes the `Run` it is given and reads its `cost`, `seconds` and each application's cost from it, so nothing is recomputed.
+- **`forced` and `checked` count screens, not calls:** for each copy with a screen, the last `submit_screen` step on it says whether that screen was forced or checked; refused calls, failed attempts and unscreened copies don't count.
+- **The backend keeps a copy in its evaluation (rule 8), not only the filtered lists:** `start_screening` refuses a copy (409); `start_run_screening` and `carry_on_in_run` refuse a copy whose `run_id` is not this run and a queue application in an evaluation run (`require_belongs`). The old test that started a queue application inside an evaluation run now starts a copy.
+- **The averages:** `seconds_per_application` and `slowest` are over the copies that have work spans; a copy never worked has no time, not zero. `accuracy` counts an undecided application as wrong (as `evaluate.py` does: no screen), while `decision_accuracy` counts it as a hold, as the brief says.
+- **The experiment's items** are upserted by id (the original application id) only when the dataset lacks them, and the experiment runs on this evaluation's items, so a tiny run after a whole one doesn't ask for copies it doesn't have. Langfuse's evaluators log their own errors rather than raise, so a broken score is lost, not fatal.
+
+### Every `SELECT` on `applications`
+
+| Query | Filters copies? | Why |
+|---|---|---|
+| `row_for` (`SELECT *` by id) | no | an id lookup: a copy's page, its screening input, steps, screen, release and the agent's calls all name a copy on purpose; `sign_off_rejection` refuses it |
+| `list_applications` (the queue) | yes, `copy_of IS NULL` | the queue never shows a copy |
+| `in_progress_in` (the run's slots) | no | scoped by `run_id`: a dispatch has no copies and an evaluation's slots are its own copies |
+| `run_out` members | no | scoped by `run_id`: an evaluation's panel lists its copies |
+| `run_summary` | no | scoped by `run_id`, as above |
+| `get_run_work`, a dispatch | yes | a dispatch never lists a copy, whichever run a copy is in |
+| `get_run_work`, an evaluation | by design | only `copy_of IS NOT NULL` with that run's id, waiting or in progress |
+| `evaluations.copy_set` (reads `labelled_applications`, inserts) | n/a | makes the copies |
+| `evaluations.copies_of`, the route count | no | scoped by `run_id` and `copy_of IS NOT NULL`: the evaluation's own |
+| `db.seed`'s `SELECT 1 FROM applications` | no | only asks whether the store was seeded; copies never exist without the queue |
+| `api.list_applications` and `waiting_applications` (the agent's client) | yes, through the endpoint | the agent sees the queue only |
+| the writes (`UPDATE ... WHERE application_id = :id`) | no | by id, from a screen, a sign-off or a release the caller names |
 
 ## Phase 5: the scoreboard
 

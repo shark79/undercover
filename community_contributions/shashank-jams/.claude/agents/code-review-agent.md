@@ -48,6 +48,8 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - In an eval's write-up: does each metric's label say what the code behind it computes, not a nearby metric? Does each stated cause of a miss agree with the key's calculation and with earlier reviews' findings on the same item?
 - Does any plan departure or Known limit record a broken rule from `docs/CODE_STANDARDS.md`? A recorded breach is still a finding: the plan is fixed instead, or the student is asked.
 - Does a test patch an attribute reached through a module the code imports (`service.threading.Thread`, `mod.time.sleep`)? That rebinds it for the whole process, the fixtures' teardown included; patch the importing module's name instead.
+- When a test pins which of several records a rule picks (first, last, latest): does its data give a different total under every other plausible pick?
+- When a stage adds a module: grep each of its new top-level function names across `backend/`, `agent/` and `scripts/`. A name already used for another job, or a loop or query that already exists, breaks rule 10.
 - When a stage changes a function's signature: grep `docs/`, `labs/` and `scripts/` for every call to it, including commands in hand-run guides, and check that each still runs.
 - For each guard that counts items in flight (a run's slots, a limit): does the item being started or retried count against itself, and does every exit (success, error, retries run out, a kill) free its slot?
 - For each read of a "latest" or listed row (`get_latest_*`, a list endpoint): does it return rows of every kind (a dispatch and an evaluation, a queue application and a copy) where its caller wants one kind?

@@ -68,7 +68,7 @@ def test_the_client_waits_300_seconds_not_30():
             "/api/runs/r1/applications/APP-1/park",
         ),
         (lambda: api.finish_run("r1", 4), "POST", "/api/runs/r1/finish"),
-        (lambda: api.start_dispatch_run(3, "m", "low"), "POST", "/api/runs"),
+        (lambda: api.start_run("dispatch", 3, "m", "low"), "POST", "/api/runs"),
     ],
 )
 def test_the_run_operations_call_their_backend_paths(monkeypatch, call, method, path):
@@ -83,13 +83,14 @@ def test_the_run_operations_call_their_backend_paths(monkeypatch, call, method, 
     assert seen[0][:2] == (method, path)
 
 
-def test_start_dispatch_run_sends_every_input(monkeypatch):
+def test_start_run_sends_every_input_for_a_dispatch_and_an_evaluation(monkeypatch):
     bodies = []
     serve(
         monkeypatch,
         lambda r: bodies.append(r.content) or httpx.Response(200, json={}),
     )
-    api.start_dispatch_run(3, "openai/gpt-6-luna", "low")
+    api.start_run("dispatch", 3, "openai/gpt-6-luna", "low")
+    api.start_run("evaluation", 5, "m", "none", ("held_out", True))
     assert json.loads(bodies[0]) == {
         "kind": "dispatch",
         "at_once": 3,
@@ -97,4 +98,12 @@ def test_start_dispatch_run_sends_every_input(monkeypatch):
         "tiny": None,
         "model": "openai/gpt-6-luna",
         "effort": "low",
+    }
+    assert json.loads(bodies[1]) == {
+        "kind": "evaluation",
+        "at_once": 5,
+        "set": "held_out",
+        "tiny": True,
+        "model": "m",
+        "effort": "none",
     }
