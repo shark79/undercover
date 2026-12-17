@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { run, stubFetch, summary } from "../test-data";
 import { QueuePage } from "./QueuePage";
@@ -107,4 +114,51 @@ it("shows no dispatch yet when there has been none", async () => {
   });
   render(<QueuePage />);
   expect(await screen.findByText("No dispatch yet")).toBeDefined();
+});
+
+it("asks only for the latest dispatch, so an evaluation's copies never show", async () => {
+  const fetchStub = stubFetch({
+    "GET /applications": [summary()],
+    "GET /runs/latest-dispatch": run({ number: 4 }),
+  });
+  render(<QueuePage />);
+  expect(await screen.findByText("Dispatch 4")).toBeDefined();
+  const urls = fetchStub.mock.calls.map(([url]) => url);
+  expect(urls.filter((u) => u.includes("/runs"))).toEqual([
+    "/api/runs/latest-dispatch",
+  ]);
+});
+
+it("keeps polling after a start until the new dispatch appears", async () => {
+  vi.useFakeTimers();
+  try {
+    let started = false;
+    let polls = 0;
+    const fetchStub = stubFetch({
+      "GET /applications": [summary()],
+      "POST /dispatches": () => {
+        started = true;
+        return { at_once: 3 };
+      },
+      "GET /runs/latest-dispatch": () => {
+        if (started) polls += 1;
+        return started && polls > 1
+          ? run({ run_id: "run-2", number: 2, status: "finished" })
+          : run({ run_id: "run-1", number: 1, status: "finished" });
+      },
+    });
+    render(<QueuePage />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText("Dispatch 1")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Start dispatch" }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText("Dispatch 1")).toBeDefined();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(screen.getByText("Dispatch 2")).toBeDefined();
+    const calls = fetchStub.mock.calls.length;
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+    expect(fetchStub.mock.calls).toHaveLength(calls);
+  } finally {
+    vi.useRealTimers();
+  }
 });

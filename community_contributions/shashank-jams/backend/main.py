@@ -7,11 +7,15 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy import Connection, RowMapping
 
 from backend import agent_service, db, documents, months, scoring
 from backend.schemas import (
+    AT_ONCE_MESSAGE,
     Answer,
     Application,
     ApplicationSummary,
@@ -35,6 +39,7 @@ from backend.schemas import (
     Section,
     SignOff,
     SignOffRequest,
+    StartDispatch,
     StartRun,
     StartScreening,
     Step,
@@ -53,6 +58,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="ResumeScreener", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def refuse_invalid(request: Request, error: RequestValidationError):
+    """Answer a refused start with a readable message; leave other refusals as is."""
+    if request.url.path == "/api/dispatches":
+        return JSONResponse({"detail": AT_ONCE_MESSAGE}, status_code=422)
+    return await request_validation_exception_handler(request, error)
 
 
 def row_for(conn: Connection, application_id: str) -> RowMapping:
@@ -755,6 +768,12 @@ def start_run(body: StartRun) -> Run:
             at=db.now(),
         )
         return run_out(conn, run_id)
+
+
+@app.post("/api/dispatches", operation_id="start_dispatch", status_code=202)
+def start_dispatch(body: StartDispatch) -> StartDispatch:
+    """Ask the agent's service to start a dispatch of up to N applications at once."""
+    return agent_service.start_dispatch(body.at_once)
 
 
 @app.post("/api/runs/stop-running", operation_id="stop_running_runs")

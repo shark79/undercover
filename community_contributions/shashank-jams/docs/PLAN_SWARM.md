@@ -190,23 +190,34 @@ Success criteria:
 
 ## Phase 3: starting a dispatch from the dashboard
 
-- `agent/service.py`: `POST /api/dispatches` (202, or 409 while running) that creates the run and dispatches in a background thread; `stop_running_runs` at startup; the set of applications it is resuming.
+- `agent/service.py`: `POST /api/dispatches` (202, or 409 while running) that runs `dispatcher.run_dispatch` in a background thread, which creates the run and stops any left running; the set of applications it is resuming, which the dispatcher's `list` node skips.
 - `backend/agent_service.py` and `backend/main.py`: `start_dispatch` (503 if the service can't be reached, 409 relayed).
-- Dashboard: on the queue page, N (a number input, 1 to 25, 3 to start) and Start dispatch, with the refusal or the 503 shown; `RunPanel` shows the latest run's applications with status, cost and time, the run's model cost and time, and the summary when it finishes.
+- Dashboard: on the queue page, N (a number input, 3 to start, sent as typed) and Start dispatch, with the backend's refusal, the 409 or the 503 shown; `RunPanel` shows the latest run's applications with status, cost and time, the run's model cost and time, and the summary when it finishes.
 - e2e: the stand-in records each start with N; a spec starts a dispatch from the dashboard and checks the stand-in got N; a spec for the 503.
 
 Success criteria:
 
-- [ ] The service refuses a second dispatch with 409 while one runs. Test.
-- [ ] A run left running (a kill, or a `finish_run` that failed) is marked stopped when the service accepts its next start, and that start goes ahead. Test.
-- [ ] An error anywhere in a dispatch clears the service's busy flag. Test.
-- [ ] After an evaluation, the queue page's run panel still shows the latest dispatch. Test.
-- [ ] The backend answers 503 with "The agent's service isn't running" when the service is down, and writes nothing. Test.
-- [ ] The queue page refuses N outside 1 to 25 before sending. Vitest.
-- [ ] The e2e specs pass: the start reaches the stand-in with N, and the panel shows a run the test plays out through the API.
-- [ ] Checked in the browser with the Playwright MCP server, on stub data: the N input, the start, the panel's rows and totals.
-- [ ] `npm run check` is green.
+- [x] The service refuses a second dispatch with 409 while one runs. Test (`agent/tests/test_service.py`).
+- [x] A run left running (a kill, or a `finish_run` that failed) is marked stopped when the service accepts its next start, and that start goes ahead. Test.
+- [x] An error anywhere in a dispatch clears the service's busy flag. Test.
+- [x] After an evaluation, the queue page's run panel still shows the latest dispatch. Test.
+- [x] The backend answers 503 with "The agent's service isn't running" when the service is down, and writes nothing. Test.
+- [x] The queue page shows the backend's refusal of N outside 1 to 25. Vitest, a backend test of the 422 message, and an e2e spec against the real backend. (Rewritten: the first plan had the page refuse before sending, which repeated the backend's limit in the dashboard against `docs/CODE_STANDARDS.md` rule 8.)
+- [x] The e2e specs pass: the start reaches the stand-in with N, and the panel shows a run the test plays out through the API.
+- [x] Checked in a browser on stub data: the N input, the start, the 503 message, the panel's rows and totals, in light and dark. The Playwright MCP server wasn't available to the builder, so a Playwright script drove Chromium against the Vite dev server with the API stubbed, and the screenshots were read.
+- [x] `npm run check` is green.
 
+Built as planned, with these departures:
+
+- **`stop_running_runs` is not called at startup, nor again by the service:** `run_dispatch` (Phase 2) already calls it on every accepted start, which is the review's finding 4; the service only holds the busy flag and clears it in a `finally`. The first plan line (startup) is rewritten above.
+- **The service doesn't create the run itself:** it calls `run_dispatch(at_once, skip=resuming)`, which creates, works and finishes it. `dispatch`, `build` and `run_dispatch` gained `skip`, and `list_work` became a closure inside `build`, so it reads the set when the list is made.
+- **The busy flag is a `threading.Lock`** (`service.running`) taken in the request and released in the dispatch thread's `finally`, with a plain `threading.Thread` rather than a `BackgroundTasks`, so the 409 test can hold a dispatch open.
+- **The service's request schema is the backend's `StartDispatch`** (`backend/schemas.py`, `at_once` 1 to 25), imported rather than written twice, as the agent already imports `Screen` from there. The backend returns it as its 202 body too.
+- **A failure of the service other than a 409 is a 502,** which the plan didn't list; a connection that can't be made, drops or times out is the 503.
+- **The backend's 422 for N is a readable string** (`AT_ONCE_MESSAGE`, built from `MIN_AT_ONCE` and `MAX_AT_ONCE` in `backend/schemas.py`) through a handler scoped to `/api/dispatches`; the dashboard sends N as typed and shows what the backend returns, so the limit is written once.
+- **After a start the page polls until a newer dispatch than the one it showed appears,** which Phase 2's polling (only while there is none, or it is running) would have missed for a finished one.
+- **The e2e stand-in** records each call with its body, and has `POST /down` and `POST /up`: down drops a dispatch start's connection, which the backend reports as unreachable, without touching the dev servers.
+- **The evaluation criterion** ("after an evaluation, the queue page's run panel still shows the latest dispatch") is the backend's `get_latest_dispatch` (tested in Phase 2: `test_the_latest_dispatch_is_never_an_evaluation`) plus a vitest that the page asks for no run route but that one. Evaluations themselves are Phase 4.
 ## Phase 4: evaluations
 
 - Backend: the `labelled_applications` and `answers` tables, seeded from `data/applications.json`, `data/evals/decisions.json`, `data/evals/held_out_applications.json` and `data/evals/held_out_decisions.json`; `copy_of` on `applications`; `start_evaluation_run` making the copies; the copy filter on every queue reader; the copy refusal in `sign_off_rejection`; `backend/scoring.py`, with `scripts/evaluate.py` importing from it; `GET /api/evaluations` and `GET /api/evaluations/{run_id}`.

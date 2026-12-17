@@ -568,3 +568,11 @@ def test_a_dispatch_builds_the_checkpoint_saver_once_before_its_branches(
     run(3, by_application(scripts(make_screen)))
     assert len(built) == 1
     assert sorted(screens()) == IDS
+
+
+def test_a_dispatch_skips_an_application_the_service_is_resuming(backend, make_screen):
+    resuming = {"APP-5002"}
+    dispatcher.run_dispatch(3, by_application(scripts(make_screen)), skip=resuming)
+    assert sorted(screens()) == [i for i in IDS if i != "APP-5002"]
+    assert application(backend, "APP-5002")["status"] == "waiting"
+    assert "start" not in kinds(backend, "APP-5002")

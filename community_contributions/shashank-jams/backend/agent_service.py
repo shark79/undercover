@@ -1,10 +1,14 @@
 """The one place the backend talks to the agent's service."""
 
 import httpx
+from fastapi import HTTPException
 
 from backend import db, settings
+from backend.schemas import StartDispatch
 
 TIMEOUT_SECONDS = 5
+BUSY = 409
+NOT_RUNNING = "The agent's service isn't running"
 UNREACHABLE = (
     "The agent could not be reached; the next dispatch picks this up, or for a"
     " screen started alone, its own command (uv run -m agent <id>)."
@@ -27,3 +31,21 @@ def resume_after_sign_off(application_id: str) -> None:
     except httpx.HTTPError:
         with db.connection() as conn:
             db.add_step(conn, application_id, "error", UNREACHABLE)
+
+
+def start_dispatch(at_once: int) -> StartDispatch:
+    """Ask the agent's service to start a dispatch of up to `at_once` applications.
+
+    The service refuses with 409 while it runs one, which is passed on with its
+    message; if it can't be reached, say so. Nothing is written here.
+    """
+    url = f"{settings.agent_url()}/api/dispatches"
+    try:
+        answer = httpx.post(url, json={"at_once": at_once}, timeout=TIMEOUT_SECONDS)
+    except httpx.HTTPError as failure:
+        raise HTTPException(503, NOT_RUNNING) from failure
+    if answer.status_code == BUSY:
+        raise HTTPException(BUSY, answer.json()["detail"])
+    if answer.is_error:
+        raise HTTPException(502, f"The agent's service failed ({answer.status_code})")
+    return StartDispatch(at_once=at_once)

@@ -4,6 +4,7 @@ import type {
   PreviousApplication,
   Recruiter,
   Run,
+  StartedDispatch,
   Step,
   Summary,
 } from "./types";
@@ -44,3 +45,5 @@ export const signOff = (id: string, recruiterId: string) =>
   });
 export const getLatestDispatch = () =>
   request<Run | null>("/runs/latest-dispatch");
+export const startDispatch = (atOnce: number) =>
+  request<StartedDispatch>("/dispatches", "POST", { at_once: atOnce });

@@ -9,6 +9,7 @@ next dispatch finishes what a stopped one left.
 import contextvars
 import logging
 import operator
+from collections.abc import Collection
 from typing import Annotated, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -43,11 +44,6 @@ class Job(TypedDict):
     application_id: str
 
 
-def list_work(state: Dispatch) -> dict[str, list[str]]:
-    """The applications this run works: the backend chooses and orders them."""
-    return {"ids": api.get_run_work(state["run_id"])}
-
-
 def fan_out(state: Dispatch) -> list[Send]:
     """Send each application to a screener."""
     run_id = state["run_id"]
@@ -69,8 +65,19 @@ def retries_ran_out(job: Job, error: NodeError) -> dict[str, list[str]]:
     return {"results": [line]}
 
 
-def build(llm: BaseChatModel | None = None) -> CompiledStateGraph:
-    """Build the dispatcher; `llm` is the screeners' model, or the default."""
+def build(
+    llm: BaseChatModel | None = None, skip: Collection[str] = ()
+) -> CompiledStateGraph:
+    """Build the dispatcher; `llm` is the screeners' model, or the default.
+
+    `skip` is read when the list is made: applications another part of this process
+    is resuming after a sign-off, which a dispatch must not carry on as well.
+    """
+
+    def list_work(state: Dispatch) -> dict[str, list[str]]:
+        """The applications this run works: the backend chooses and orders them."""
+        ids = api.get_run_work(state["run_id"])
+        return {"ids": [i for i in ids if i not in skip]}
 
     def worked(job: Job) -> str:
         """Work one application; a failed attempt gets one more try in this dispatch.
@@ -129,19 +136,26 @@ def build(llm: BaseChatModel | None = None) -> CompiledStateGraph:
     return builder.compile()
 
 
-def dispatch(run_id: str, at_once: int, llm: BaseChatModel | None = None) -> list[str]:
+def dispatch(
+    run_id: str,
+    at_once: int,
+    llm: BaseChatModel | None = None,
+    skip: Collection[str] = (),
+) -> list[str]:
     """Work the run's applications, up to `at_once` together; return each one's line.
 
     The checkpoint pool is built here, before the fan-out: `checkpoints.shared` is a
     cache with no lock, so branches reaching it first together could each build one.
     """
     checkpoints.shared()
-    graph = build(llm)
+    graph = build(llm, skip)
     state = graph.invoke({"run_id": run_id}, {"max_concurrency": at_once})  # type: ignore[arg-type]
     return state["results"]
 
 
-def run_dispatch(at_once: int, llm: BaseChatModel | None = None) -> dict:
+def run_dispatch(
+    at_once: int, llm: BaseChatModel | None = None, skip: Collection[str] = ()
+) -> dict:
     """Start a dispatch, work it and finish it; return the finished run.
 
     A run a kill left running is stopped first, since only one runs at a time. The
@@ -152,7 +166,7 @@ def run_dispatch(at_once: int, llm: BaseChatModel | None = None) -> dict:
     usage.install()
     usage.reset()
     try:
-        dispatch(run["run_id"], at_once, llm)
+        dispatch(run["run_id"], at_once, llm, skip)
     finally:
         finished = api.finish_run(run["run_id"], usage.count())
     return finished

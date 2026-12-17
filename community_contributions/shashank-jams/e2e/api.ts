@@ -69,3 +69,9 @@ export async function agentCalls(request: APIRequestContext) {
   const response = await request.get("http://127.0.0.1:8112/calls");
   return (await response.json()) as string[];
 }
+
+// The newest dispatch the backend has, or null.
+export async function latestDispatch(request: APIRequestContext) {
+  const response = await request.get(`${API}/runs/latest-dispatch`);
+  return (await response.json()) as { run_id: string } | null;
+}

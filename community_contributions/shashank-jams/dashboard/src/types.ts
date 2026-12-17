@@ -147,3 +147,7 @@ export interface Run {
   cost: number;
   seconds: number | null;
 }
+
+export interface StartedDispatch {
+  at_once: number;
+}

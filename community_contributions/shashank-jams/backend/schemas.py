@@ -264,7 +264,9 @@ class Section(BaseModel):
 
 RunKind = Literal["dispatch", "evaluation"]
 RunStatus = Literal["running", "finished", "stopped"]
+MIN_AT_ONCE = 1
 MAX_AT_ONCE = 25
+AT_ONCE_MESSAGE = f"N must be a whole number from {MIN_AT_ONCE} to {MAX_AT_ONCE}."
 
 
 class RunApplication(BaseModel):
@@ -295,11 +297,15 @@ class Run(BaseModel):
 
 class StartRun(BaseModel):
     kind: RunKind
-    at_once: int = Field(ge=1, le=MAX_AT_ONCE)
+    at_once: int = Field(ge=MIN_AT_ONCE, le=MAX_AT_ONCE)
     set: str | None
     tiny: bool | None
     model: str = Field(min_length=1)
     effort: str = Field(min_length=1)
+
+
+class StartDispatch(BaseModel):
+    at_once: int = Field(ge=MIN_AT_ONCE, le=MAX_AT_ONCE)
 
 
 class FinishRun(BaseModel):

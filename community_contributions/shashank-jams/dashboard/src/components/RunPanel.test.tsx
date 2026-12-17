@@ -69,3 +69,41 @@ it("shows a stopped dispatch as stopped", () => {
   render(<RunPanel run={run({ status: "stopped" })} />);
   expect(screen.getByRole("status").textContent).toBe("Stopped");
 });
+
+it("shows each application's model cost and time, and the run's totals", () => {
+  render(
+    <RunPanel
+      run={run({
+        cost: 0.0456,
+        seconds: 20.46,
+        applications: [
+          {
+            application_id: "APP-5001",
+            status: "decided",
+            cost: 0.0123,
+            seconds: 12.34,
+          },
+          {
+            application_id: "APP-5002",
+            status: "waiting",
+            cost: 0,
+            seconds: 0,
+          },
+        ],
+      })}
+    />,
+  );
+  expect(screen.getByTestId("run-cost").textContent).toBe("$0.0456");
+  expect(screen.getByTestId("run-seconds").textContent).toBe("20.5 s");
+  expect(
+    screen.getAllByTestId("run-application-cost").map((c) => c.textContent),
+  ).toEqual(["$0.0123", "$0.0000"]);
+  expect(
+    screen.getAllByTestId("run-application-seconds").map((c) => c.textContent),
+  ).toEqual(["12.3 s", "0.0 s"]);
+});
+
+it("shows 0.0 s when nothing has been timed", () => {
+  render(<RunPanel run={run({ seconds: null })} />);
+  expect(screen.getByTestId("run-seconds").textContent).toBe("0.0 s");
+});

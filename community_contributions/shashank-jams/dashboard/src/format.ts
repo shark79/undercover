@@ -14,6 +14,11 @@ export const decisionLabels: Record<Decision, string> = {
   reject: "Reject",
 };
 
+export const formatCost = (cost: number) => `$${cost.toFixed(4)}`;
+
+export const formatSeconds = (seconds: number | null) =>
+  `${(seconds ?? 0).toFixed(1)} s`;
+
 export const formatScore = (score: number) => score.toFixed(1);
 
 export function formatTime(iso: string) {

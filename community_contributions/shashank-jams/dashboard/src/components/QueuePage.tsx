@@ -4,6 +4,7 @@ import { formatScore, statusLabels } from "../format";
 import type { Run, Status, Summary } from "../types";
 import { ErrorMessage } from "./ErrorMessage";
 import { RunPanel } from "./RunPanel";
+import { StartDispatchForm } from "./StartDispatchForm";
 import { DecisionBadge, StatusBadge } from "./StatusBadge";
 
 const statuses = Object.keys(statusLabels) as Status[];
@@ -14,6 +15,8 @@ export function QueuePage() {
   const [data, setData] = useState<Summary[]>();
   const [run, setRun] = useState<Run | null>();
   const [error, setError] = useState<string>();
+  // After a start: the run that was latest then, until a newer one shows up.
+  const [startedAfter, setStartedAfter] = useState<{ id: string | null }>();
 
   const refresh = useCallback(
     () =>
@@ -21,6 +24,9 @@ export function QueuePage() {
         .then(([apps, latest]) => {
           setData(apps);
           setRun(latest);
+          setStartedAfter((after) =>
+            after && (latest?.run_id ?? null) !== after.id ? undefined : after,
+          );
         })
         .catch((e: unknown) => {
           setError(e instanceof Error ? e.message : String(e));
@@ -33,7 +39,8 @@ export function QueuePage() {
   }, [refresh]);
 
   // Poll with no dispatch too, so a page opened before one starts sees it.
-  const polling = run === null || run?.status === "running";
+  const polling =
+    run === null || run?.status === "running" || startedAfter !== undefined;
   useEffect(() => {
     if (!polling) return;
     const timer = setInterval(() => {
@@ -49,7 +56,15 @@ export function QueuePage() {
 
   return (
     <>
-      <h1>Queue</h1>
+      <div className="queue-head">
+        <h1>Queue</h1>
+        <StartDispatchForm
+          onStarted={() => {
+            setStartedAfter({ id: run?.run_id ?? null });
+            void refresh();
+          }}
+        />
+      </div>
       <RunPanel run={run} />
       <div className="counts">
         {statuses.map((status) => (
