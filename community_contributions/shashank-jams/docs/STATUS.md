@@ -37,7 +37,19 @@ The screening pilot (`docs/PLAN.md`), the harness (`docs/PLAN_HARNESS.md`), the 
 
 ## The write lock fix (2026-12-17)
 
-Evaluations 3 (N=25) and 4 (N=5) took 214 and 253 seconds: about 14 seconds a screen in the model at both, but 178 seconds outside it at N=25 against 30 at N=5. `GET /api/stats/waits` showed 2,251 writes that had waited 1,093 seconds in all for one `pg_advisory_xact_lock` that every write took, so writes went one at a time, about 5 a second, whatever N was. The lock came from the harness build (SQLite's `BEGIN IMMEDIATE`, closing a race in the cap check) and was carried to Postgres unchanged. It is replaced by a row lock on the application a write checks, a row lock on the run wherever its status or its N is checked, the advisory lock in `start_run` alone, and no lock on appends; `GET /api/stats/waits` is gone. Rule 13 in `docs/CODE_STANDARDS.md` now says this. `npm run check` is green; the live race checks on Supabase and the N=5 against N=25 evaluations are still to run (fix stage in `docs/PLAN_SWARM.md`).
+Evaluations 3 (N=25) and 4 (N=5) took 214 and 253 seconds: about 14 seconds a screen in the model at both, but 178 seconds outside it at N=25 against 30 at N=5. `GET /api/stats/waits` showed 2,251 writes that had waited 1,093 seconds in all for one `pg_advisory_xact_lock` that every write took, so writes went one at a time, about 5 a second, whatever N was. The lock came from the harness build (SQLite's `BEGIN IMMEDIATE`, closing a race in the cap check) and was carried to Postgres unchanged. It is replaced by a row lock on the application a write checks, a row lock on the run wherever its status or its N is checked, the advisory lock in `start_run` alone, and no lock on appends; `GET /api/stats/waits` is gone. Rule 13 in `docs/CODE_STANDARDS.md` now says this. `npm run check` is green. Two reviews (`docs/reviews/SWARM_LOCK.md`, `SWARM_LOCK_FIX.md`) found that a run's status was read before its lock, so a start could land in a finished run and `finish_run` could overwrite a stop, and that no test failed if a write lost its lock; both are fixed.
+
+After a reseed, on 2026-12-17, the student ran one evaluation at each N (GPT-6 Luna, low effort, 25 copies, 5 model calls each at both N):
+
+| | N=5 before | N=5 after | N=25 before | N=25 after |
+|---|---|---|---|---|
+| Seconds, first start to last finish | 252.8 | 205.3 | 214.1 | 140.7 |
+| Seconds per application | 43.4 | 35.0 | 191.9 | 117.1 |
+| of which in the model | 13.3 | 15.4 | 13.9 | 16.3 |
+| of which outside it | 30.1 | 19.5 | 178.1 | 100.7 |
+| Model cost | $0.0481 | $0.0487 | $0.0480 | $0.0480 |
+
+N=25 is now a third faster than N=5, where before it was barely faster. In Langfuse, `Evaluation N=25` starts all 25 screens together (2m 44s) and `Evaluation N=5` works them in five waves (3m 31s). At N=25 each screen still spends about 100 seconds outside the model, most likely waiting for one of the 4 connections in the backend's pool and in the checkpoints' pool; that is not yet measured. Quality differed by run (N=5: 84% accuracy, $2,150 cost of mistakes; N=25: 92%, $150), but one run each can't separate N from noise: a single wrongful reject is $2,000. The live race checks on Supabase were not run separately.
 
 ## Durable live checks (2026-12-16, GPT-6 Luna on OpenRouter, Supabase)
 
