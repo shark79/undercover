@@ -331,12 +331,6 @@ class StoppedRuns(BaseModel):
     count: int
 
 
-class Waits(BaseModel):
-    count: int
-    total_ms: float
-    longest_ms: float
-
-
 class Measures(BaseModel):
     """An evaluation's scoreboard figures; shares are from 0 to 1."""
 

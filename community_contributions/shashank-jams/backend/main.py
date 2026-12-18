@@ -48,7 +48,6 @@ from backend.schemas import (
     Step,
     StoppedRuns,
     StoredScreen,
-    Waits,
 )
 
 INSTRUCTIONS = Path(__file__).resolve().parent / "instructions"
@@ -77,6 +76,23 @@ def row_for(conn: Connection, application_id: str) -> RowMapping:
     row = db.one_row(
         conn, "SELECT * FROM applications WHERE application_id = :id", id=application_id
     )
+    if row is None:
+        raise HTTPException(404, f"No application {application_id}")
+    return row
+
+
+def locked_row(conn: Connection, application_id: str) -> RowMapping:
+    """Return an application's row locked until commit, or raise 404.
+
+    For a write that checks the row first: a second request on the same
+    application waits, then reads what the first wrote. Other applications never
+    wait. SQLite has no row locks; its BEGIN IMMEDIATE takes the whole file.
+    """
+    if db.on_postgres(conn):
+        sql = "SELECT * FROM applications WHERE application_id = :id FOR UPDATE"
+    else:
+        sql = "SELECT * FROM applications WHERE application_id = :id"
+    row = db.one_row(conn, sql, id=application_id)
     if row is None:
         raise HTTPException(404, f"No application {application_id}")
     return row
@@ -312,7 +328,10 @@ def in_progress_in(conn: Connection, run_id: str, besides: str = "") -> list[str
 
 
 def require_room(conn: Connection, run: RowMapping, application_id: str) -> None:
-    """Refuse with 409 when the run's other applications fill its N slots."""
+    """Refuse with 409 when the run's other applications fill its N slots.
+
+    Call it with the run locked (`running_run`), so a run's starts count in turn.
+    """
     busy = in_progress_in(conn, run["run_id"], application_id)
     if len(busy) >= run["at_once"]:
         raise HTTPException(
@@ -340,7 +359,7 @@ def begin(
     conn: Connection, application_id: str, thread_id: str, run_id: str | None
 ) -> Application:
     """Move a waiting application to in progress, for a run or alone."""
-    require_status(row_for(conn, application_id), "waiting")
+    require_status(locked_row(conn, application_id), "waiting")
     db.write(
         conn,
         "UPDATE applications SET status = 'in_progress', run_id = :run_id,"
@@ -357,7 +376,7 @@ def begin(
 def start_screening(application_id: str, body: StartScreening) -> Application:
     """Move a waiting application to in progress, outside any run."""
     with db.connection() as conn:
-        if row_for(conn, application_id)["copy_of"]:
+        if locked_row(conn, application_id)["copy_of"]:
             raise HTTPException(
                 409, f"{application_id} is a copy; only its own evaluation runs it"
             )
@@ -373,8 +392,9 @@ def start_run_screening(
 ) -> Application:
     """Move a waiting application to in progress in a run, up to its N at once."""
     with db.connection() as conn:
+        row = locked_row(conn, application_id)
         run = running_run(conn, run_id)
-        require_belongs(row_for(conn, application_id), run)
+        require_belongs(row, run)
         require_room(conn, run, application_id)
         return begin(conn, application_id, body.thread_id, run_id)
 
@@ -386,8 +406,8 @@ def start_run_screening(
 def carry_on_in_run(run_id: str, application_id: str) -> Application:
     """Move an application left in progress in a run into this run, up to its N."""
     with db.connection() as conn:
+        row = locked_row(conn, application_id)
         run = running_run(conn, run_id)
-        row = row_for(conn, application_id)
         require_belongs(row, run)
         require_status(row, "in_progress")
         if row["run_id"] is None:
@@ -418,8 +438,8 @@ def carry_on_in_run(run_id: str, application_id: str) -> Application:
 def park_screening(run_id: str, application_id: str) -> Application:
     """Free an in-progress application's slot: it stays for the next dispatch."""
     with db.connection() as conn:
+        row = locked_row(conn, application_id)
         running_run(conn, run_id)
-        row = row_for(conn, application_id)
         require_status(row, "in_progress")
         if row["run_id"] != run_id:
             raise HTTPException(409, f"{application_id} is not in run {run_id}")
@@ -441,7 +461,7 @@ def park_screening(run_id: str, application_id: str) -> Application:
 def fail_screening(application_id: str, body: FailScreening) -> Application:
     """Record a failed screen: back to waiting, or left for a recruiter at two."""
     with db.connection() as conn:
-        require_status(row_for(conn, application_id), "in_progress")
+        require_status(locked_row(conn, application_id), "in_progress")
         if screen_for(conn, application_id):
             raise HTTPException(
                 409, f"{application_id} is screened; it is never failed"
@@ -518,7 +538,7 @@ def calculate_score(body: Ratings) -> ScoreResult:
 def calculate_months(application_id: str, body: CountMonths) -> Months:
     """Count K1 and K2 months from the labelled roles, and store the count."""
     with db.connection() as conn:
-        row = row_for(conn, application_id)
+        row = locked_row(conn, application_id)
         if screen_for(conn, application_id):
             stored = months_for(conn, application_id)
             if stored is None or stored.roles != body.roles:
@@ -547,7 +567,7 @@ def calculate_months(application_id: str, body: CountMonths) -> Months:
 def submit_screen(application_id: str, body: Screen) -> Application:
     """Record the agent's screen; the backend adds the score and sign-off."""
     with db.connection() as conn:
-        row = row_for(conn, application_id)
+        row = locked_row(conn, application_id)
         recorded = screen_for(conn, application_id)
         if recorded:
             if Screen(**recorded.model_dump()) != body:
@@ -556,6 +576,7 @@ def submit_screen(application_id: str, body: Screen) -> Application:
                 )
             return application(conn, application_id)
         if row["copy_of"]:
+            db.lock_run(conn, row["run_id"], share=True)
             evaluation = run_for(conn, row["run_id"])
             if evaluation["status"] != "running":
                 raise HTTPException(
@@ -610,7 +631,7 @@ def sign_off_rejection(
     if not recruiter["can_sign_off_rejections"]:
         raise HTTPException(403, f"{body.recruiter_id} can't sign off rejections")
     with db.connection() as conn:
-        row = row_for(conn, application_id)
+        row = locked_row(conn, application_id)
         if row["copy_of"]:
             raise HTTPException(
                 409, f"{application_id} is a copy; it can't be signed off"
@@ -634,7 +655,7 @@ def sign_off_rejection(
 def release_decision(application_id: str) -> Application:
     """Record a final approve or reject as released, once; nothing is sent."""
     with db.connection() as conn:
-        row = row_for(conn, application_id)
+        row = locked_row(conn, application_id)
         if row["released_at"]:
             return application(conn, application_id)
         screen = screen_for(conn, application_id)
@@ -690,7 +711,12 @@ def run_for(conn: Connection, run_id: str) -> RowMapping:
 
 
 def running_run(conn: Connection, run_id: str) -> RowMapping:
-    """Return a run that is running; refuse with 409 if it finished or stopped."""
+    """Return a run that is running, locked until commit; refuse with 409 if not.
+
+    The lock comes before the check, so the run can't finish or stop between them.
+    A write that also checks an application locks the application first.
+    """
+    db.lock_run(conn, run_id)
     row = run_for(conn, run_id)
     if row["status"] != "running":
         raise HTTPException(409, f"Run {run_id} is {row['status']}, not running")
@@ -762,6 +788,7 @@ def run_summary(conn: Connection, run_id: str) -> str:
 def start_run(body: StartRun) -> Run:
     """Start a dispatch or an evaluation, with its copies; one run at a time."""
     with db.connection() as conn:
+        db.lock_run_starts(conn)
         if db.one_row(conn, "SELECT 1 FROM runs WHERE status = 'running'"):
             raise HTTPException(409, "A run is running")
         run_id = uuid4().hex
@@ -902,14 +929,3 @@ def finish_run(run_id: str, body: FinishRun) -> Run:
             run_id=run_id,
         )
         return run_out(conn, run_id)
-
-
-@app.get("/api/stats/waits", operation_id="get_wait_stats")
-def get_wait_stats() -> Waits:
-    """Return how long writes have waited for the write lock since the backend began."""
-    with db.waits.lock:
-        return Waits(
-            count=db.waits.count,
-            total_ms=db.waits.total_ms,
-            longest_ms=db.waits.longest_ms,
-        )

@@ -34,6 +34,10 @@ The caller tells you the stage (what was built), the plan or brief it follows, a
 - Every question in `docs/PROCESS.md` "Reviewing", answered with the place in the code.
 - Each numbered rule in `docs/CODE_STANDARDS.md`.
 - For each lock, guard or rule the stage adds, every other writer of the same rows or state: does it honour the guard?
+- For each new or changed write: does it check state before writing? Then it must lock the rows it checks (rule 13), and only those. Flag a lock wider than the rows checked (a lock for the whole database, a table lock) and a lock on a write that only appends. Check the lock order: application before run, never the reverse.
+- For each write that reads another table's row as a guard (a run's status, an evaluation's status), is that row locked, or rechecked under its lock, before the write? A lock taken after the check, whose row is then discarded, does not cover it.
+- For a lock the test database can't take (a Postgres row lock under SQLite), is there a test that every write that should take it calls the lock helper, in the stated order, so swapping it back to a plain read fails a test?
+- For a write with a branch that takes an extra lock (a copy, an evaluation, a flag), does the lock test drive that branch, and does the spy record the lock's mode (shared or exclusive), so removing the lock or changing its mode fails a test?
 - For each dispatch on stored state (a status, a checkpoint): does every state it can meet, a live process's included, have a branch, and does every success criterion agree with the table?
 - Does a test of a guard take its cases from the guard's own data (a list, a table, a constant)? If so, it cannot fail when that data loses an entry.
 - When a stage adds or changes a table's columns, does an existing database (the dev SQLite file, a live Supabase schema) still work, or do `docs/STATUS.md` and its reseed command say how to reset it?

@@ -367,25 +367,13 @@ def test_a_run_lists_its_applications_with_cost_and_time(client, new_run):
     assert (run["cost"], run["seconds"]) == (1.75, 305)
 
 
-def test_waits_for_the_write_lock_are_counted(client):
-    before = client.get("/api/stats/waits").json()
-    client.get("/api/health")
-    client.post("/api/applications/APP-5001/start", json={"thread_id": "t"})
-    after = client.get("/api/stats/waits").json()
-    assert after["count"] == before["count"] + 1
-    assert after["total_ms"] >= before["total_ms"]
-    assert after["longest_ms"] >= 0
-
-
 def test_both_engines_wait_300_seconds_for_a_connection(tmp_path):
     url = "postgresql://user:pw@pooler.example/postgres"
     assert db.postgres_engine(url).pool.timeout() == 300  # type: ignore[attr-defined]
     assert db.sqlite_engine(str(tmp_path / "x.db")).pool.timeout() == 300  # type: ignore[attr-defined]
 
 
-def test_a_write_waits_for_a_held_connection_and_the_wait_is_reported(
-    client, monkeypatch
-):
+def test_a_write_waits_for_a_held_connection(client, monkeypatch):
     monkeypatch.setattr(db, "POOL_SIZE", 1)
     monkeypatch.setattr(db, "POOL_TIMEOUT", 5)
     db.connect()
@@ -402,4 +390,3 @@ def test_a_write_waits_for_a_held_connection_and_the_wait_is_reported(
     reply = client.post("/api/applications/APP-5001/start", json={"thread_id": "t"})
     slow.join()
     assert reply.status_code == 200
-    assert client.get("/api/stats/waits").json()["longest_ms"] >= 1000

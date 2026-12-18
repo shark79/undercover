@@ -5,8 +5,6 @@ schema, set as the search path on each connection.
 """
 
 import json
-import threading
-import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -38,7 +36,7 @@ MAX_ATTEMPTS = 2
 SCHEMA = "resumescreener"
 POOL_SIZE = 4
 POOL_TIMEOUT = 300
-WRITE_LOCK = 7101
+RUN_STARTS = 7101
 READ_ONLY = "read_only"
 
 metadata = MetaData()
@@ -153,25 +151,6 @@ LABELLED = {
 }
 
 _engine: Engine | None = None
-
-
-class Waits:
-    """How long writes waited for the write lock: how many, in all, the longest."""
-
-    def __init__(self) -> None:
-        self.lock = threading.Lock()
-        self.count, self.total_ms, self.longest_ms = 0, 0.0, 0.0
-
-    def add(self, seconds: float) -> None:
-        """Count one wait."""
-        ms = seconds * 1000
-        with self.lock:
-            self.count += 1
-            self.total_ms += ms
-            self.longest_ms = max(self.longest_ms, ms)
-
-
-waits = Waits()
 
 
 def now() -> str:
@@ -294,21 +273,39 @@ def engine() -> Engine:
 
 @contextmanager
 def connection() -> Iterator[Connection]:
-    """Open one transaction holding the write lock, and commit on success.
+    """Open one transaction for a write, and commit on success.
 
-    Taking the lock first means every check-then-write is atomic, whichever
-    endpoint writes the rows. The wait for the lock is counted in `waits`: on
-    Postgres the advisory lock alone, on SQLite the whole begin, which takes it.
+    On Postgres it takes no lock: a write that checks state first locks the rows it
+    checks (`main.locked_row`, `lock_run`). On SQLite, BEGIN IMMEDIATE takes the file.
     """
-    started = time.perf_counter()
     with engine().begin() as conn:
-        if conn.dialect.name == "postgresql":
-            started = time.perf_counter()
-            conn.execute(
-                text("SELECT pg_advisory_xact_lock(:key)"), {"key": WRITE_LOCK}
-            )
-        waits.add(time.perf_counter() - started)
         yield conn
+
+
+def on_postgres(conn: Connection) -> bool:
+    """Say whether a connection is to Postgres, which has row locks."""
+    return conn.dialect.name == "postgresql"
+
+
+def lock_run(conn: Connection, run_id: str, share: bool = False) -> None:
+    """Lock a run's row until commit, on Postgres, before its status is checked.
+
+    Shared, writes that only read the run's status don't wait for each other, only
+    for a write that changes it. On SQLite, BEGIN IMMEDIATE has already taken the file.
+    """
+    if not on_postgres(conn):
+        return
+    if share:
+        sql = "SELECT 1 FROM runs WHERE run_id = :id FOR SHARE"
+    else:
+        sql = "SELECT 1 FROM runs WHERE run_id = :id FOR UPDATE"
+    conn.execute(text(sql), {"id": run_id})
+
+
+def lock_run_starts(conn: Connection) -> None:
+    """Take the lock that starting a run holds, on Postgres: there's no row to lock."""
+    if on_postgres(conn):
+        conn.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": RUN_STARTS})
 
 
 @contextmanager

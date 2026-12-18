@@ -15,7 +15,7 @@ Evaluations run the same dispatcher on copies of a labelled set, and a new Score
 - **The dispatcher is the lab's graph.** `agent/dispatcher.py` builds `list → fan_out → work` on `Dispatch` state (`run_id`, `ids`, and `results` with `operator.add`). `list` asks the backend for the run's work, and `fan_out` returns one `Send("work", id)` each. It is invoked with `{"max_concurrency": N}`. It has no checkpointer, as in the lab: each application saves its own thread, and the backend holds the run, so a killed dispatch is finished by the next one.
 - **One harness function is the dispatcher's only door to the screener.** `screener.work(application_id, run_id)` carries on an application in progress, or starts a waiting one, in that run. The `work` node calls nothing else, so the screener can later move to the cloud behind it.
 - **The screener runs as a graph of its own, never a subgraph.** I checked LangGraph 1.2.24 here: a graph invoked inside another graph's node with its own checkpointer and `thread_id` saves under the root namespace, which `get_state` and `carry_on` read. It also inherits the parent's callbacks through the context. At first the `work` node called `work()` inside a fresh `contextvars.Context()` to keep the dispatcher's tracing out of the screens; after Phase 5 the student asked for the opposite: the swarm is traced, with each screen nested in it.: the fresh context is gone, the dispatcher's run is traced as `Swarm N=<n>` or `Evaluation N=<n>`, and each screen nests in it under its `work` step. The thread stays the screener's own, at the root namespace. A test checks both.
-- **The run's limit is the backend's.** The `runs` table gets `at_once`. `start_run_screening`'s check `if busy:` becomes `if len(busy) >= run["at_once"]:`, where `busy` is the run's unscreened, unparked in-progress applications other than the one being started (so a retry never counts against itself), under the write lock, so two branches starting together can't both slip past it. A new `carry_on_in_run` operation moves an in-progress application from a stopped run into this one under the same check. `max_concurrency` and `at_once` both come from N, so the graph never asks for more than the backend allows, and a bug that does gets a 409, not an extra screen.
+- **The run's limit is the backend's.** The `runs` table gets `at_once`. `start_run_screening`'s check `if busy:` becomes `if len(busy) >= run["at_once"]:`, where `busy` is the run's unscreened, unparked in-progress applications other than the one being started (so a retry never counts against itself), with the run's row locked (fix stage), so two branches starting together can't both slip past it. A new `carry_on_in_run` operation moves an in-progress application from a stopped run into this one under the same check. `max_concurrency` and `at_once` both come from N, so the graph never asks for more than the backend allows, and a bug that does gets a 409, not an extra screen.
 - **What a dispatch works** is the backend's answer to `GET /api/runs/{run_id}/work`: every in-progress application that isn't a copy and was in progress in a run (decision 5), then every waiting one, oldest submitted first, minus any the agent's service is resuming after a sign-off. The service holds that set in memory, since it runs both, and the `list` node removes them.
 - **Retries, as Ed's brief sets them:**
   - The OpenAI client retries one call up to 3 times on its own (`MODEL_RETRIES = 3` in `agent/models.py`, down from 5, at the student's request, so with the `RetryPolicy`'s 3 attempts a call is tried at most 12 times before the application is parked). A counter on `openai._base_client`'s "Retrying request" log records counts them, and the run records the total when it finishes. That line is logged at INFO and the logger sits at WARNING by default, so the counter sets the logger to INFO (with no handler of its own printing it).
@@ -23,13 +23,11 @@ Evaluations run the same dispatcher on copies of a labelled set, and a new Score
   - When the retries run out, the application is parked (`park_screening`): it stays in progress with its thread and attempt for the next dispatch, but is parked, so it no longer holds one of the run's N slots. Without this, at N=1 a rate-limited application would stop the rest of its dispatch. Starting or carrying an application on clears the flag. Built differently from the first plan: LangGraph runs a node's `error_handler` only after the other branches of the superstep (I checked 1.2.24 with a three-branch graph at `max_concurrency` 1: `start a, start a, start a, start b, start c, handler a`), so at N=1 the others would have been refused by the unparked application's slot before it ran. The `work` node therefore parks the application itself on its last attempt (`Runtime.execution_info.node_attempt`), before re-raising the error, and the node's `error_handler` only turns the error into a result line, so no error leaves the superstep.
   - Any other error settles the attempt as today: the backend counts it and puts the application back in the queue. The `work` node then reads the application. If it is waiting again and its attempts went up, it calls `work()` once more, in the same dispatch. A refused start (a 409 at the limit, or another process got there first) leaves attempts unchanged, so it is reported, not retried. A second failure leaves it for a recruiter (`MAX_ATTEMPTS` is 2).
   - The `work` node catches anything else, so no error leaves the superstep and cancels the `Send`s still pending.
-- **Every wait is designed, at N=25.** A branch waits on four shared things. Each waits rather than fails, with a timeout far above any wait the queue can make, and the backend measures its lock:
+- **Every wait is designed, at N=25.** A branch waits on four shared things. Each waits rather than fails, with a timeout far above any wait the queue can make:
   - The checkpointer's pool (psycopg, 4 connections): `timeout=300` in place of the default 30 seconds.
   - The agent's HTTP client to the backend: 300 seconds in place of 30, since a request may queue behind the backend's pool and lock.
   - The backend's pool (SQLAlchemy, 4 connections): `pool_timeout=300` in place of 30.
-  - The backend's write lock (`pg_advisory_xact_lock`, one for the whole database): `db.connection()` times how long each write waits for it, and the backend keeps a count, a total and the longest wait, returned by `GET /api/stats/waits`. The live run at N=25 reports them, which is the lock's cost the brief asks for.
-
-  A write holds the lock for one short transaction (tens of milliseconds on Supabase), so 25 branches queue for at most a few seconds; 300 seconds is a ceiling for a stalled database, not an expected wait. If the live run shows long waits, the plan says where the time went before anything changes.
+  - The backend's locks, after the fix stage below: a write that checks an application locks that application's row, and the N check locks its run's row. Appends lock nothing. (Built first as one `pg_advisory_xact_lock` for the whole database, timed by `GET /api/stats/waits`; evaluations 3 and 4 measured it as the swarm's bottleneck, so the fix stage replaced it.)
 - **Each branch gets its own checkpoint saver on one shared pool.** `PostgresSaver` holds a `threading.Lock` around every database call (`langgraph/checkpoint/postgres/__init__.py:485`), and `checkpointer()` is cached once per process, so 25 branches would queue on one lock. `checkpointer()` becomes one cached `ConnectionPool` of 4 per process and one `PostgresSaver` per thread on it (`threading.local`), set up once. LangGraph runs each branch on its own worker thread. Without `DATABASE_URL` it stays one `InMemorySaver` shared by every thread, which the tests need. The pool waits for a free connection rather than fail.
 - **Cost and time are recorded in the backend, by run:**
   - The graph's `agent` node passes a small `Meter` callback to both of its model calls: the tool call, and the forced-screen call in `agent/forced.py`, whose reply is never saved in the thread. After the node, it posts one `record_model_call` per call: application, run, input and output tokens, OpenRouter's `usage.cost`, and seconds. The run comes from `ScreenerContext`, which gains `run_id`.
@@ -58,7 +56,7 @@ You asked to go ahead with the build, so it follows the recommendation on each o
 
 | Rule | Where |
 |---|---|
-| A run has at most N unscreened, unparked applications in progress, not counting the one being started | `start_run_screening` and `carry_on_in_run`, under the write lock |
+| A run has at most N unscreened, unparked applications in progress, not counting the one being started | `start_run_screening` and `carry_on_in_run`, with the run's row locked (fix stage) |
 | An application whose rate-limit retries ran out keeps its attempt and frees its slot | `park_screening`, called by the `work` node on its last attempt |
 | N is from 1 to 25 | `StartDispatch` and `StartEvaluation` schemas |
 | One dispatch or evaluation at a time | `start_run` (backend) and the service's own refusal |
@@ -164,7 +162,7 @@ Built as planned, with these departures:
 - **`get_run` already returns the run's applications** (status, model cost, time) **and its totals** (cost, and `seconds` from the first span's start to the last one's end), since the panel needs them; the dashboard shows only the applications and their status until Phase 3.
 - **Two new step kinds**, `carry_on` and `parked`, written by the backend with the new operations, and shown by the dashboard's steps panel.
 - **`finish_run`'s summary** also lists "Back in the queue" applications (waiting again after a failed attempt), so none is missing from it.
-- **The SQLite engine gets the Postgres engine's pool settings** (4 connections, no overflow, 300-second wait), so the tests run the pool the product does. The write-lock wait is measured on Postgres around the advisory lock alone, and on SQLite around the whole begin, which takes it.
+- **The SQLite engine gets the Postgres engine's pool settings** (4 connections, no overflow, 300-second wait), so the tests run the pool the product does.
 - **Checkpointer:** `checkpoints.shared()` is the cached pool (or the one memory saver) and `checkpoints.checkpointer()` the per-thread saver; the service builds `shared()` at startup.
 - **`work` and `dispatch` take the model** (`llm`), as the screener functions do, so the tests can pass a stub. The retry's wait is `dispatcher.INTERVAL` and `JITTER`, which the tests set small.
 - **`scripts/benchmark.py`** calls `screen_application`, which now raises a rate limit or a timeout, so the benchmark stops on one instead of counting a failed attempt (in Known limits).
@@ -181,7 +179,7 @@ Success criteria:
 - [x] A rate limit on a fresh start and one on a carry-on both reach the `RetryPolicy` with the attempt unchanged. Tests, one per path.
 - [x] A retry at N=1 is not refused by its own count. Tests (the dispatcher's rate-limit-then-success test at N=1, and the backend's carry-on at N=1).
 - [x] A start refused with 409 is not tried a second time; a failed attempt is. Tests.
-- [x] With the backend's pool held by slow requests, a write waits and succeeds rather than failing at 30 seconds (a test with the pool at 1 connection and a 5-second wait, scaled down), and `GET /api/stats/waits` reports the wait. Test; and both engines are built with a 300-second wait.
+- [x] With the backend's pool held by slow requests, a write waits and succeeds rather than failing at 30 seconds (a test with the pool at 1 connection and a 5-second wait, scaled down). Test (its report of the wait went with the fix stage); and both engines are built with a 300-second wait.
 - [x] A screener invoked from a branch saves under the root namespace, `get_state` reads it, and a callback on the dispatcher's config sees the screener's calls nested in it. Test. (Changed after Phase 5, at the student's request: the swarm is traced, with each screen nested in it.)
 - [x] Two threads get two savers on one pool on Postgres (a fake pool), and the same saver in memory. Test.
 - [x] `finish_run`'s summary matches one worked out by hand for a run with every outcome. Test.
@@ -298,6 +296,52 @@ Built as planned, with these departures:
 - **A miss is marked twice,** by a rose-tinted row and by the names of the checks missed ("Decision, Score band", "No screen"), so colour isn't the only signal.
 - **`playAgent` in `e2e/api.ts`** takes an optional run id so it can start a copy inside its evaluation (a copy can't be started outside one).
 
+## Fix stage: the write lock
+
+Evaluations 3 (N=25) and 4 (N=5) took about the same time, 214 and 253 seconds. Each application spent about 14 seconds in the model at both N, but 30 seconds outside it at N=5 and 178 at N=25. `GET /api/stats/waits` showed 2,251 writes waiting 1,093 seconds in all for the write lock. Every write, the ~45 per application included, takes one `pg_advisory_xact_lock` for the whole database and holds it for a transaction's round trips to Supabase, so writes go one at a time, about 5 a second, whatever N is. The lock came from the harness build, where SQLite's `BEGIN IMMEDIATE` closed a race in the cap check, and the durable build carried it to Postgres unchanged. Rule 13 in `docs/CODE_STANDARDS.md` is rewritten to say what replaces it.
+
+What replaces it, on Postgres:
+
+- **Appends take no lock.** `record_step`, `record_model_call` and `record_work` only add rows, after reading that the application (and run) exist. Two of them never clash.
+- **One application: Postgres's own row lock.** Postgres takes a row lock only on rows it writes. A check is a read, and in this code it's a separate statement from the write: `require_status(row_for(...), "waiting")`, then `UPDATE`. Two starts can both read `waiting` before either writes, so this does need something added. The smallest addition is `FOR UPDATE` on that read, which is the same row lock Postgres takes for an `UPDATE`, taken before the check. A second request on the same application waits for the first to commit, then reads its result and is refused. Different applications never wait for each other. A new `locked_row(conn, application_id)` does the read: `row_for`'s query with `FOR UPDATE` on Postgres and as it is on SQLite. It's used by every write that checks an application's state first:
+  - `start_screening`
+  - `start_run_screening`
+  - `carry_on_in_run`
+  - `park_screening`
+  - `fail_screening`
+  - `calculate_months`
+  - `submit_screen`
+  - `sign_off_rejection`
+  - `release_decision`
+  
+  The appends keep `row_for`.
+- **The run's status and the N check: a lock on the run's row.** `require_room` counts the run's busy applications, across many rows, so a row lock on one application doesn't cover it. `running_run` runs `SELECT 1 FROM runs WHERE run_id = :id FOR UPDATE` on Postgres before it reads the run's status, so the run can't finish or stop between the check and the write, and the starts of one run count one at a time. Only that run's starts, carry-ons, parks and its finish queue on it; other runs never wait. `submit_screen` on a copy takes the run's row `FOR SHARE` before reading the evaluation's status, so screens don't wait for each other, only for the finish. Locks are always taken application first, then run (`start_run_screening`, `carry_on_in_run`, `park_screening`, `submit_screen`). `finish_run` and `stop_running_runs` lock only the run, and nothing takes an application after a run, so they can't deadlock. (Changed after review: at first only `require_room` locked the run, after `running_run` had read its status unlocked, and `finish_run` locked nothing.)
+- **Starting a run keeps a lock of its own.** `start_run` checks "no run is running" and sets `number` to the highest plus one. There's no run row yet to lock, so it keeps `pg_advisory_xact_lock`, in `start_run` alone. That's one write per run. `stop_running_runs` is one `UPDATE … WHERE status = 'running'`, which locks each row it changes, so it needs nothing more. `finish_run` checks the run is running, reads its applications for the summary, then updates it, so it takes the run's lock first, through `running_run`.
+- **SQLite, in the tests, is unchanged:** `BEGIN IMMEDIATE` on every write. SQLite has no row locks.
+
+Files:
+
+- `backend/db.py`: `connection()` drops the advisory lock and the wait timing; `waits`, `Waits` and `WRITE_LOCK` go, with `GET /api/stats/waits` and its test. The scoreboard's model and work seconds now show the waiting.
+- `backend/main.py`: `locked_row`, the nine writes above, `running_run`'s run lock (and the shared one in `submit_screen` for a copy), and the advisory lock in `start_run`.
+- Docs: STATUS (the store, the run's limit, Known limits), TECH_STACK if it names the lock, and lines 26–32 and 61 of this plan.
+
+What the tests can and can't show: they run on SQLite, where `BEGIN IMMEDIATE` still makes every write go one at a time. So the existing race tests (`test_a_start_alone_and_a_start_in_a_run_never_both_win` and the N tests) keep proving the checks themselves, but not the Postgres locks. Those are checked live, against Supabase, with no model calls and no credits.
+
+Success criteria:
+
+- [x] `npm run check` is green with `.env` moved out of the way (pytest 369 at 99%, vitest 81, Playwright 15).
+- [x] Tests that the helpers send `FOR UPDATE` (or `FOR SHARE`) on Postgres and nothing on SQLite, through a recording connection, and that every write that checks an application calls `locked_row`, each write in a run then `lock_run`, `finish_run` only `lock_run`, and appends neither, through a spy on the helpers (`backend/tests/test_locks.py`). Changing `submit_screen` back to `row_for` fails it.
+- [ ] Live, on Supabase, with no model calls:
+  - two starts of one waiting application sent together answer one 200 and one 409;
+  - N+1 starts in a run at N, sent together, answer N 200s and one 409;
+  - two `start_run`s sent together answer one 200 and one 409.
+- [ ] Live, one evaluation at N=5 and one at N=25 (about $0.05 each, with the student's go-ahead):
+  - the model's seconds per application stay about the same;
+  - the seconds outside the model fall at both N;
+  - N=25 finishes clearly sooner than N=5.
+  
+  Each step will still wait on the 4 connections in the backend's and the checkpoints' pools; Ed's build measured 0.37 seconds a step at N=25 with the same pools.
+
 ## Phase 6: the durable notebook, the live runs and the docs
 
 `labs/week2day3_durable.ipynb`, in the course lab's style: connect (backend, Supabase, Langfuse); draw the screener graph; screen applications alone in queue order until one is waiting for a sign-off (at most 6 tries, `MAX_TRIES`); show its paused thread; sign it off as REC-01 through the API and poll until released; list its checkpoints with `get_state_history` and from Supabase with SQL (count and size); find its Langfuse session's traces from both sides of the sign-off.
@@ -305,7 +349,7 @@ Built as planned, with these departures:
 The live runs, each with your go-ahead on cost first, after one `npm run seed`:
 
 - [ ] `ruff` passes on the notebook, and it runs top to bottom on Supabase (about 6 screens at most).
-- [ ] A dispatch at N=3, killed partway on port 8100 (`lsof -ti tcp:8100 | xargs kill -9`), then `npm run dev` again: a dispatch at N=25 carries on the in-progress applications as the same attempts and works the rest 25 at once, by their start times; the run takes well under the sum of its applications' times; applications worked from the start take about as long as at N=3, or the plan says where the time went; a sign-off still releases within 5 seconds; no application fails for want of a connection; `pg_stat_activity` shows at most 12 connections for user postgres during it; `GET /api/stats/waits` gives the lock's count, total and longest wait for the run, recorded in `docs/STATUS.md`.
+- [ ] A dispatch at N=3, killed partway on port 8100 (`lsof -ti tcp:8100 | xargs kill -9`), then `npm run dev` again: a dispatch at N=25 carries on the in-progress applications as the same attempts and works the rest 25 at once, by their start times; the run takes well under the sum of its applications' times; applications worked from the start take about as long as at N=3, or the plan says where the time went; a sign-off still releases within 5 seconds; no application fails for want of a connection; `pg_stat_activity` shows at most 12 connections for user postgres during it; the seconds outside the model per application at N=25, against N=5, are recorded in `docs/STATUS.md` (`GET /api/stats/waits` went with the fix stage).
 - [ ] Evaluations of the evaluation set at N = 1, 5 and 25 (as many times each as decision 3 says), and one of the held-out tiny set at N=5, are on the scoreboard with every measure; the queue page's counts are the same before and after.
 - [ ] Through Langfuse's API, the N=25 dispatch's applications are found together by its tag, and each live evaluation is an experiment on its dataset with its item and run scores, retries included.
 - [ ] `docs/STATUS.md` records the comparison as a table (decision accuracy, accuracy, cost of mistakes, straight-through, model cost, `seconds`, slowest, seconds per application, client retries, failed attempts, parked, forced and checked screens, at each N), names the applications behind each difference from the per-application misses, gives the effort and the cost's source, and answers "one screener 25 times, or 25 screeners once?".

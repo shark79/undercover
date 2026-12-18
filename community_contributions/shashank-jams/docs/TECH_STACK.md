@@ -8,7 +8,7 @@
   - The agent's service (`agent/service.py`, FastAPI, `uv run -m agent.service`) is the agent's entry point beside the CLI: the backend calls it after each sign-off, at `RESUMESCREENER_AGENT` (default `http://127.0.0.1:8102`).
   - Langfuse traces each screen, one session per application and thread, when its keys are set.
   - How the screen is forced on each server: OpenRouter models that list `structured_outputs` and any `MODEL_BASE_URL` server (Ollama, vLLM) are forced; otherwise, or if the server rejects it, the model's own `submit_screen` arguments are checked against the same schema.
-  - The model is `openai/gpt-6-luna` on OpenRouter with low reasoning effort by default, or `MODEL_NAME` if set; `MODEL_BASE_URL` (and `MODEL_API_KEY`) point it at another OpenAI-compatible server. Every model call has a 120-second read timeout and up to 3 retries. Every wait on a shared resource is 300 seconds, not 30: the checkpointer's pool, the agent's HTTP client to the backend and the backend's SQLAlchemy pool; the backend counts how long its writes wait for the write lock (`GET /api/stats/waits`).
+  - The model is `openai/gpt-6-luna` on OpenRouter with low reasoning effort by default, or `MODEL_NAME` if set; `MODEL_BASE_URL` (and `MODEL_API_KEY`) point it at another OpenAI-compatible server. Every model call has a 120-second read timeout and up to 3 retries. Every wait on a shared resource is 300 seconds, not 30: the checkpointer's pool, the agent's HTTP client to the backend and the backend's SQLAlchemy pool.
 - `dashboard/`: React, Vite and TypeScript.
 - `e2e/`: Playwright tests.
 - `data/`: the business data the backend starts from. The agent never sees `data/evals/`, which holds the answer key.
